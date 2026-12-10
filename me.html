@@ -5,6 +5,7 @@
 <script src="vachanamrut-concordance/theme.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Satsang</title>
+<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="My Satsang · Shri Swaminarayan"><meta property="og:description" content="Your satsang score, progress chart, daily tracker and everything you have added to the site."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/me.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
 <meta name="description" content="Your satsang score, progress chart, daily tracker and everything you have added to the site.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +132,7 @@ body.editing .custom{display:block}
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S=await SPC.whenReady();
+let S=await SPC.whenReady();let GUEST=false;
 const K=SPC.KINDS,KM=Object.fromEntries(K.map(k=>[k.k,k]));
 const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addDays=(ds,n)=>{const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return fmt(d)};
@@ -141,8 +142,10 @@ const PAGES=[["./","🕉️","Today"],["vachanamrut-concordance/","📖","Vachan
 
 if(S.mode==="demo")$("#demo").innerHTML='<div class="demo"><b>Demo mode.</b> Your entries stay in this browser until the site is connected to its database.</div>';
 let SES=await S.session();
-if(!SES){$("#main").insertAdjacentHTML("beforeend",`<div class="card gate"><p class="eyebrow">Members only</p><h2 style="font-family:var(--f-read);margin:0 0 8px">Please sign in</h2><p class="sub">This page shows your own satsang score, tracker and contributions.</p><p style="margin-top:16px"><a class="btn" href="login.html?next=${encodeURIComponent(location.href)}">Sign in · પ્રવેશ</a></p></div>`);return}
-if(!SPC.verified(SES)){location.replace("login.html?next="+encodeURIComponent(location.href));return}
+if(SES&&!SPC.verified(SES)){location.replace("login.html?next="+encodeURIComponent(location.href));return}
+if(!SES){/* no account needed: the tracker keeps everything on this device */
+  S=SPC.guest();SES=await S.session();GUEST=true;
+  $("#demo").innerHTML=`<div class="demo guest"><b>આ ઉપકરણ પર સાચવેલું · Saved on this device.</b> Your tracker, streak and goals stay in this browser, no account needed. Members can <a href="login.html?next=${encodeURIComponent(location.href)}">sign in</a> to keep them in their account.</div>`}
 if(SPC.isAdmin(SES.profile))$("#nav-admin").hidden=false;
 $("#app").hidden=false;
 
@@ -154,7 +157,7 @@ let L=load();
 function load(){let l=SES.profile&&SES.profile.layout;if(!l)try{l=JSON.parse(localStorage.getItem("spc-layout-"+SES.user.id))}catch(e){}
   l=Object.assign({},DEF,l||{});Object.keys(WIDGETS).forEach(k=>{if(l.order.indexOf(k)<0)l.order.push(k)});l.order=l.order.filter(k=>WIDGETS[k]);return l}
 let saveT=null;function save(){try{localStorage.setItem("spc-layout-"+SES.user.id,JSON.stringify(L))}catch(e){}clearTimeout(saveT);$("#saved").textContent="Saving…";
-  saveT=setTimeout(async()=>{try{await S.saveProfile({layout:L});$("#saved").textContent="Saved to your account"}catch(e){$("#saved").textContent="Saved on this device"}},500)}
+  saveT=setTimeout(async()=>{try{await S.saveProfile({layout:L});$("#saved").textContent=GUEST?"Saved on this device":"Saved to your account"}catch(e){$("#saved").textContent="Saved on this device"}},500)}
 function applyPrefs(){const g=$("#grid");g.style.setProperty("--cols",L.cols);document.body.classList.toggle("compact",L.density==="compact");
   ["flat","outline","glass"].forEach(c=>document.body.classList.toggle(c,L.style===c));["fs-s","fs-l"].forEach(c=>document.body.classList.remove(c));if(L.fs!=="m")document.body.classList.add("fs-"+L.fs);
   $$(".custom [data-p]").forEach(el=>{const p=el.dataset.p;if(el.tagName==="SELECT")el.value=L[p];else el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(L[p])===b.dataset.v))})}
@@ -174,7 +177,7 @@ S.on("contrib",async()=>{MINE=await S.listMine();SC=SPC.score(ACTS,MINE,SET.poin
 /* ---------- render ---------- */
 let trkDay=SPC.today(),cFilter="all";
 function draw(skip){skip=skip||[];const g=$("#grid");const editing=document.body.classList.contains("editing");
-  const vis=L.order.filter(k=>!L.hidden.includes(k)&&(k!=="tracker"||SET.features.tracker));
+  const vis=L.order.filter(k=>!L.hidden.includes(k)&&(k!=="tracker"||SET.features.tracker||GUEST)&&!(GUEST&&k==="contribs"));
   const keep={};skip.forEach(k=>{const el=g.querySelector(`[data-w="${k}"]`);if(el)keep[k]=el});
   g.innerHTML="";
   vis.forEach((k,i)=>{let el=keep[k];if(!el){el=document.createElement("section");el.className="card w";el.dataset.w=k;
@@ -206,7 +209,7 @@ hero(b){const p=SES.profile||{},s=SC,pct=s.nextAt?Math.min(1,(s.total-s.from)/(s
   b.innerHTML=`<svg class="ring" viewBox="0 0 150 150" role="img" aria-label="Satsang score ${s.total}, level ${s.levelEn}"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--sunk)" stroke-width="11"/>
     <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--saffron)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset 1s ease"/>
     <text class="sc" x="75" y="78" text-anchor="middle">${Math.round(s.total)}</text><text class="lv" x="75" y="102" text-anchor="middle">${s.levelGu}</text></svg>
-  <div><p class="hello">${greet}${esc(p.name||SES.user.email)}</p><p class="sub">Satsang score <b>${Math.round(s.total)}</b> · level <b>${s.levelEn}</b> (${s.levelGu})${s.nextAt?` · ${Math.ceil(s.nextAt-s.total)} points to ${s.nextEn}`:" · highest level"}</p>
+  <div><p class="hello">${greet}${esc(p.name||SES.user.email||"Satsangi")}</p><p class="sub">Satsang score <b>${Math.round(s.total)}</b> · level <b>${s.levelEn}</b> (${s.levelGu})${s.nextAt?` · ${Math.ceil(s.nextAt-s.total)} points to ${s.nextEn}`:" · highest level"}</p>
   <div class="stats"><div class="stat"><b>${Math.round(td)}</b><span>points today</span></div><div class="stat"><b>${Math.round(wk)}</b><span>this week</span></div><div class="stat"><b>${SPC.streak(s.byDay)}🔥</b><span>day streak</span></div>
   <div class="stat"><b>${MINE.filter(c=>c.status==="approved").length}<small style="font-size:14px;color:var(--ink-3)">/${MINE.length}</small></b><span>items approved</span></div></div></div>`},
 
@@ -282,7 +285,12 @@ shortcuts(b){b.innerHTML=`<div class="short">${L.fav.map(h=>{const p=PAGES.find(
   b.querySelector("#pickfav").onclick=()=>dlg("Choose your favourite pages",`<div class="goals">${PAGES.map(p=>`<label><span>${p[1]} ${p[2]}</span><input type="checkbox" style="width:auto" value="${p[0]}" ${L.fav.includes(p[0])?"checked":""}></label>`).join("")}</div>`,
     [["Save","btn",f=>{L.fav=[...f.querySelectorAll("input:checked")].map(i=>i.value);save();BODY.shortcuts(b);return true}]])},
 
-account(b){const p=SES.profile||{};b.innerHTML=`<form id="acc" style="display:grid;gap:10px"><label class="field">Display name<input name="name" value="${esc(p.name||"")}" maxlength="80"></label>
+account(b){const p=SES.profile||{};
+  if(GUEST){b.innerHTML=`<form id="acc" style="display:grid;gap:10px"><label class="field">Your name (for the greeting)<input name="name" value="${esc(p.name||"")}" maxlength="80"></label>
+  <div class="small muted">Saved on this device only. <a href="login.html?next=${encodeURIComponent(location.href)}">Sign in</a> if you are a member.</div>
+  <div class="row"><button class="btn sm">Save name</button></div><div id="accmsg"></div></form>`;
+  b.querySelector("#acc").onsubmit=async e=>{e.preventDefault();SES.profile=await S.saveProfile({name:e.target.name.value});b.querySelector("#accmsg").innerHTML='<div class="msg ok">Saved.</div>';refresh("hero")};return}
+  b.innerHTML=`<form id="acc" style="display:grid;gap:10px"><label class="field">Display name<input name="name" value="${esc(p.name||"")}" maxlength="80"></label>
   <div class="small muted">${esc(SES.user.email)} · <span class="chip ${p.role}">${esc(p.role||"member")}</span> · member since ${p.created_at?new Date(p.created_at).toLocaleDateString():"—"}</div>
   <div class="row"><button class="btn sm">Save name</button><button class="btn ghost sm" type="button" id="pw">Change password</button><button class="btn ghost sm" type="button" id="so">Sign out</button></div><div id="accmsg"></div></form>`;
   b.querySelector("#acc").onsubmit=async e=>{e.preventDefault();try{SES.profile=await S.saveProfile({name:e.target.name.value});b.querySelector("#accmsg").innerHTML='<div class="msg ok">Saved.</div>';refresh("hero")}catch(err){b.querySelector("#accmsg").innerHTML=`<div class="msg bad">${esc(err.message)}</div>`}};

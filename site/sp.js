@@ -1,5 +1,9 @@
 /* Shared experience layer for the Swaminarayan site: sound (tanpura drone, temple bell), aura, reveal on scroll,
    animated mandala with orbiting words, diya sparks. Choices saved per viewer (sp-snd-drone, sp-snd-bell, sp-snd-vol). */
+/* Rangdock3 layer (rd3.css + rd3.js) for SP_LITE pages too; on full pages theme.js has already loaded it */
+(function(){if(window.SPRD3_LOADING)return;window.SPRD3_LOADING=1;const me=document.currentScript&&document.currentScript.src;if(!me)return;
+  const l=document.createElement("link");l.id="rd3-css";l.rel="stylesheet";l.href=new URL("rd3.css?v=1",me).href;document.head.appendChild(l);
+  const s=document.createElement("script");s.src=new URL("rd3.js?v=1",me).href;s.defer=true;document.head.appendChild(s)})();
 (function(){
 "use strict";
 const SP_SRC=(document.currentScript&&document.currentScript.src)||"";
@@ -67,7 +71,7 @@ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.no
    side, and common labels are swapped from a small dictionary. Text that exists in one language only stays as it is. */
 const GU=/[઀-૿]/,LA=/[A-Za-z]/;
 const kind=t=>{const g=GU.test(t),l=LA.test(t);return g&&!l?"g":l&&!g?"l":g&&l?"m":"n"};
-const DICT={"Today":"આજ","Home":"મુખ્ય પાનું","Vedic time":"વૈદિક સમય","Panchang":"પંચાંગ","Vedas":"વેદ","Solar system":"સૂર્યમંડળ","Kaal Patrak":"કાળ પત્રક","Vicharan":"વિચરણ","Vachanamrut":"વચનામૃત","Logbook":"નોંધપોથી","Library":"પુસ્તકાલય","Live":"જીવંત","● Live":"● જીવંત",
+const DICT={"Today":"આજ","Home":"મુખ્ય પાનું","Vedic time":"વૈદિક સમય","Panchang":"પંચાંગ","Vedas":"વેદ","Solar system":"સૂર્યમંડળ","Kaal Patrak":"કાળ પત્રક","Vicharan":"વિચરણ","Vachanamrut":"વચનામૃત","Logbook":"નોંધપોથી","Library":"પુસ્તકાલય","Mindmap":"સંપ્રદાય નકશો","Live":"જીવંત","● Live":"● જીવંત",
  "Search":"શોધો","Sources":"સંદર્ભ","Contents":"અનુક્રમ","Glossary":"શબ્દકોશ","Index":"સૂચિ","Timeline":"સમયરેખા","E-books":"ઈ-પુસ્તકો","Nondh":"નોંધ","List":"યાદી","Cloud":"શબ્દ-વાદળ","Table view":"કોષ્ટક","Clear":"સાફ કરો","Close":"બંધ","Cancel":"રદ","Delete":"કાઢી નાખો","Go":"જાઓ","Go to year":"વર્ષ પર જાઓ","Century":"સદી","Deep time":"ઊંડો સમય","Whole month":"આખો મહિનો","Whole year":"આખું વર્ષ",
  "Open this day":"આ દિવસ ખોલો","Next day ›":"આવતો દિવસ ›","‹ Previous day":"‹ ગયો દિવસ","Page ›":"પાનું ›","‹ Page":"‹ પાનું","← Back":"← પાછા","See all ›":"બધું જુઓ ›","Another one ↻":"બીજું ↻","All sections":"બધા વિભાગ","Clear highlight":"પ્રકાશ હટાવો","Show the full opening":"આખી શરૂઆત બતાવો",
  "Use my location":"મારું સ્થાન વાપરો","Back to Ahmedabad":"અમદાવાદ પાછા","▶ Play a month":"▶ એક માસ ચલાવો","Now":"હમણાં","All India":"આખું ભારત","Gujarat":"ગુજરાત","Saurashtra":"સૌરાષ્ટ્ર","Zoom here":"અહીં મોટું કરો","All days ↓":"બધા દિવસ ↓","Show all days ✕":"બધા દિવસ બતાવો ✕",
@@ -171,7 +175,7 @@ function decorate(){
   const hd=document.querySelector(".ttl");if(hd&&hd.parentElement&&!document.querySelector(".sp-mandala"))addMandala(hd.parentElement,300,"right:-60px;top:20px;opacity:.22");
   reveal()}
 let IO=null;
-function reveal(){if(RM.matches||!("IntersectionObserver" in window))return;
+function reveal(){if(window.SPMotion||RM.matches||!("IntersectionObserver" in window))return; // site/motion.js does reveals when loaded
   IO=IO||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("sp-in");IO.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
   document.querySelectorAll("main .block,main .card,main .dc,main .item,main .statrow>div,main .sech,main .h2,main .pages>a").forEach(el=>{
     if(el.dataset.spr)return;el.dataset.spr=1;const r=el.getBoundingClientRect();if(r.top<innerHeight*.92)return;el.classList.add("sp-rv");IO.observe(el)})}
@@ -190,3 +194,14 @@ function start(){ctrlCss();collab();document.body.appendChild(SB);document.body.
   setInterval(sparks,2600);addEventListener("sp-theme",()=>setTimeout(motif,30))}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
+
+/* Book links (site/books.js): every book name links to its card in the Satsang Library. */
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPBooks)return;var s=document.createElement("script");s.src=new URL("books.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* floating "Fact of the day" (site/daily.js) on every page that loads this file */
+(function(){try{const me=document.currentScript&&document.currentScript.src;if(!me||window.SP_NO_DAILY)return;
+  const s=document.createElement("script");s.src=new URL("daily.js?v=1",me).href;s.defer=true;
+  (document.body?Promise.resolve():new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}))).then(()=>document.head.appendChild(s))}catch(e){}})();
+/* One grouped navigation and one floating dock on every page (site/nav.js). */
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPNav)return;var s=document.createElement("script");s.src=new URL("nav.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* Visit counts without cookies (site/stats.js; off until its GoatCounter code is set). */
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPStats)return;var s=document.createElement("script");s.src=new URL("stats.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
