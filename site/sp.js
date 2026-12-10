@@ -193,3 +193,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 /* Book links (site/books.js): every book name links to its card in the Satsang Library. */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPBooks)return;var s=document.createElement("script");s.src=new URL("books.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* floating "Fact of the day" (site/daily.js) on every page that loads this file */
+(function(){try{const me=document.currentScript&&document.currentScript.src;if(!me||window.SP_NO_DAILY)return;
+  const s=document.createElement("script");s.src=new URL("daily.js?v=1",me).href;s.defer=true;
+  (document.body?Promise.resolve():new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}))).then(()=>document.head.appendChild(s))}catch(e){}})();
