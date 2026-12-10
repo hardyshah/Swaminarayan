@@ -289,6 +289,27 @@ function Live(){
 const impl=LIVE?Live():Demo();
 const api=Object.assign(impl,{KINDS,LEVELS,DEFAULT_SETTINGS,BASE,on,emit,score,streak,checkFile,scanText,pageKey,today,
   normPhone,verified:verifiedOf,COMMENT_LIMIT,DUE_MS,isOpenComment,isOverdue,isAdmin:p=>!!p&&(p.role==="admin"||p.role==="moderator"),isResolver:p=>!!p&&(p.role==="admin"||p.role==="moderator"||p.role==="resolver")});
+/* GUEST: the daily tracker without an account. Everything stays on this device (localStorage "sp-my-v1").
+   Same activity calls as the backends, so My Satsang and the home page card work for every visitor.
+   When someone signs in, their device entries can be copied to the account with guestImport(). */
+const GKEY="sp-my-v1";
+function gLoad(){try{const j=JSON.parse(localStorage.getItem(GKEY));if(j&&Array.isArray(j.acts))return j}catch(e){}return{v:1,acts:[],name:"",layout:null}}
+function gSave(g){try{localStorage.setItem(GKEY,JSON.stringify(g))}catch(e){}}
+const guestApi={mode:"guest",guest:true,
+  async ready(){return this},
+  async session(){const g=gLoad();return{guest:true,user:{id:"guest",email:""},profile:{name:g.name||"",role:"guest",layout:g.layout,created_at:null},verified:{email:true,phone:true}}},
+  async getSettings(){try{return await impl.getSettings()}catch(e){return JSON.parse(JSON.stringify(DEFAULT_SETTINGS))}},
+  async saveProfile(p){const g=gLoad();if(p.name!=null)g.name=String(p.name).slice(0,80);if(p.layout)g.layout=p.layout;gSave(g);return(await this.session()).profile},
+  async listMine(){return[]},
+  async listActivities(from,to){return gLoad().acts.filter(a=>(!from||a.day>=from)&&(!to||a.day<=to))},
+  async addActivity(a){const g=gLoad();const row={id:uid(),user_id:"guest",day:a.day||today(),kind:a.kind,qty:+a.qty||0,note:(a.note||"").slice(0,300),created_at:now()};g.acts.push(row);gSave(g);emit("activity",row);return row},
+  async setDayQty(day,kind,qty){const g=gLoad();g.acts=g.acts.filter(a=>!(a.day===day&&a.kind===kind));if(qty>0)g.acts.push({id:uid(),user_id:"guest",day,kind,qty:+qty,note:"",created_at:now()});gSave(g);emit("activity",null)},
+  async deleteActivity(id){const g=gLoad();g.acts=g.acts.filter(a=>a.id!==id);gSave(g);emit("activity",null)},
+  on,emit};
+api.guest=()=>guestApi;
+/* the store for "my own" daily entries: the account when signed in and verified, otherwise this device */
+api.mine=async()=>{try{await api.whenReady();const s=await impl.session();if(s&&verifiedOf(s))return impl}catch(e){}return guestApi};
+api.guestImport=async()=>{const g=gLoad();if(!g.acts.length)return 0;let n=0;for(const a of g.acts){try{await impl.addActivity({day:a.day,kind:a.kind,qty:a.qty,note:a.note});n++}catch(e){break}}if(n===g.acts.length){g.acts=[];gSave(g)}return n};
 let readyP=null;api.whenReady=()=>readyP||(readyP=impl.ready());
 window.SPC=api;
 })();

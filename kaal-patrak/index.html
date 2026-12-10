@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}body:not(.can-record) .rec-note{display:none}
 </style></head><body>
 <title>Kaal Patrak</title>
+<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Kaal Patrak · Shri Swaminarayan"><meta property="og:description" content="A little more satsang, every day: darshan, one Vachanamrut, today in Shriji Maharaj&#x27;s life, and your daily niyam."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/kaal-patrak/"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;600;700;800&family=Hind+Vadodara:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
@@ -660,7 +661,7 @@ if(typeof module!=='undefined')module.exports=KCAL;
 (()=>{
 const DATA=JSON.parse(document.getElementById('data').textContent);
 let PEOPLE=null;try{PEOPLE=JSON.parse(document.getElementById('people').textContent);}catch(_){}
-const PEOPLE_DIR='https://claude.ai/artifact/XsPJr5UEvdNiADmw5RkMo3';
+const PEOPLE_DIR='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GD='૦૧૨૩૪૫૬૭૮૯';
@@ -882,7 +883,7 @@ function renderDay(){const {y,m,d}=V;const z=dfc(y,m,d);const o=byDay.get(z)||{d
   for(const e of dbe)cards.push(dbCard(e));
   const world=ALL.filter(e=>e.doc&&e.y===y&&e.m===m&&!e.d);
   {const PE=PEOPLE;const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const ids=PE&&PE.days[iso];
-   if(ids&&ids.length)cards.push(`<div class="card"><div class="meta">સંતો અને હરિભક્તો · Saints and haribhakts named on this day (book or Vachanamrut)</div><div class="ppl-wrap">${ids.map(id=>{const n=PE.names[id]||[id,id];return `<a class="ppl" href="${PEOPLE_DIR}#p-${id}" target="_blank" rel="noopener"><span class="guj">${esc(n[1])}</span><small>${esc(n[0])}</small></a>`}).join('')}</div><div class="meta" style="margin:8px 0 0">Opens the Satsang Parichay directory.</div></div>`);}
+   if(ids&&ids.length)cards.push(`<div class="card"><div class="meta">સંતો અને હરિભક્તો · Saints and haribhakts named on this day (book or Vachanamrut)</div><div class="ppl-wrap">${ids.map(id=>{const n=PE.names[id]||[id,id];return `<span class="ppl"><span class="guj">${esc(n[1])}</span><small>${esc(n[0])}</small></span>`}).join('')}</div></div>`);}
   if(!cards.length)cards.push(`<div class="card empty-day">${life?'No source records a charitra for this day yet.':'Nothing recorded on this day yet.'}</div>`);
   main.innerHTML=`<div class="day"><aside class="panch">
     <div class="vaar">${GU_W[wd(z)]}${p?`<span class="pmoon">${moonIcon(p.t,34)}</span>`:''}</div>
@@ -1594,6 +1595,10 @@ $('#b-search').onclick=()=>go({k:'search'});
 /* ---------- start ---------- */
 renderLayers();rebuild();
 const hv=fromHash(location.hash.slice(1));if(hv)V=hv;
+else{/* daily use: with no link, open on today's date in Shri Hari's life (a year from the book that has this day; it changes each day) */
+  try{const t=new Date(),md=String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    const ys=[...new Set((DATA.book||[]).filter(b=>b[1]&&b[1].slice(5)===md).map(b=>+b[1].slice(0,4)))];
+    if(ys.length){const y=ys[Math.floor(Date.now()/864e5)%ys.length];V={k:'day',y,m:t.getMonth()+1,d:t.getDate()};}}catch(e){}}
 render();
 })();
 </script>
@@ -1697,7 +1702,7 @@ if(document.body)add();else document.addEventListener("DOMContentLoaded",add);
 <script>addEventListener('sp-theme',()=>{try{drawStrip()}catch(e){}})</script>
 <script>window.SP_HERE="kaal";</script><script>window.spNav={home(){location.hash='m1781-4';}};/* Shared navigation bar for Kaal Patrak, Dinacharya, Satsang Parichay, Bhajan Mandal and Vicharan Map: Back, Home, and links between the four pages. */
 (function(){"use strict";
-const LINKS=[['kaal','કાળ પત્રક','Kaal Patrak','https://claude.ai/artifact/N9vTFXtHdpYvHE4pxNP5ig'],['dina','દિનચર્યા','Dinacharya','https://claude.ai/artifact/M5CMGyjrNwPBgU3CZgN4Ud'],['satsang','સત્સંગ પરિચય','Satsang Parichay','https://claude.ai/artifact/XsPJr5UEvdNiADmw5RkMo3'],['bhajan','ભજન મંડળ','Bhajan Mandal','https://claude.ai/artifact/R7rwdDKdQLRZcq3WkYDDt3'],['vicharan','વિચરણ','Vicharan Map','https://claude.ai/artifact/LZocjUdGTUGcoW9K638qa1'],['updates','સુધારા','Updates','https://claude.ai/artifact/WYQXD4YsuEY72p1HpVW183']];
+const LINKS=[['kaal','કાળ પત્રક','Kaal Patrak','./'],['vicharan','વિચરણ','Vicharan Map','../vicharan/'],['logbook','રોજનીશી','Logbook','../vachanamrut-concordance/timeline.html'],['bhajan','ભજન કીર્તન','Bhajan and Kirtan','../audio.html']]; /* only pages that every visitor can open: private claude.ai pages were removed (Dec 2026) */
 const here=window.SP_HERE||'';const M=window.SP_THEME_MAP||{bg:'--bg',card:'--card',ink:'--ink',muted:'--muted',line:'--line',acc:'--kesar',accS:'--kesar-s'};
 const v=(k,f)=>M[k]?`var(${M[k]},${f})`:f;
 const css=`.spnav{position:sticky;top:0;z-index:60;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding:calc(env(safe-area-inset-top,0px) + 6px) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,${v('card','#fff')} 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid ${v('line','#ddd')};display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;font-family:"Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif}

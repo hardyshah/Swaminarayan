@@ -14,8 +14,8 @@ function add(r){const rec=Object.assign({at:new Date().toISOString(),day:day()},
   const a=read();a.push(rec);write(a);
   try{window.dispatchEvent(new CustomEvent("sp:score",{detail:rec}))}catch(e){}
   cbs.forEach(f=>{try{f(rec)}catch(e){}});
-  // signed-in member (members area, window.SPC): add the points to their satsang score
-  try{if(window.SPC&&rec.score>0)SPC.whenReady().then(S=>S.session().then(s=>s&&S.addActivity({kind:"quiz",qty:rec.score,note:rec.title||rec.game}))).catch(()=>{})}catch(e){}
+  // add the points to "My Satsang": the member's account when signed in, otherwise this device's tracker
+  try{if(window.SPC&&SPC.mine&&rec.score>0)SPC.mine().then(S=>S.addActivity({kind:"quiz",qty:rec.score,note:rec.title||rec.game})).catch(()=>{})}catch(e){}
   return rec}
 function best(game){return read().filter(r=>r.game===game).reduce((m,r)=>Math.max(m,r.max?r.score/r.max:0),0)}
 function streak(){const days=new Set(read().map(r=>r.day));let n=0;const d=new Date();

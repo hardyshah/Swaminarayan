@@ -33,7 +33,12 @@ PAGES = [  # (path, English, Gujarati, keywords)
     ("vachanamrut-concordance/library.html", "Library", "પુસ્તકાલય", "books"),
     ("vachanamrut-concordance/ebooks.html", "E-books", "ઈ-પુસ્તકો", "pdf books kirtan"),
     ("vachanamrut-concordance/live.html", "Live darshan", "જીવંત દર્શન", "live vadtal kalupur video"),
-    ("me.html", "My Satsang", "મારો સત્સંગ", "member score"),
+    ("me.html", "My Satsang · daily tracker", "મારો સત્સંગ", "tracker streak niyam puja mala score"),
+    ("learn.html", "Learn", "શીખો", "courses lessons activities"),
+    ("play/", "Satsang Play · games", "સત્સંગ રમત", "quiz games kids"),
+    ("news.html", "News and utsavs", "સમાચાર", "news utsav ekadashi events"),
+    ("audio.html", "Bhajan and Kirtan audio", "ભજન કીર્તન", "bhajan kirtan dhun audio"),
+    ("mindmap.html", "Sampraday mindmap", "સંપ્રદાય", "resources diocese kalupur vadtal"),
     ("login.html", "Sign in", "પ્રવેશ", "login member"),
 ]
 

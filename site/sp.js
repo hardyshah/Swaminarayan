@@ -201,3 +201,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){try{const me=document.currentScript&&document.currentScript.src;if(!me||window.SP_NO_DAILY)return;
   const s=document.createElement("script");s.src=new URL("daily.js?v=1",me).href;s.defer=true;
   (document.body?Promise.resolve():new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}))).then(()=>document.head.appendChild(s))}catch(e){}})();
+/* One grouped navigation and one floating dock on every page (site/nav.js). */
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPNav)return;var s=document.createElement("script");s.src=new URL("nav.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* Visit counts without cookies (site/stats.js; off until its GoatCounter code is set). */
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPStats)return;var s=document.createElement("script");s.src=new URL("stats.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
