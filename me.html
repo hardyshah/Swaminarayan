@@ -126,7 +126,7 @@ body.editing .custom{display:block}
 <dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="x" data-close aria-label="Close">×</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
 
 <script src="site/collab/config.js?v=1"></script>
-<script src="site/collab/store.js?v=1"></script>
+<script src="site/collab/store.js?v=2"></script>
 <script>
 (async function(){
 "use strict";
@@ -142,7 +142,7 @@ const PAGES=[["./","🕉️","Today"],["vachanamrut-concordance/","📖","Vachan
 
 if(S.mode==="demo")$("#demo").innerHTML='<div class="demo"><b>Demo mode.</b> Your entries stay in this browser until the site is connected to its database.</div>';
 let SES=await S.session();
-if(SES&&!SPC.verified(SES)){location.replace("login.html?next="+encodeURIComponent(location.href));return}
+if(SES&&!SPC.approved(SES)){location.replace("login.html?next="+encodeURIComponent(location.href));return}
 if(!SES){/* no account needed: the tracker keeps everything on this device */
   S=SPC.guest();SES=await S.session();GUEST=true;
   $("#demo").innerHTML=`<div class="demo guest"><b>આ ઉપકરણ પર સાચવેલું · Saved on this device.</b> Your tracker, streak and goals stay in this browser, no account needed. Members can <a href="login.html?next=${encodeURIComponent(location.href)}">sign in</a> to keep them in their account.</div>`}

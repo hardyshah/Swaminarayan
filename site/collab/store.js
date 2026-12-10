@@ -28,6 +28,7 @@ const KINDS=[
 const DEFAULT_SETTINGS={
   announcement:{on:false,text:"",tone:"info"},
   features:{comments:true,uploads:true,edits:true,tracker:true,gate:false,maintenance:false},
+  join:{requests:true},
   uploads:{maxMB:50,types:["image/jpeg","image/png","image/webp","image/gif","application/pdf","audio/mpeg","audio/mp4","audio/x-m4a","audio/wav","video/mp4","text/plain"]},
   points:{puja:5,mala:1,vachanamrut:5,shikshapatri:0.5,darshan:5,sabha:5,seva:4,dhyaan:0.2,kirtan:2,ekadashi:10,quiz:1,upload:10,edit:10,comment:2,event:10},
   rate:{perHour:20}
@@ -49,6 +50,8 @@ function pageKey(href){const u=new URL(href||location.href);let p=u.pathname.rep
 function inviteCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(10));for(const x of r)s+=a[x%a.length];return s.slice(0,5)+"-"+s.slice(5)}
 function normPhone(p){p=String(p||"").replace(/[\s\-().]/g,"");if(/^0\d{10}$/.test(p))p="+91"+p.slice(1);if(/^\d{10}$/.test(p))p="+91"+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error("Please enter a full mobile number with country code, for example +91 98765 43210.");return p}
 const verifiedOf=s=>!!(s&&s.verified&&s.verified.email&&s.verified.phone);
+const code6=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
+const approvedOf=s=>verifiedOf(s)&&!!s.profile&&s.profile.status==="active";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 
 /* score: activity quantity × points, plus approved contributions */
@@ -89,9 +92,9 @@ function stripExif(file){return new Promise((res,rej)=>{const img=new Image(),u=
    DEMO backend: this browser only
    ===================================================================== */
 function Demo(){
-  const KEY="spc-demo-v2";
+  const KEY="spc-demo-v3";
   let db=load();
-  function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)return j}catch(e){}return null}
+  function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===3)return j}catch(e){}return null}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn("demo store full",e)}}
   // files live in IndexedDB so photos and audio can be tried
   let idb=null;function store(){if(idb)return idb;idb=new Promise((res,rej)=>{const r=indexedDB.open("spc-demo-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return idb}
@@ -106,7 +109,9 @@ function Demo(){
     const M=Object.assign({id:uid(),email:"member@demo.local",phone:"+919000000002",name:"Demo Member",role:"member",status:"active",pw,created_at:"2026-10-02T09:00:00Z",layout:null},V);
     const Rz=Object.assign({id:uid(),email:"resolver@demo.local",phone:"+919000000004",name:"Demo Resolver",role:"resolver",status:"active",pw,created_at:"2026-09-05T09:00:00Z",layout:null},V);
     const K=Object.assign({id:uid(),email:"kishore@demo.local",phone:"+919000000003",name:"Demo Kishore",role:"member",status:"active",pw,created_at:"2026-10-20T09:00:00Z",layout:null},V);
-    db={v:2,users:[A,M,K,Rz],invites:[{code:"DEMO1-JAYSW",email:"",role:"member",note:"Demo invite",created_by:A.id,created_at:now(),expires_at:null,used_by:null,used_at:null,revoked:false}],
+    const P1=Object.assign({id:uid(),email:"devji@demo.local",phone:"+919000000005",name:"Demo Devji (waiting)",role:"member",status:"pending",join_note:"I attend the Sunday sabha at Maninagar mandir. Kishorebhai knows me.",invite:"",pw,created_at:new Date(Date.now()-5*36e5).toISOString(),layout:null},V);
+    const P2={id:uid(),email:"new@demo.local",phone_pending:"+919000000006",name:"Demo New (not verified)",role:"member",status:"pending",join_note:"",invite:"",email_ok:true,phone_ok:false,pw,created_at:new Date(Date.now()-2*36e5).toISOString(),layout:null};
+    db={v:3,users:[A,M,K,Rz,P1,P2],invites:[{code:"DEMO1-JAYSW",email:"",role:"member",note:"Demo invite",created_by:A.id,created_at:now(),expires_at:null,used_by:null,used_at:null,revoked:false}],
       contributions:[],activities:[],tokens:{},otp:null,settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),audit:[],session:null};
     const C=(u,kind,page,title,body,status,daysAgo,extra)=>{const t=new Date(Date.now()-daysAgo*864e5).toISOString();
       db.contributions.push(Object.assign({id:uid(),user_id:u.id,kind,page,target:"",title,body,status,admin_note:"",file_path:null,file_name:null,file_type:null,file_size:null,created_at:t,updated_at:t,reviewed_at:status==="pending"?null:t,reviewed_by:status==="pending"?null:A.id},extra||{}))};
@@ -127,10 +132,10 @@ function Demo(){
   const isAdmin=()=>{const u=me();return!!u&&(u.role==="admin"||u.role==="moderator")};
   const isResolver=()=>{const u=me();return!!u&&(u.role==="admin"||u.role==="moderator"||u.role==="resolver")};
   function overdueGuard(c){if(isOverdue(c))return;const od=db.contributions.filter(x=>x.id!==c.id&&isOverdue(x));if(od.length)throw new Error(`Please resolve the ${od.length} overdue comment${od.length>1?"s":""} (older than 24 hours) first.`)}
-  function needIn(){const u=me();if(!u)throw new Error("Please sign in first.");if(u.status!=="active")throw new Error("Your account is paused. Please contact the admin.");return u}
-  function need(){const u=needIn();if(!u.email_ok||!u.phone_ok)throw new Error("Please verify your email and mobile number first.");return u}
+  function needIn(){const u=me();if(!u)throw new Error("Please sign in first.");if(u.status==="suspended")throw new Error("Your account is paused. Please contact the admin.");return u}
+  function need(){const u=needIn();if(!u.email_ok||!u.phone_ok)throw new Error("Please verify your email and mobile number first.");if(u.status==="pending")throw new Error("Your request to join is waiting for the admin's approval.");if(u.status!=="active")throw new Error("Your request to join was not accepted. Please contact the admin.");return u}
   function needAdmin(){const u=need();if(!isAdmin())throw new Error("Admins only.");return u}
-  const pub=u=>u&&({id:u.id,email:u.email,phone:u.phone||null,email_verified:!!u.email_ok,phone_verified:!!u.phone_ok,name:u.name,role:u.role,status:u.status,created_at:u.created_at,layout:u.layout,last_seen:u.last_seen||null});
+  const pub=u=>u&&({id:u.id,email:u.email,phone:u.phone||null,email_verified:!!u.email_ok,phone_verified:!!u.phone_ok,name:u.name,role:u.role,status:u.status,created_at:u.created_at,layout:u.layout,last_seen:u.last_seen||null,join_note:u.join_note||"",invite:u.invite||"",decided_at:u.decided_at||null,decided_by:u.decided_by||null,decision_note:u.decision_note||""});
   function rate(u){const hr=Date.now()-36e5;const n=db.contributions.filter(c=>c.user_id===u.id&&Date.parse(c.created_at)>hr).length;if(n>=(db.settings.rate.perHour||20)&&!isAdmin())throw new Error("You have sent many items in the last hour. Please try again later.")}
 
   return{
@@ -138,18 +143,39 @@ function Demo(){
     async ready(){if(!db)await seed();return this},
     async session(){const u=me();return u?{user:{id:u.id,email:u.email,phone:u.phone||u.phone_pending||""},profile:pub(u),verified:{email:!!u.email_ok,phone:!!u.phone_ok}}:null},
     async signIn(email,password){email=(email||"").trim().toLowerCase();const u=db.users.find(x=>x.email===email);
-      if(!u||u.pw!==await sha(password))throw new Error("Email or password is not right.");if(!u.email_ok){const e=new Error("Please open the confirmation email we sent, then sign in.");e.code="email_unconfirmed";throw e}if(u.status!=="active")throw new Error("This account is paused. Please contact the admin.");
+      if(u&&!u.pw)throw new Error("This account signs in with a code. Choose Mobile code or Email code above.");
+      if(!u||u.pw!==await sha(password))throw new Error("Email or password is not right.");if(!u.email_ok){const e=new Error("Please confirm your email first: enter the code from the email we sent.");e.code="email_unconfirmed";throw e}if(u.status==="suspended")throw new Error("This account is paused. Please contact the admin.");
       db.session=u.id;u.last_seen=now();log(u.id,"sign-in",u.email);save();emit("auth",await this.session());return this.session()},
-    async signUp(email,password,name,code,phone){email=(email||"").trim().toLowerCase();code=(code||"").trim().toUpperCase();phone=normPhone(phone);
-      const inv=db.invites.find(i=>i.code===code);
-      if(!inv||inv.used_by||inv.revoked||(inv.expires_at&&Date.parse(inv.expires_at)<Date.now()))throw new Error("This invite code is not valid or has already been used.");
-      if(inv.email&&inv.email.toLowerCase()!==email)throw new Error("This invite is for a different email address.");
+    async signUp(email,password,name,code,phone,note){email=(email||"").trim().toLowerCase();code=(code||"").trim().toUpperCase();phone=normPhone(phone);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error("Please enter a valid email address.");
+      let inv=null;
+      if(code){inv=db.invites.find(i=>i.code===code);
+        if(!inv||inv.used_by||inv.revoked||(inv.expires_at&&Date.parse(inv.expires_at)<Date.now()))throw new Error("This invite code is not valid or has already been used.");
+        if(inv.email&&inv.email.toLowerCase()!==email)throw new Error("This invite is for a different email address.")}
+      else if(!(await this.getSettings()).join.requests)throw new Error("Joining is by invite only right now. Please ask the admin for an invite code.");
       if(db.users.some(u=>u.email===email))throw new Error("An account with this email already exists. Please sign in.");
-      if((password||"").length<8)throw new Error("Please use at least 8 characters for the password.");
+      if(password&&password.length<8)throw new Error("Please use at least 8 characters for the password, or leave it blank and sign in with codes.");
       if(db.users.some(u=>u.phone===phone))throw new Error("This mobile number is already used by another member.");
-      const u={id:uid(),email,phone_pending:phone,email_ok:false,phone_ok:false,name:(name||"").trim()||email.split("@")[0],role:inv.role||"member",status:"active",pw:await sha(password),created_at:now(),layout:null};
-      db.users.push(u);inv.used_by=u.id;inv.used_at=now();const tk=uid();db.tokens=db.tokens||{};db.tokens[tk]=u.id;log(u.id,"sign-up",email,"invite "+code);save();return{needsConfirm:true,demoToken:tk}},
-    async resendConfirmation(email){const u=db.users.find(x=>x.email===(email||"").trim().toLowerCase());if(!u||u.email_ok)return{sent:true};const tk=uid();db.tokens[tk]=u.id;save();return{sent:true,demoToken:tk}},
+      const u={id:uid(),email,phone_pending:phone,email_ok:false,phone_ok:false,name:(name||"").trim().slice(0,80)||email.split("@")[0],role:inv?inv.role||"member":"member",status:inv?"active":"pending",
+        join_note:(note||"").trim().slice(0,500),invite:inv?code:"",pw:password?await sha(password):null,created_at:now(),layout:null};
+      db.users.push(u);if(inv){inv.used_by=u.id;inv.used_at=now()}const tk=uid();db.tokens=db.tokens||{};db.tokens[tk]=u.id;db.ecodes=db.ecodes||{};const ec=code6();db.ecodes[email]={code:ec,at:Date.now(),tries:0};
+      log(u.id,inv?"sign-up":"join-request",email,inv?"invite "+code:"waiting for approval");save();return{needsConfirm:true,demoToken:tk,demoCode:ec,pending:!inv}},
+    async resendConfirmation(email){email=(email||"").trim().toLowerCase();const u=db.users.find(x=>x.email===email);if(!u||u.email_ok)return{sent:true};const tk=uid();db.tokens[tk]=u.id;db.ecodes=db.ecodes||{};const ec=code6();db.ecodes[email]={code:ec,at:Date.now(),tries:0};save();return{sent:true,demoToken:tk,demoCode:ec}},
+    async confirmEmailCode(email,code){email=(email||"").trim().toLowerCase();const e=db.ecodes&&db.ecodes[email];const u=db.users.find(x=>x.email===email);
+      if(!e||!u||Date.now()-e.at>36e5)throw new Error("The code has expired. Please ask for a new one.");if(++e.tries>5){delete db.ecodes[email];save();throw new Error("Too many wrong tries. Please ask for a new code.")}
+      if(String(code).trim()!==e.code){save();throw new Error("That code is not right.")}delete db.ecodes[email];u.email_ok=true;db.session=u.id;log(u.id,"email-verified",u.email);save();emit("auth",await this.session());return true},
+    /* passwordless sign-in: a 6-digit code by SMS to a verified mobile number, or by email */
+    async sendSignInCode(to){let u;if(to.phone){const p=normPhone(to.phone);u=db.users.find(x=>x.phone===p&&x.phone_ok);if(!u)throw new Error("No member has this verified mobile number. Check the number, sign in with email, or request to join.")}
+      else{const e=(to.email||"").trim().toLowerCase();u=db.users.find(x=>x.email===e);if(!u)throw new Error("No member has this email. Check it, or request to join.")}
+      if(u.status==="suspended")throw new Error("This account is paused. Please contact the admin.");
+      if(db.otp&&db.otp.kind==="signin"&&db.otp.user===u.id&&Date.now()-db.otp.at<30000)throw new Error("Please wait 30 seconds before asking for another code.");
+      const code=code6();db.otp={kind:"signin",user:u.id,via:to.phone?"phone":"email",code,at:Date.now(),tries:0};save();return{sent:true,demoCode:code}},
+    async verifySignInCode(to,code){const o=db.otp;const u=o&&db.users.find(x=>x.id===o.user);const match=u&&(to.phone?(()=>{try{return u.phone===normPhone(to.phone)}catch(e){return false}})():u.email===(to.email||"").trim().toLowerCase());
+      if(!o||o.kind!=="signin"||!match||Date.now()-o.at>600000)throw new Error("The code has expired. Please ask for a new one.");
+      if(++o.tries>5){db.otp=null;save();throw new Error("Too many wrong tries. Please ask for a new code.")}
+      if(String(code).trim()!==o.code){save();throw new Error("That code is not right.")}
+      if(o.via==="email"&&!u.email_ok){u.email_ok=true;log(u.id,"email-verified",u.email)}
+      db.otp=null;db.session=u.id;u.last_seen=now();log(u.id,"sign-in",u.email,"code by "+(o.via==="phone"?"SMS":"email"));save();emit("auth",await this.session());return this.session()},
     async confirmEmail(tk){const id=db.tokens&&db.tokens[tk];const u=id&&db.users.find(x=>x.id===id);if(!u)throw new Error("This confirmation link is not valid.");u.email_ok=true;delete db.tokens[tk];db.session=u.id;log(u.id,"email-verified",u.email);save();emit("auth",await this.session());return true},
     async sendPhoneCode(phone){const u=needIn();phone=normPhone(phone);if(db.users.some(x=>x.id!==u.id&&x.phone===phone))throw new Error("This mobile number is already used by another member.");
       if(db.otp&&db.otp.user===u.id&&Date.now()-db.otp.at<30000)throw new Error("Please wait 30 seconds before asking for another code.");
@@ -201,6 +227,10 @@ function Demo(){
     async adminSetUser(id,patch){const a=needAdmin();const u=db.users.find(x=>x.id===id);if(!u)throw new Error("Not found.");
       if(patch.role&&a.role!=="admin")throw new Error("Only an admin can change roles.");if(patch.role&&["member","resolver","moderator","admin"].indexOf(patch.role)<0)throw new Error("Unknown role.");if(id===a.id&&(patch.role&&patch.role!=="admin"||patch.status==="suspended"))throw new Error("You cannot remove your own admin access.");
       ["role","status","name"].forEach(k=>{if(patch[k]!=null)u[k]=patch[k]});log(a.id,"user",u.email,JSON.stringify(patch));save();return pub(u)},
+    async adminDecide(id,status,note,role){const a=needAdmin();const u=db.users.find(x=>x.id===id);if(!u)throw new Error("Not found.");if(["active","rejected"].indexOf(status)<0)throw new Error("Unknown decision.");
+      if(u.status!=="pending"&&u.status!=="rejected")throw new Error("This person is already a member.");
+      if(role&&role!==u.role){if(a.role!=="admin")throw new Error("Only an admin can choose a role other than member.");u.role=role}
+      u.status=status;u.decision_note=(note||"").slice(0,500);u.decided_by=a.id;u.decided_at=now();log(a.id,status==="active"?"approve-member":"reject-member",u.email,(u.role!=="member"?"role "+u.role+" ":"")+(note||""));save();return pub(u)},
     async adminActivities(from){needAdmin();return db.activities.filter(a=>!from||a.day>=from)},
     async adminInvites(){needAdmin();return db.invites.slice().reverse()},
     async createInvite(i){const a=needAdmin();const row={code:inviteCode(),email:(i.email||"").trim().toLowerCase(),role:i.role||"member",note:i.note||"",created_by:a.id,created_at:now(),expires_at:i.days?new Date(Date.now()+i.days*864e5).toISOString():null,used_by:null,used_at:null,revoked:false};
@@ -220,7 +250,8 @@ function Live(){
   const loadLib=()=>window.supabase?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";s.onload=res;s.onerror=()=>rej(new Error("Could not load the sign-in library."));document.head.appendChild(s)});
   const ok=r=>{if(r.error){const m=r.error.message||String(r.error);throw new Error(nice(m))}return r.data};
   function nice(m){if(/Database error saving new user|invite/i.test(m))return"This invite code is not valid, has been used, or is for a different email.";
-    if(/Invalid login credentials/i.test(m))return"Email or password is not right.";if(/Email not confirmed/i.test(m))return"Please open the confirmation email we sent, then sign in.";
+    if(/Invalid login credentials/i.test(m))return"Email or password is not right.";if(/Signups not allowed for otp|User not found/i.test(m))return"No member has this mobile number or email yet. Check it, or request to join.";
+    if(/Token has expired|invalid/i.test(m)&&/token|otp/i.test(m))return"That code is not right or has expired. Please ask for a new one.";if(/join requests are closed/i.test(m))return"Joining is by invite only right now. Please ask the admin for an invite code.";if(/Email not confirmed/i.test(m))return"Please open the confirmation email we sent, then sign in.";
     if(/row-level security|permission denied/i.test(m))return"You do not have permission to do that.";if(/rate limit/i.test(m))return"Too many tries. Please wait a little and try again.";return m}
   async function user(){const{data}=await sb.auth.getSession();return data.session?data.session.user:null}
   async function need(){const u=await user();if(!u)throw new Error("Please sign in first.");return u}
@@ -235,10 +266,19 @@ function Live(){
     async session(){const u=await user();if(!u)return null;const p=await profile();
       return{user:{id:u.id,email:u.email,phone:u.phone?"+"+String(u.phone).replace(/^\+/,""):(u.user_metadata&&u.user_metadata.phone)||""},profile:p,verified:{email:!!u.email_confirmed_at,phone:!!u.phone_confirmed_at}}},
     async signIn(email,password){const r=await sb.auth.signInWithPassword({email:email.trim(),password});if(r.error&&/Email not confirmed/i.test(r.error.message)){const e=new Error(nice(r.error.message));e.code="email_unconfirmed";throw e}ok(r);const s=await this.session();
-      if(s&&s.profile&&s.profile.status!=="active"){await sb.auth.signOut();throw new Error("This account is paused. Please contact the admin.")}
-      sb.from("profiles").update({last_seen:now()}).eq("id",s.user.id).then(()=>{});return s},
-    async signUp(email,password,name,code,phone){phone=normPhone(phone);const d=ok(await sb.auth.signUp({email:email.trim(),password,options:{data:{name:(name||"").trim(),invite:(code||"").trim().toUpperCase(),phone},emailRedirectTo:redirect()}}));return{needsConfirm:!d.session}},
+      return this._after(s)},
+    async _after(s){if(s&&s.profile&&s.profile.status==="suspended"){await sb.auth.signOut();throw new Error("This account is paused. Please contact the admin.")}
+      if(s)sb.from("profiles").update({last_seen:now()}).eq("id",s.user.id).then(()=>{});return s},
+    async signUp(email,password,name,code,phone,note){phone=normPhone(phone);code=(code||"").trim().toUpperCase();
+      /* no password chosen: a long random one nobody knows, and the member signs in with SMS or email codes */
+      const pw=password||Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("")+"Aa1!";
+      const d=ok(await sb.auth.signUp({email:email.trim(),password:pw,options:{data:{name:(name||"").trim(),invite:code,phone,join_note:(note||"").trim().slice(0,500)},emailRedirectTo:redirect()}}));return{needsConfirm:!d.session,pending:!code}},
     async resendConfirmation(email){ok(await sb.auth.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:redirect()}}));return{sent:true}},
+    async confirmEmailCode(email,code){ok(await sb.auth.verifyOtp({email:email.trim(),token:String(code).trim(),type:"signup"}));cachedProfile=null;const s=await this.session();emit("auth",s);return true},
+    async sendSignInCode(to){if(to.phone)ok(await sb.auth.signInWithOtp({phone:normPhone(to.phone),options:{shouldCreateUser:false}}));
+      else ok(await sb.auth.signInWithOtp({email:(to.email||"").trim(),options:{shouldCreateUser:false,emailRedirectTo:redirect()}}));return{sent:true}},
+    async verifySignInCode(to,code){if(to.phone)ok(await sb.auth.verifyOtp({phone:normPhone(to.phone),token:String(code).trim(),type:"sms"}));
+      else ok(await sb.auth.verifyOtp({email:(to.email||"").trim(),token:String(code).trim(),type:"email"}));cachedProfile=null;return this._after(await this.session())},
     async sendPhoneCode(phone){await need();phone=normPhone(phone);ok(await sb.auth.updateUser({phone}));return{sent:true}},
     async verifyPhoneCode(phone,code){phone=normPhone(phone);ok(await sb.auth.verifyOtp({phone,token:String(code).trim(),type:"phone_change"}));await sb.auth.refreshSession();cachedProfile=null;emit("auth",await this.session());return true},
     async signOut(){await sb.auth.signOut();cachedProfile=null},
@@ -277,6 +317,7 @@ function Live(){
     async review(id,status,note){const r=ok(await sb.from("contributions").update({status,admin_note:note||""}).eq("id",id).select().single());emit("contrib",r);return r},
     async adminUsers(){return ok(await sb.from("profiles").select("*").order("created_at"))},
     async adminSetUser(id,patch){const p={};["role","status","name"].forEach(k=>{if(patch[k]!=null)p[k]=patch[k]});return ok(await sb.from("profiles").update(p).eq("id",id).select().single())},
+    async adminDecide(id,status,note,role){const p={status,decision_note:(note||"").slice(0,500)};if(role)p.role=role;return ok(await sb.from("profiles").update(p).eq("id",id).select().single())},
     async adminActivities(from){let q=sb.from("activities").select("*").limit(20000);if(from)q=q.gte("day",from);return ok(await q)},
     async adminInvites(){return ok(await sb.from("invites").select("*").order("created_at",{ascending:false}))},
     async createInvite(i){const u=await need();return ok(await sb.from("invites").insert({code:inviteCode(),email:(i.email||"").trim().toLowerCase()||null,role:i.role||"member",note:i.note||"",created_by:u.id,expires_at:i.days?new Date(Date.now()+i.days*864e5).toISOString():null}).select().single())},
@@ -288,7 +329,7 @@ function Live(){
 
 const impl=LIVE?Live():Demo();
 const api=Object.assign(impl,{KINDS,LEVELS,DEFAULT_SETTINGS,BASE,on,emit,score,streak,checkFile,scanText,pageKey,today,
-  normPhone,verified:verifiedOf,COMMENT_LIMIT,DUE_MS,isOpenComment,isOverdue,isAdmin:p=>!!p&&(p.role==="admin"||p.role==="moderator"),isResolver:p=>!!p&&(p.role==="admin"||p.role==="moderator"||p.role==="resolver")});
+  normPhone,verified:verifiedOf,approved:approvedOf,COMMENT_LIMIT,DUE_MS,isOpenComment,isOverdue,isAdmin:p=>!!p&&(p.role==="admin"||p.role==="moderator"),isResolver:p=>!!p&&(p.role==="admin"||p.role==="moderator"||p.role==="resolver")});
 /* GUEST: the daily tracker without an account. Everything stays on this device (localStorage "sp-my-v1").
    Same activity calls as the backends, so My Satsang and the home page card work for every visitor.
    When someone signs in, their device entries can be copied to the account with guestImport(). */
@@ -308,7 +349,7 @@ const guestApi={mode:"guest",guest:true,
   on,emit};
 api.guest=()=>guestApi;
 /* the store for "my own" daily entries: the account when signed in and verified, otherwise this device */
-api.mine=async()=>{try{await api.whenReady();const s=await impl.session();if(s&&verifiedOf(s))return impl}catch(e){}return guestApi};
+api.mine=async()=>{try{await api.whenReady();const s=await impl.session();if(s&&approvedOf(s))return impl}catch(e){}return guestApi};
 api.guestImport=async()=>{const g=gLoad();if(!g.acts.length)return 0;let n=0;for(const a of g.acts){try{await impl.addActivity({day:a.day,kind:a.kind,qty:a.qty,note:a.note});n++}catch(e){break}}if(n===g.acts.length){g.acts=[];gSave(g)}return n};
 let readyP=null;api.whenReady=()=>readyP||(readyP=impl.ready());
 window.SPC=api;
