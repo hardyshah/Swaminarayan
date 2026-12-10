@@ -33,6 +33,8 @@ html.rd-full main h2{font-family:var(--f-display);font-size:clamp(1.3rem,1.08rem
 html.rd-full main h3{font-family:var(--f-display);text-wrap:balance}
 html.rd-full main :is(p,li,dd,blockquote){text-wrap:pretty}
 html.rd-full[data-palette="rangdock3"] main :is(h1,h2){color:var(--rd-maroon,var(--rd-acc-hi))}
+/* headings sitting on a coloured hero keep their own (light) colour */
+html.rd-full[data-palette="rangdock3"] main .hero :is(h1,h2){color:inherit}
 /* Gujarati: break long words at the edge instead of overflowing on phones */
 html.rd-full main{overflow-wrap:break-word}
 /* text size: the reading surfaces scale, the controls stay put */
