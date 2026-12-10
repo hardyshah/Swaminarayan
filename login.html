@@ -5,8 +5,8 @@
 <script src="vachanamrut-concordance/theme.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Members sign in</title>
-<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Members sign in · Shri Swaminarayan"><meta property="og:description" content="Sign in or join with your invite to comment, suggest edits, upload and track your satsang."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/login.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
-<meta name="description" content="Sign in or join with your invite to comment, suggest edits, upload and track your satsang.">
+<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Members sign in · Shri Swaminarayan"><meta property="og:description" content="Sign in with a mobile or email code, or ask to join to comment, suggest edits, upload and track your satsang."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/login.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
+<meta name="description" content="Sign in with a mobile or email code, or ask to join to comment, suggest edits, upload and track your satsang.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600;700&family=Rasa:wght@400;500;600&family=Shrikhand&display=swap">
@@ -28,6 +28,15 @@
 .pw{position:relative}.pw button{position:absolute;right:6px;bottom:6px;border:0;background:none;color:var(--ink-3);font-size:13px;cursor:pointer;padding:4px 6px}
 .meter{height:5px;border-radius:3px;background:var(--sunk);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
 .lnk{background:none;border:0;padding:0;color:var(--peacock);cursor:pointer;font:inherit;font-size:14px;text-decoration:underline;justify-self:start}
+.how{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;max-width:380px}
+.how button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.how button span{font-size:18px}.how button[aria-checked=true]{border-color:var(--saffron);background:var(--saffron-soft);color:var(--saffron-strong);font-weight:600}
+.otp{letter-spacing:.4em;font-size:22px!important;text-align:center}
+.h{margin:0;font-family:var(--f-read)}
+.pwopt summary{cursor:pointer;font-size:14px;color:var(--peacock)}
+.steps3{display:flex;gap:6px;margin-bottom:4px}.steps3 span{flex:1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);border-top:3px solid var(--line);padding-top:6px}
+.steps3 span b{font-weight:600}.steps3 span.done{color:var(--good);border-color:var(--good)}.steps3 span.now{color:var(--saffron-strong);border-color:var(--saffron)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:760px){.shell{grid-template-columns:1fr}.art{padding:24px 20px;min-height:220px}.art ul{display:none}.pane{padding:24px 20px}}
 </style>
 </head>
@@ -46,7 +55,7 @@
         <g id="pet"><path d="M0-96C14-80 14-56 0-44C-14-56-14-80 0-96Z"/><path d="M0-70C9-60 9-48 0-40C-9-48-9-60 0-70Z"/></g>
         <use href="#pet" transform="rotate(30)"/><use href="#pet" transform="rotate(60)"/><use href="#pet" transform="rotate(90)"/><use href="#pet" transform="rotate(120)"/><use href="#pet" transform="rotate(150)"/>
         <use href="#pet" transform="rotate(180)"/><use href="#pet" transform="rotate(210)"/><use href="#pet" transform="rotate(240)"/><use href="#pet" transform="rotate(270)"/><use href="#pet" transform="rotate(300)"/><use href="#pet" transform="rotate(330)"/></g></svg>
-      <p class="eyebrow">આમંત્રિત સભ્યો · Invited members</p>
+      <p class="eyebrow">સભ્યો · Members</p>
       <h1>સત્સંગ સભા</h1>
       <p>A shared place to add to the site together, and to keep track of your own daily satsang.</p>
       <ul>
@@ -54,6 +63,7 @@
         <li><span>📈</span>Your satsang score and progress chart</li>
         <li><span>📿</span>Daily tracker for puja, mala, reading and seva</li>
         <li><span>🎨</span>Arrange your own page the way you like</li>
+        <li><span>✅</span>Sign in with a code on your mobile or email; new members are approved by the admin</li>
       </ul>
     </section>
     <section class="pane">
@@ -62,39 +72,68 @@
       <div id="forms">
         <div class="seg" role="tablist">
           <button role="tab" data-v="in" aria-selected="true">Sign in · પ્રવેશ</button>
-          <button role="tab" data-v="join" aria-selected="false">Join with invite</button>
+          <button role="tab" data-v="join" aria-selected="false">Ask to join · જોડાઓ</button>
         </div>
-        <form id="f-in" autocomplete="on">
-          <label class="field">Email<input name="email" type="email" autocomplete="username" required></label>
-          <label class="field pw">Password<input name="password" type="password" autocomplete="current-password" required><button type="button" data-eye>Show</button></label>
-          <button class="btn" type="submit">Sign in</button>
-          <button class="lnk" type="button" data-v="forgot">Forgot password?</button>
+        <div id="f-in-wrap">
+          <div class="how" role="radiogroup" aria-label="How do you want to sign in?">
+            <button type="button" role="radio" data-how="phone" aria-checked="true"><span aria-hidden="true">📱</span>Mobile code</button>
+            <button type="button" role="radio" data-how="email" aria-checked="false"><span aria-hidden="true">✉️</span>Email code</button>
+            <button type="button" role="radio" data-how="pw" aria-checked="false"><span aria-hidden="true">🔑</span>Password</button>
+          </div>
+          <form id="f-code" autocomplete="on">
+            <label class="field" id="toRow"><span id="toLbl">Mobile number</span><input name="to" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+91 98765 43210" value="+91 "></label>
+            <button class="btn" type="button" id="sendIn">Send me a code</button>
+            <label class="field" id="inCodeRow" hidden>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" class="otp"></label>
+            <button class="btn" type="submit" id="inGo" hidden>Sign in</button>
+            <p class="small muted" style="margin:0" id="codeHelp">We send a 6-digit code by SMS to the mobile number you verified when you joined. No password needed.</p>
+            <div class="out"></div>
+          </form>
+          <form id="f-in" hidden autocomplete="on">
+            <label class="field">Email<input name="email" type="email" autocomplete="username" required></label>
+            <label class="field pw">Password<input name="password" type="password" autocomplete="current-password" required><button type="button" data-eye>Show</button></label>
+            <button class="btn" type="submit">Sign in</button>
+            <button class="lnk" type="button" data-v="forgot">Forgot password?</button>
+            <div class="out"></div>
+          </form>
+        </div>
+        <form id="f-join" hidden autocomplete="on">
+          <p class="sub" style="margin:0" id="joinIntro">Fill this in once. You confirm your email and mobile number with codes, then an admin looks at your request. You can use the members area as soon as it is approved.</p>
+          <label class="field">Your full name<input name="name" autocomplete="name" required maxlength="80"></label>
+          <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
+          <label class="field">Mobile number with country code<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+91 98765 43210" value="+91 "></label>
+          <label class="field">How do you know the satsang? <span class="muted" style="font-weight:400">Your mandir, sabha or who knows you. This helps the admin say yes.</span><textarea name="note" maxlength="500" rows="3" placeholder="e.g. Sunday sabha at Kalupur mandir; Kishorebhai Patel knows me"></textarea></label>
+          <label class="field" id="codeField">Invite code <span class="muted" style="font-weight:400" id="codeOpt">(optional: with a code you skip the wait)</span><input name="code" placeholder="ABCDE-12345" style="text-transform:uppercase;letter-spacing:.08em"></label>
+          <details class="pwopt"><summary>Also set a password (optional)</summary>
+            <p class="small muted" style="margin:6px 0">You can always sign in with a code sent to your mobile or email. A password is only for those who prefer it.</p>
+            <label class="field pw">Password (8+ characters)<input name="password" type="password" autocomplete="new-password" minlength="8"><button type="button" data-eye>Show</button></label>
+            <div class="meter" aria-hidden="true" style="margin-top:8px"><i></i></div>
+          </details>
+          <button class="btn" type="submit">Send my request</button>
           <div class="out"></div>
         </form>
-        <form id="f-join" hidden autocomplete="on">
-          <label class="field">Invite code · આમંત્રણ કોડ<input name="code" required placeholder="ABCDE-12345" style="text-transform:uppercase;letter-spacing:.08em"></label>
-          <label class="field">Your name<input name="name" autocomplete="name" required maxlength="80"></label>
-          <label class="field">Email (we will send a confirmation link)<input name="email" type="email" autocomplete="email" required></label>
-          <label class="field">Mobile number with country code (we will send a code by SMS)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+91 98765 43210" value="+91 "></label>
-          <label class="field pw">Choose a password (8+ characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-eye>Show</button></label>
-          <div class="meter" aria-hidden="true"><i></i></div>
-          <button class="btn" type="submit">Create my account</button>
+        <form id="f-email" hidden>
+          <div class="steps3" data-step="1"></div>
+          <h2 class="h">Confirm your email</h2>
+          <p class="sub" style="margin:0">We emailed a 6-digit code to <b id="emTo"></b>. Type it here, or tap the link in that email. Check the spam folder if it is not there in a minute.</p>
+          <input type="hidden" name="email">
+          <label class="field">6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" class="otp" required></label>
+          <button class="btn" type="submit">Confirm email</button>
+          <button class="lnk" type="button" id="emAgain">Send the email again</button>
           <div class="out"></div>
         </form>
         <form id="f-verify" hidden>
-          <p class="eyebrow" style="margin:0">Step 2 of 2 · મોબાઇલ ચકાસણી</p>
-          <h2 style="margin:0;font-family:var(--f-read)">Verify your mobile number</h2>
-          <p class="sub" style="margin:0">Every member confirms both their email and their mobile number before using the site. We send a 6-digit code by SMS.</p>
-          <ol class="steps small" style="margin:0;padding-left:18px;color:var(--ink-2)"><li>Email confirmed <span style="color:var(--good)">✓</span></li><li>Mobile number: <b>waiting</b></li></ol>
+          <div class="steps3" data-step="2"></div>
+          <h2 class="h">Verify your mobile number</h2>
+          <p class="sub" style="margin:0">Every member confirms both their email and their mobile number. We send a 6-digit code by SMS.</p>
           <label class="field">Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+91 98765 43210"></label>
           <button class="btn ghost" type="button" id="sendc">Send code</button>
-          <label class="field" id="codeRow" hidden>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" style="letter-spacing:.4em;font-size:22px;text-align:center"></label>
+          <label class="field" id="codeRow" hidden>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" class="otp"></label>
           <button class="btn" type="submit" id="verb" hidden>Verify and continue</button>
           <button class="lnk" type="button" id="vout">Sign out</button>
           <div class="out"></div>
         </form>
         <form id="f-forgot" hidden>
-          <p class="sub" style="margin:0">Enter your email and we will send a link to set a new password.</p>
+          <p class="sub" style="margin:0">Enter your email and we will send a link to set a new password. Or go back and sign in with a code instead.</p>
           <label class="field">Email<input name="email" type="email" required></label>
           <button class="btn" type="submit">Send reset link</button>
           <button class="lnk" type="button" data-v="in">Back to sign in</button>
@@ -111,48 +150,92 @@
   </div>
 </main>
 <script src="site/collab/config.js?v=1"></script>
-<script src="site/collab/store.js?v=1"></script>
+<script src="site/collab/store.js?v=2"></script>
 <script>
 (async function(){
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const S=await SPC.whenReady();
+const SET=await S.getSettings();
 const qs=new URLSearchParams(location.search);
 const next=(()=>{const n=qs.get("next");if(!n)return null;try{const u=new URL(n,location.href);return u.origin===location.origin?u.href:null}catch(e){return null}})();
-if(S.mode==="demo")$("#demo").innerHTML=`<div class="demo"><b>Demo mode.</b> Nothing is shared yet; accounts and items stay in this browser. Try <b>admin@demo.local</b> or <b>member@demo.local</b>, password <b>jayswaminarayan</b>, or join with invite code <b>DEMO1-JAYSW</b>.</div>`;
-function view(v){["in","join","forgot","reset","verify"].forEach(k=>$("#f-"+k).hidden=k!==v);document.querySelectorAll(".seg [data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$(".seg").hidden=v==="reset"||v==="forgot"||v==="verify"}
+if(S.mode==="demo")$("#demo").innerHTML=`<div class="demo"><b>Demo mode.</b> Nothing is shared yet; accounts stay in this browser and codes are shown on screen instead of being sent. Try mobile <b>+91 90000 00002</b> or email <b>member@demo.local</b> (password <b>jayswaminarayan</b>), admin <b>admin@demo.local</b>, or ask to join with any details.</div>`;
+
+/* steps strip: 1 email, 2 mobile, 3 admin approval */
+document.querySelectorAll(".steps3").forEach(el=>{const n=+el.dataset.step;el.innerHTML=["Email","Mobile","Admin approval"].map((t,i)=>`<span class="${i+1<n?"done":i+1===n?"now":""}">${i+1<n?"✓":i+1}<b>${t}</b></span>`).join("")});
+
+const VIEWS=["in","join","forgot","reset","verify","email"];
+function view(v){VIEWS.forEach(k=>{const el=k==="in"?$("#f-in-wrap"):$("#f-"+k);el.hidden=k!==v});document.querySelectorAll(".seg [data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$(".seg").hidden=!(v==="in"||v==="join")}
 const goOn=s=>{const p=s&&s.profile;location.href=next||(SPC.isAdmin(p)?"admin.html":SPC.isResolver(p)?"admin.html#comments":"me.html")};
-function demoLink(r,o){if(r&&r.demoToken)o.insertAdjacentHTML("beforeend",`<div class="demo" style="margin-top:8px">Demo mode: no real email is sent. <button class="lnk" type="button" data-tk="${r.demoToken}">Open the confirmation link</button></div>`);
-  const b=o.querySelector("[data-tk]");if(b)b.onclick=async()=>{await S.confirmEmail(b.dataset.tk);showSigned()}}
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll("[data-eye]").forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"});
 const pj=$("#f-join [name=password]");pj.oninput=()=>{const v=pj.value;let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^\w]/.test(v))s++;
   const m=$(".meter i");m.style.width=(s*20)+"%";m.style.background=s<2?"var(--bad)":s<4?"var(--saffron)":"var(--good)"};
+/* invite-only mode: the code becomes required */
+if(!SET.join.requests){$("#codeOpt").textContent="(needed: joining is by invite only for now)";$("#f-join [name=code]").required=true;$("#joinIntro").textContent="Joining is by invite only for now. Enter the invite code the admin sent you, then confirm your email and mobile number with codes."}
 if(qs.get("invite")){view("join");$("#f-join [name=code]").value=qs.get("invite")}
+if(qs.get("join")!=null)view("join");
 if(location.hash==="#reset")view("reset");
 S.on("recovery",()=>view("reset"));
 
-async function showSigned(){const s=await S.session();if(!s){$("#signed").hidden=true;$("#forms").hidden=false;if(!$("#f-verify").hidden)view("in");return}
-  if(!SPC.verified(s)&&location.hash!=="#reset"){$("#signed").hidden=true;$("#forms").hidden=false;view("verify");const ph=$("#f-verify [name=phone]");if(!ph.value)ph.value=s.user.phone||"+91 ";return}
-  $("#forms").hidden=location.hash==="#reset"?false:true;if(location.hash==="#reset")return;
-  const p=s.profile||{};$("#signed").hidden=false;$("#signed").innerHTML=`<p class="eyebrow">Signed in</p><h2 style="margin:0 0 6px;font-family:var(--f-read)">જય સ્વામિનારાયણ, ${esc(p.name||s.user.email)}</h2>
-  <p class="sub">${esc(s.user.email)} · ${esc(p.role||"member")}</p><div class="row" style="margin-top:16px"><a class="btn" href="me.html">My Satsang</a>${SPC.isAdmin(p)?'<a class="btn blue" href="admin.html">Admin</a>':SPC.isResolver(p)?'<a class="btn blue" href="admin.html#comments">Comment queue</a>':""}${next?`<a class="btn ghost" href="${esc(next)}">Back to the page</a>`:""}<button class="btn ghost" id="out">Sign out</button></div>`;
-  $("#out").onclick=async()=>{await S.signOut();showSigned()}}
+/* ---------- sign in: mobile code, email code or password ---------- */
+let how=localStorage.getItem("spc-signin-how")||"phone";
+function setHow(h){how=h;localStorage.setItem("spc-signin-how",h);document.querySelectorAll("[data-how]").forEach(b=>b.setAttribute("aria-checked",b.dataset.how===h));
+  $("#f-code").hidden=h==="pw";$("#f-in").hidden=h!=="pw";if(h==="pw")return;
+  const f=$("#f-code"),inp=f.to;$("#inCodeRow").hidden=true;$("#inGo").hidden=true;f.querySelector(".out").innerHTML="";f.code.value="";
+  if(h==="phone"){$("#toLbl").textContent="Mobile number";inp.type="tel";inp.autocomplete="tel";inp.inputMode="tel";inp.placeholder="+91 98765 43210";if(!/^\+?\d/.test(inp.value))inp.value="+91 ";$("#codeHelp").textContent="We send a 6-digit code by SMS to the mobile number you verified when you joined. No password needed."}
+  else{$("#toLbl").textContent="Email";inp.type="email";inp.autocomplete="username";inp.inputMode="email";inp.placeholder="you@example.com";if(!inp.value.includes("@"))inp.value="";$("#codeHelp").textContent="We email you a 6-digit code. No password needed."}}
+document.querySelectorAll("[data-how]").forEach(b=>b.onclick=()=>setHow(b.dataset.how));setHow(how);
+const target=()=>how==="phone"?{phone:$("#f-code").to.value}:{email:$("#f-code").to.value};
+function cooldown(b,label){let t=30;b.disabled=true;b.textContent="Send again in 30s";const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);b.disabled=false;b.textContent=label}else b.textContent="Send again in "+t+"s"},1000)}
+$("#sendIn").onclick=async()=>{const f=$("#f-code"),o=f.querySelector(".out"),b=$("#sendIn");o.innerHTML="";if(!f.to.value.trim())return f.to.focus();b.disabled=true;
+  try{const r=await S.sendSignInCode(target());$("#inCodeRow").hidden=false;$("#inGo").hidden=false;f.code.focus();
+    o.innerHTML=`<div class="msg ok">Code sent${how==="phone"?" by SMS":" by email"}. It is valid for 10 minutes.</div>${r.demoCode?`<div class="demo" style="margin-top:8px">Demo mode: nothing is sent. Your code is <b>${r.demoCode}</b>.</div>`:""}`;cooldown(b,"Send code again")}
+  catch(err){o.innerHTML=`<div class="msg bad">${esc(err.message)}</div>`;b.disabled=false}};
 
 function wire(id,fn){const f=$(id);f.onsubmit=async e=>{e.preventDefault();const o=f.querySelector(".out"),b=f.querySelector("[type=submit]");o.innerHTML="";b.disabled=true;
-  try{await fn(Object.fromEntries(new FormData(f)),o)}catch(err){o.innerHTML=`<div class="msg bad">${esc(err.message)}</div>`}b.disabled=false}}
-wire("#f-in",async(d,o)=>{try{const s=await S.signIn(d.email,d.password);if(!SPC.verified(s))return showSigned();goOn(s)}
-  catch(err){if(err.code!=="email_unconfirmed")throw err;o.innerHTML=`<div class="msg bad">${esc(err.message)}</div><p class="small" style="margin:6px 0 0"><button class="lnk" type="button" id="rs">Send the confirmation email again</button></p>`;
-    $("#rs").onclick=async()=>{const r=await S.resendConfirmation(d.email);o.insertAdjacentHTML("beforeend",'<div class="msg ok" style="margin-top:6px">Sent. Please check your inbox and spam folder.</div>');demoLink(r,o)}}});
-wire("#f-join",async(d,o)=>{const r=await S.signUp(d.email,d.password,d.name,d.code,d.phone);if(r.needsConfirm){o.innerHTML='<div class="msg ok"><b>Step 1 of 2:</b> please open the confirmation email we just sent to '+esc(d.email)+'. After that, sign in and confirm your mobile number with the SMS code.</div>';demoLink(r,o);return}showSigned()});
-let cool=null;$("#sendc").onclick=async()=>{const f=$("#f-verify"),o=f.querySelector(".out"),b=$("#sendc");o.innerHTML="";b.disabled=true;
+  try{await fn(Object.fromEntries(new FormData(f)),o,f)}catch(err){o.innerHTML=`<div class="msg bad">${esc(err.message)}</div>`}b.disabled=false}}
+wire("#f-code",async(d,o)=>{const s=await S.verifySignInCode(target(),d.code);if(!SPC.approved(s))return showSigned();goOn(s)});
+wire("#f-in",async(d,o)=>{try{const s=await S.signIn(d.email,d.password);if(!SPC.approved(s))return showSigned();goOn(s)}
+  catch(err){if(err.code!=="email_unconfirmed")throw err;toEmail(d.email);$("#f-email .out").innerHTML=`<div class="msg">${esc(err.message)}</div>`}});
+
+/* ---------- ask to join ---------- */
+function toEmail(email,r){const f=$("#f-email");f.email.value=email;$("#emTo").textContent=email;view("email");f.code.value="";f.code.focus();
+  if(r&&r.demoCode)f.querySelector(".out").innerHTML=`<div class="demo">Demo mode: no email is sent. Your code is <b>${r.demoCode}</b>.</div>`}
+wire("#f-join",async(d,o)=>{if(d.password&&d.password.length<8)throw new Error("The password needs at least 8 characters, or leave it empty.");
+  const r=await S.signUp(d.email,d.password,d.name,d.code,d.phone,d.note);if(r.needsConfirm)return toEmail(d.email.trim(),r);showSigned()});
+wire("#f-email",async(d,o)=>{await S.confirmEmailCode(d.email,d.code);o.innerHTML='<div class="msg ok">Email confirmed.</div>';showSigned()});
+$("#emAgain").onclick=async()=>{const f=$("#f-email"),o=f.querySelector(".out");try{const r=await S.resendConfirmation(f.email.value);o.innerHTML='<div class="msg ok">Sent again. Please check your inbox and spam folder.</div>'+(r.demoCode?`<div class="demo" style="margin-top:8px">Demo mode: your new code is <b>${r.demoCode}</b>.</div>`:"");cooldown($("#emAgain"),"Send the email again")}catch(err){o.innerHTML=`<div class="msg bad">${esc(err.message)}</div>`}};
+
+/* ---------- mobile verification ---------- */
+$("#sendc").onclick=async()=>{const f=$("#f-verify"),o=f.querySelector(".out"),b=$("#sendc");o.innerHTML="";b.disabled=true;
   try{const r=await S.sendPhoneCode(f.phone.value);$("#codeRow").hidden=false;$("#verb").hidden=false;f.code.focus();
-    o.innerHTML=`<div class="msg ok">Code sent to ${esc(SPC.normPhone(f.phone.value))}. It is valid for 10 minutes.</div>${r.demoCode?`<div class="demo" style="margin-top:8px">Demo mode: no SMS is sent. Your code is <b>${r.demoCode}</b>.</div>`:""}`;
-    let t=30;clearInterval(cool);b.textContent="Send again in 30s";cool=setInterval(()=>{t--;if(t<=0){clearInterval(cool);b.disabled=false;b.textContent="Send code again"}else b.textContent="Send again in "+t+"s"},1000)}
+    o.innerHTML=`<div class="msg ok">Code sent to ${esc(SPC.normPhone(f.phone.value))}. It is valid for 10 minutes.</div>${r.demoCode?`<div class="demo" style="margin-top:8px">Demo mode: no SMS is sent. Your code is <b>${r.demoCode}</b>.</div>`:""}`;cooldown(b,"Send code again")}
   catch(err){o.innerHTML=`<div class="msg bad">${esc(err.message)}</div>`;b.disabled=false}};
-wire("#f-verify",async(d,o)=>{await S.verifyPhoneCode(d.phone,d.code);o.innerHTML='<div class="msg ok">Mobile number verified. Welcome!</div>';const s=await S.session();setTimeout(()=>goOn(s),700)});
+wire("#f-verify",async(d,o)=>{await S.verifyPhoneCode(d.phone,d.code);o.innerHTML='<div class="msg ok">Mobile number verified.</div>';const s=await S.session();setTimeout(()=>SPC.approved(s)?goOn(s):showSigned(),600)});
 $("#vout").onclick=async()=>{await S.signOut();view("in");showSigned()};
-wire("#f-forgot",async(d,o)=>{const r=await S.resetPassword(d.email);o.innerHTML=`<div class="msg ok">${r.demo?"In demo mode no email is sent. Ask the admin, or reset the demo from the admin page.":"If that email belongs to a member, a reset link is on its way."}</div>`});
+wire("#f-forgot",async(d,o)=>{const r=await S.resetPassword(d.email);o.innerHTML=`<div class="msg ok">${r.demo?"In demo mode no email is sent. Sign in with a code instead.":"If that email belongs to a member, a reset link is on its way."}</div>`});
 wire("#f-reset",async(d,o)=>{await S.updatePassword(d.password);o.innerHTML='<div class="msg ok">Password saved. Taking you to your page…</div>';history.replaceState(null,"",location.pathname);setTimeout(()=>location.href="me.html",900)});
+
+/* ---------- where is this person now? ---------- */
+async function showSigned(){const s=await S.session();
+  if(!s){$("#signed").hidden=true;$("#forms").hidden=false;if(!["in","join","forgot","reset","email"].some(k=>!(k==="in"?$("#f-in-wrap"):$("#f-"+k)).hidden))view("in");return}
+  if(location.hash==="#reset"){$("#forms").hidden=false;return}
+  if(!s.verified.email){$("#signed").hidden=true;$("#forms").hidden=false;toEmail(s.user.email);return}
+  if(!s.verified.phone){$("#signed").hidden=true;$("#forms").hidden=false;view("verify");const ph=$("#f-verify [name=phone]");if(!ph.value)ph.value=s.user.phone||"+91 ";return}
+  const p=s.profile||{};$("#forms").hidden=true;$("#signed").hidden=false;
+  const out='<button class="btn ghost" id="out">Sign out</button>';
+  if(p.status==="pending"){$("#signed").innerHTML=`<div class="steps3">${["Email","Mobile","Admin approval"].map((t,i)=>`<span class="${i<2?"done":"now"}">${i<2?"✓":"3"}<b>${t}</b></span>`).join("")}</div>
+    <h2 class="h">Your request is with the admin</h2><p class="sub">જય સ્વામિનારાયણ, ${esc(p.name||s.user.email)}. Your email and mobile number are confirmed. An admin will look at your request soon; usually within a day or two.</p>
+    <ul class="small" style="color:var(--ink-2);padding-left:18px;margin:12px 0"><li>${esc(s.user.email)} <span style="color:var(--good)">✓</span></li><li>${esc(p.phone||s.user.phone||"")} <span style="color:var(--good)">✓</span></li>${p.join_note?`<li>“${esc(p.join_note)}”</li>`:""}</ul>
+    <p class="small muted">Come back to this page any time and sign in with a code to see if you have been approved. You can read the whole site meanwhile.</p>
+    <div class="row" style="margin-top:14px"><button class="btn" id="again">Check again</button><a class="btn ghost" href="./">Go to the site</a>${out}</div><div class="out" style="margin-top:10px"></div>`;
+    $("#again").onclick=async()=>{const n=await S.session();if(SPC.approved(n))return goOn(n);$("#signed .out").innerHTML='<div class="msg">Not approved yet. Please check again later.</div>'}}
+  else if(p.status==="rejected"){$("#signed").innerHTML=`<p class="eyebrow">Request not accepted</p><h2 class="h">We could not approve this request</h2>
+    <p class="sub">${p.decision_note?"The admin wrote: “"+esc(p.decision_note)+"”":"If you think this is a mistake, please speak to the admin or ask them for an invite."}</p><div class="row" style="margin-top:14px"><a class="btn ghost" href="./">Go to the site</a>${out}</div>`}
+  else if(p.status==="suspended"){await S.signOut();view("in");$("#forms").hidden=false;$("#signed").hidden=true;$("#f-code .out").innerHTML='<div class="msg bad">This account is paused. Please contact the admin.</div>';return}
+  else{$("#signed").innerHTML=`<p class="eyebrow">Signed in</p><h2 class="h" style="margin:0 0 6px">જય સ્વામિનારાયણ, ${esc(p.name||s.user.email)}</h2>
+    <p class="sub">${esc(s.user.email)} · ${esc(p.role||"member")}</p><div class="row" style="margin-top:16px"><a class="btn" href="me.html">My Satsang</a>${SPC.isAdmin(p)?'<a class="btn blue" href="admin.html">Admin</a>':SPC.isResolver(p)?'<a class="btn blue" href="admin.html#comments">Comment queue</a>':""}${next?`<a class="btn ghost" href="${esc(next)}">Back to the page</a>`:""}${out}</div>`}
+  $("#out").onclick=async()=>{await S.signOut();showSigned()}}
 showSigned();
 })();
 </script>

@@ -77,12 +77,12 @@ body.spc-picking *{cursor:crosshair!important}.spc-pickhov{outline:2px dashed va
 function css(){if(document.getElementById("spcollab-css"))return;const s=document.createElement("style");s.id="spcollab-css";s.textContent=CSS;document.head.appendChild(s)}
 
 async function boot(){
-  try{if(!window.SPC_CONFIG)await load("site/collab/config.js");if(!window.SPC)await load("site/collab/store.js");S=window.SPC;await S.whenReady()}catch(e){console.warn("collab layer unavailable",e);return}
+  try{if(!window.SPC_CONFIG)await load("site/collab/config.js");if(!window.SPC)await load("site/collab/store.js?v=2");S=window.SPC;await S.whenReady()}catch(e){console.warn("collab layer unavailable",e);return}
   css();SETTINGS=await S.getSettings().catch(()=>S.DEFAULT_SETTINGS);SESSION=await S.session().catch(()=>null);
   const page=window.SPC_PAGE||"";
   // members-only gate (soft: hides pages from visitors who are not signed in) and maintenance mode
   if(page!=="login"){
-    if(SETTINGS.features.gate&&!S.verified(SESSION)){location.replace(BASE+"login.html?next="+encodeURIComponent(location.href));return}
+    if(SETTINGS.features.gate&&!S.approved(SESSION)){location.replace(BASE+"login.html?next="+encodeURIComponent(location.href));return}
     if(SETTINGS.features.maintenance&&!(SESSION&&S.isAdmin(SESSION.profile))){const w=document.createElement("div");w.className="spc-wall";w.innerHTML=`<div><h1>થોડી વારમાં પાછા આવીએ છીએ</h1><p>The site is being updated and will be back soon. Jay Swaminarayan.</p><p><a href="${BASE}login.html">Admin sign in</a></p></div>`;document.body.appendChild(w);return}
   }
   banner();
@@ -103,7 +103,7 @@ function banner(){const old=document.querySelector(".spc-ban");if(old)old.remove
 let fabEl=null,sheet=null,veil=null,tab="comment";
 function fab(){fabEl=document.createElement("button");fabEl.type="button";fabEl.className="spc-fab";fabEl.setAttribute("aria-haspopup","dialog");fabEl.onclick=open;document.body.appendChild(fabEl);paintFab()}
 async function paintFab(){if(!fabEl)return;const p=SESSION&&SESSION.profile;let badge="";
-  if(p&&S.verified(SESSION)){try{const mine=await S.listMine();const n=mine.filter(c=>c.status==="changes").length;if(n)badge=`<span class="bd" title="Items that need your attention">${n}</span>`}catch(e){}
+  if(p&&S.approved(SESSION)){try{const mine=await S.listMine();const n=mine.filter(c=>c.status==="changes").length;if(n)badge=`<span class="bd" title="Items that need your attention">${n}</span>`}catch(e){}
     if(S.isResolver(p)){try{const cs=await S.adminComments();const od=cs.filter(S.isOverdue).length;if(od)badge+=`<span class="bd spc-od" title="${od} comments older than 24 hours">⚠ ${od}</span>`;else if(cs.length)badge+=`<span class="bd" style="background:#2446a8" title="Open comments">💬 ${cs.length}</span>`}catch(e){}}}
   fabEl.innerHTML=`<span class="av" aria-hidden="true">${p?esc((p.name||p.email||"?").trim()[0].toUpperCase()):"✎"}</span><span>યોગદાન · Contribute</span>${badge}`;
   fabEl.setAttribute("aria-label",p?`Contribute, signed in as ${p.name||p.email}`:"Contribute (sign in needed)")}
@@ -118,8 +118,8 @@ function build(){veil=document.createElement("div");veil.className="spc-veil";ve
 
 function render(){const b=sheet.querySelector(".spc-body"),p=SESSION&&SESSION.profile;
   const demo=S.mode==="demo"?`<div class="spc-demo">Demo mode: everything stays in this browser until the site is connected to its database.</div>`:"";
-  if(p&&!S.verified(SESSION)){b.innerHTML=demo+`<p>Please finish verifying your email and mobile number to comment, suggest edits or upload.</p><p><a class="spc-btn" style="display:inline-block;text-decoration:none" href="${BASE}login.html?next=${encodeURIComponent(location.href)}">Verify now</a></p><div class="spc-h3">On this page</div><div id="spc-list"></div>`;renderList();return}
-  if(!p){b.innerHTML=demo+`<p>Comments, edit suggestions and uploads are open to invited members only.</p><p>આમંત્રિત સભ્યો જ યોગદાન આપી શકે છે.</p>
+  if(p&&!S.approved(SESSION)){const wait=S.verified(SESSION);b.innerHTML=demo+(wait?(p.status==="pending"?`<p>Your request to join is waiting for the admin's approval. You can comment, suggest edits and upload once it is approved.</p><p>આપની વિનંતી એડમિન પાસે છે.</p>`:`<p>Your request to join was not accepted. Please speak to the admin.</p>`):`<p>Please finish verifying your email and mobile number to comment, suggest edits or upload.</p><p><a class="spc-btn" style="display:inline-block;text-decoration:none" href="${BASE}login.html?next=${encodeURIComponent(location.href)}">Verify now</a></p>`)+`<div class="spc-h3">On this page</div><div id="spc-list"></div>`;renderList();return}
+  if(!p){b.innerHTML=demo+`<p>Comments, edit suggestions and uploads are open to members. Sign in with a code on your mobile or email, or ask to join.</p><p>સભ્યો જ યોગદાન આપી શકે છે.</p>
     <p><a class="spc-btn" style="display:inline-block;text-decoration:none" href="${BASE}login.html?next=${encodeURIComponent(location.href)}">Sign in · પ્રવેશ</a></p><div class="spc-h3">On this page</div><div id="spc-list"></div>`;renderList();return}
   const F=SETTINGS.features;
   b.innerHTML=demo+`<div class="spc-who"><span>🙏 ${esc(p.name||p.email)}</span><a href="${BASE}me.html">My Satsang</a>${S.isAdmin(p)?`<a href="${BASE}admin.html">Admin</a>`:S.isResolver(p)?`<a href="${BASE}admin.html#comments">Comment queue</a>`:""}<a href="#" data-out>Sign out</a></div>
@@ -188,7 +188,7 @@ function findAnchor(key,label){if(!key)return null;const [path,h]=key.split("|")
   if(label){const want=label.slice(0,40);return[...document.querySelectorAll(ANCHOR_SEL)].find(x=>labelOf(x).startsWith(want))||null}return el}
 let pinBusy=false;
 async function pins(){if(pinBusy||window.SPC_PAGE)return;pinBusy=true;try{
-  const signed=S.verified(SESSION);let rows=[];if(signed){try{rows=(await S.listForPage(S.pageKey())).filter(r=>r.kind==="comment")}catch(e){}}
+  const signed=S.approved(SESSION);let rows=[];if(signed){try{rows=(await S.listForPage(S.pageKey())).filter(r=>r.kind==="comment")}catch(e){}}
   const byKey={};rows.forEach(r=>{if(r.anchor)(byKey[r.anchor]=byKey[r.anchor]||[]).push(r)});
   const els=[...document.querySelectorAll(ANCHOR_SEL)].filter(el=>!el.closest("header,nav,footer,.spc-sheet,.sp-tm,.top,[aria-hidden=true]")&&(!el.querySelector(ANCHOR_SEL)||el.matches("tbody tr")));
   let n=0;for(const el of els){if(n>800)break;const t=textOf(el);if(t.length<12||t.length>1500)continue;n++;
@@ -212,7 +212,7 @@ function pick(){close();document.body.classList.add("spc-picking");const bar=doc
   const ck=e=>{if(e.target.closest(".spc-pickbar")){done();open();return}e.preventDefault();e.stopPropagation();const el=blk(e.target);if(!ok(el))return;done();setAnchor(el);tab="comment";open()};
   const esc2=e=>{if(e.key==="Escape"){done();open()}};
   document.addEventListener("mouseover",mv,true);document.addEventListener("click",ck,true);document.addEventListener("keydown",esc2,true)}
-async function deepLink(){const m=/^#spc=([\w-]+)/.exec(location.hash);if(!m||!S.verified(SESSION))return;let rows=[];try{rows=await S.listForPage(S.pageKey())}catch(e){}const r=rows.find(x=>x.id===m[1]);if(!r)return;
+async function deepLink(){const m=/^#spc=([\w-]+)/.exec(location.hash);if(!m||!S.approved(SESSION))return;let rows=[];try{rows=await S.listForPage(S.pageKey())}catch(e){}const r=rows.find(x=>x.id===m[1]);if(!r)return;
   const el=r.anchor&&findAnchor(r.anchor,r.anchor_label);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("spc-hl");setTimeout(()=>el.classList.remove("spc-hl"),4500)}
   curAnchor=r.anchor?{anchor:r.anchor,label:r.anchor_label,src:r.source_url}:null;tab="comment";setTimeout(open,el?700:0)}
 

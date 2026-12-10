@@ -21,6 +21,15 @@ alter table public.profiles add column if not exists phone text;
 alter table public.profiles add column if not exists email_verified boolean not null default false;
 alter table public.profiles add column if not exists phone_verified boolean not null default false;
 
+-- join requests: anyone may ask to join; the account waits as 'pending' until an admin or moderator approves it
+alter table public.profiles add column if not exists join_note text default '';
+alter table public.profiles add column if not exists invite_code text;
+alter table public.profiles add column if not exists decided_by uuid references public.profiles(id) on delete set null;
+alter table public.profiles add column if not exists decided_at timestamptz;
+alter table public.profiles add column if not exists decision_note text default '';
+alter table public.profiles drop constraint if exists profiles_status_check;
+alter table public.profiles add constraint profiles_status_check check (status in ('pending','active','rejected','suspended'));
+
 -- the comment/feedback resolution manager role
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check check (role in ('member','resolver','moderator','admin'));
@@ -122,12 +131,18 @@ create or replace function public.log(a text, t text, d text) returns void langu
   insert into audit(actor, action, target, detail) values (auth.uid(), a, t, d);
 $$;
 
--- ---------------------------------------------------------------- invite-only sign-up
--- Blocks any new account that does not carry a valid, unused invite code in its sign-up data.
+-- ---------------------------------------------------------------- sign-up: invite code or join request
+-- With an invite code: the code must be valid, unused, unexpired (and for this email if it names one); the member is active at once.
+-- Without one: allowed only while Admin -> Site controls -> "Anyone can ask to join" is on; the account starts as 'pending'.
 create or replace function public.check_invite() returns trigger language plpgsql security definer set search_path = public as $$
-declare inv invites%rowtype; c text;
+declare inv invites%rowtype; c text; open_requests boolean;
 begin
   c := upper(coalesce(new.raw_user_meta_data->>'invite', ''));
+  if c = '' then
+    select coalesce((value->>'requests')::boolean, true) into open_requests from settings where key = 'join';
+    if coalesce(open_requests, true) then return new; end if;
+    raise exception 'join requests are closed';
+  end if;
   select * into inv from invites where code = c for update;
   if not found or inv.revoked or inv.used_by is not null or (inv.expires_at is not null and inv.expires_at < now())
      or (inv.email is not null and inv.email <> '' and lower(inv.email) <> lower(new.email)) then
@@ -138,20 +153,27 @@ end $$;
 drop trigger if exists auth_check_invite on auth.users;
 create trigger auth_check_invite before insert on auth.users for each row execute function public.check_invite();
 
--- Creates the member's profile with the role from the invite, and uses up the invite.
+-- Creates the member's profile: with an invite, the invite's role and active at once (the invite is used up);
+-- without one, role member and status 'pending' until staff approve it in Admin -> Join requests.
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 declare c text; r text;
 begin
   c := upper(coalesce(new.raw_user_meta_data->>'invite', ''));
-  select role into r from invites where code = c;
+  if c <> '' then select role into r from invites where code = c; end if;
   perform set_config('spc.sync', '1', true);
-  insert into profiles(id, email, name, role, phone, email_verified, phone_verified)
-    values (new.id, new.email, coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)), coalesce(r,'member'),
-            nullif(new.phone,''), new.email_confirmed_at is not null, new.phone_confirmed_at is not null)
+  insert into profiles(id, email, name, role, status, phone, email_verified, phone_verified, join_note, invite_code)
+    values (new.id, new.email, left(coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)), 80), coalesce(r,'member'),
+            case when r is null then 'pending' else 'active' end,
+            nullif(new.phone,''), new.email_confirmed_at is not null, new.phone_confirmed_at is not null,
+            left(coalesce(new.raw_user_meta_data->>'join_note', ''), 500), nullif(c, ''))
     on conflict (id) do nothing;
   perform set_config('spc.sync', '', true);
-  update invites set used_by = new.id, used_at = now() where code = c;
-  insert into audit(actor, action, target, detail) values (new.id, 'sign-up', new.email, 'invite ' || c);
+  if r is not null then
+    update invites set used_by = new.id, used_at = now() where code = c;
+    insert into audit(actor, action, target, detail) values (new.id, 'sign-up', new.email, 'invite ' || c);
+  else
+    insert into audit(actor, action, target, detail) values (new.id, 'join-request', new.email, 'waiting for approval');
+  end if;
   return new;
 end $$;
 drop trigger if exists auth_new_user on auth.users;
@@ -182,13 +204,28 @@ create trigger auth_sync_verification after update of email_confirmed_at, phone_
 
 -- ---------------------------------------------------------------- guard rails
 -- Members cannot change their own role or status; only admins can.
+-- Join requests: admins and moderators approve ('active') or turn down ('rejected') a pending request; only an admin may also give it a role above member.
 create or replace function public.guard_profile() returns trigger language plpgsql security definer set search_path = public as $$
+declare deciding boolean;
 begin
-  if (new.role is distinct from old.role or new.status is distinct from old.status) then
+  deciding := old.status in ('pending','rejected') and new.status is distinct from old.status and new.status in ('active','rejected');
+  if deciding and is_staff() and (is_admin() or new.role is not distinct from old.role) then
+    new.decided_by := auth.uid(); new.decided_at := now();
+    perform log(case when new.status = 'active' then 'approve-member' else 'reject-member' end, old.email,
+                case when new.role <> 'member' then 'role ' || new.role || ' ' else '' end || coalesce(new.decision_note, ''));
+  elsif (new.role is distinct from old.role or new.status is distinct from old.status) then
     if not is_admin() then raise exception 'only an admin can change roles or status'; end if;
     if new.id = auth.uid() and (new.role <> 'admin' or new.status <> 'active') then raise exception 'you cannot remove your own admin access'; end if;
     perform log('user', old.email, 'role ' || old.role || '→' || new.role || ', status ' || old.status || '→' || new.status);
   end if;
+  if not deciding then
+    new.decided_by := old.decided_by; new.decided_at := old.decided_at;
+    if not is_staff() then new.decision_note := old.decision_note; end if;
+  end if;
+  -- the request note and invite are fixed at sign-up
+  new.invite_code := old.invite_code;
+  if old.status <> 'pending' or old.id <> auth.uid() then new.join_note := old.join_note; end if;
+  new.join_note := left(coalesce(new.join_note, ''), 500);
   new.email := old.email; new.id := old.id; new.created_at := old.created_at;
   -- verification flags and the mobile number only change through Supabase Auth (sync_verification)
   if coalesce(current_setting('spc.sync', true), '') <> '1' then
@@ -298,6 +335,9 @@ drop policy if exists p_read on public.profiles;
 create policy p_read        on public.profiles for select to authenticated using (id = auth.uid() or is_staff());
 create policy p_self_update on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 create policy p_admin_all   on public.profiles for update to authenticated using (is_admin()) with check (is_admin());
+drop policy if exists p_staff_decide on public.profiles;
+-- moderators can act on join requests (guard_profile limits what they may change)
+create policy p_staff_decide on public.profiles for update to authenticated using (is_staff() and status in ('pending','rejected')) with check (is_staff());
 
 -- names only, so approved comments can show who wrote them without exposing emails
 create or replace view public.member_names as select id, name from public.profiles where status = 'active';
