@@ -132,6 +132,16 @@
           <button class="lnk" type="button" id="vout">Sign out</button>
           <div class="out"></div>
         </form>
+        <form id="f-pass" hidden>
+          <p class="eyebrow" style="margin:0">🎟️ Demo pass · પ્રવેશ પત્ર</p>
+          <h2 class="h">You have been given a pass to the members area</h2>
+          <p class="sub" style="margin:0">No sign-up, email or mobile number needed. Just tell us your name so the admin knows who is trying it.</p>
+          <input type="hidden" name="code">
+          <label class="field">Your name<input name="name" autocomplete="name" maxlength="80" required placeholder="e.g. Rameshbhai"></label>
+          <button class="btn" type="submit">Enter · પ્રવેશ કરો</button>
+          <p class="small muted" style="margin:0">Your tracker and comments stay with this browser. The admin can end the demo pass at any time. To become a full member later, use <button class="lnk" type="button" data-v="join">Ask to join</button>.</p>
+          <div class="out"></div>
+        </form>
         <form id="f-forgot" hidden>
           <p class="sub" style="margin:0">Enter your email and we will send a link to set a new password. Or go back and sign in with a code instead.</p>
           <label class="field">Email<input name="email" type="email" required></label>
@@ -163,7 +173,7 @@ if(S.mode==="demo")$("#demo").innerHTML=`<div class="demo"><b>Demo mode.</b> Not
 /* steps strip: 1 email, 2 mobile, 3 admin approval */
 document.querySelectorAll(".steps3").forEach(el=>{const n=+el.dataset.step;el.innerHTML=["Email","Mobile","Admin approval"].map((t,i)=>`<span class="${i+1<n?"done":i+1===n?"now":""}">${i+1<n?"✓":i+1}<b>${t}</b></span>`).join("")});
 
-const VIEWS=["in","join","forgot","reset","verify","email"];
+const VIEWS=["in","join","forgot","reset","verify","email","pass"];
 function view(v){VIEWS.forEach(k=>{const el=k==="in"?$("#f-in-wrap"):$("#f-"+k);el.hidden=k!==v});document.querySelectorAll(".seg [data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$(".seg").hidden=!(v==="in"||v==="join")}
 const goOn=s=>{const p=s&&s.profile;location.href=next||(SPC.isAdmin(p)?"admin.html":SPC.isResolver(p)?"admin.html#comments":"me.html")};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>view(b.dataset.v));
@@ -174,6 +184,7 @@ const pj=$("#f-join [name=password]");pj.oninput=()=>{const v=pj.value;let s=0;i
 if(!SET.join.requests){$("#codeOpt").textContent="(needed: joining is by invite only for now)";$("#f-join [name=code]").required=true;$("#joinIntro").textContent="Joining is by invite only for now. Enter the invite code the admin sent you, then confirm your email and mobile number with codes."}
 if(qs.get("invite")){view("join");$("#f-join [name=code]").value=qs.get("invite")}
 if(qs.get("join")!=null)view("join");
+if(qs.get("pass")){view("pass");$("#f-pass [name=code]").value=qs.get("pass");try{$("#f-pass [name=name]").value=localStorage.getItem("spc-pass-name")||""}catch(e){}}
 if(location.hash==="#reset")view("reset");
 S.on("recovery",()=>view("reset"));
 
@@ -213,13 +224,22 @@ $("#sendc").onclick=async()=>{const f=$("#f-verify"),o=f.querySelector(".out"),b
   catch(err){o.innerHTML=`<div class="msg bad">${esc(err.message)}</div>`;b.disabled=false}};
 wire("#f-verify",async(d,o)=>{await S.verifyPhoneCode(d.phone,d.code);o.innerHTML='<div class="msg ok">Mobile number verified.</div>';const s=await S.session();setTimeout(()=>SPC.approved(s)?goOn(s):showSigned(),600)});
 $("#vout").onclick=async()=>{await S.signOut();view("in");showSigned()};
+wire("#f-pass",async(d,o)=>{try{localStorage.setItem("spc-pass-name",d.name.trim())}catch(e){}const s=await S.signInWithPass(d.code,d.name);o.innerHTML='<div class="msg ok">Welcome! Taking you in…</div>';setTimeout(()=>goOn(s),500)});
 wire("#f-forgot",async(d,o)=>{const r=await S.resetPassword(d.email);o.innerHTML=`<div class="msg ok">${r.demo?"In demo mode no email is sent. Sign in with a code instead.":"If that email belongs to a member, a reset link is on its way."}</div>`});
 wire("#f-reset",async(d,o)=>{await S.updatePassword(d.password);o.innerHTML='<div class="msg ok">Password saved. Taking you to your page…</div>';history.replaceState(null,"",location.pathname);setTimeout(()=>location.href="me.html",900)});
 
 /* ---------- where is this person now? ---------- */
 async function showSigned(){const s=await S.session();
-  if(!s){$("#signed").hidden=true;$("#forms").hidden=false;if(!["in","join","forgot","reset","email"].some(k=>!(k==="in"?$("#f-in-wrap"):$("#f-"+k)).hidden))view("in");return}
+  if(!s){$("#signed").hidden=true;$("#forms").hidden=false;if(!["in","join","forgot","reset","email","pass"].some(k=>!(k==="in"?$("#f-in-wrap"):$("#f-"+k)).hidden))view("in");return}
   if(location.hash==="#reset"){$("#forms").hidden=false;return}
+  if(s.profile&&s.profile.pass_code){const pc=qs.get("pass");
+    if(pc&&pc.toUpperCase()!==s.profile.pass_code){$("#signed").hidden=true;$("#forms").hidden=false;view("pass");return}
+    if(pc&&$("#f-pass [name=name]").value===""){$("#f-pass [name=name]").value=s.profile.name||""}
+    if(pc){$("#signed").hidden=true;$("#forms").hidden=false;view("pass");return}
+    const p=s.profile;$("#forms").hidden=true;$("#signed").hidden=false;$("#signed").innerHTML=`<p class="eyebrow">🎟️ Demo pass</p><h2 class="h" style="margin:0 0 6px">જય સ્વામિનારાયણ, ${esc(p.name||"Guest")}</h2>
+      <p class="sub">You are in with a demo pass. No email or mobile is linked to this account.</p><div class="row" style="margin-top:16px"><a class="btn" href="me.html">My Satsang</a>${next?`<a class="btn ghost" href="${esc(next)}">Back to the page</a>`:""}<button class="btn ghost" data-v2="join">Become a full member</button><button class="btn ghost" id="out">Sign out</button></div>`;
+    $("#signed [data-v2]").onclick=async()=>{await S.signOut();$("#signed").hidden=true;$("#forms").hidden=false;view("join")};
+    $("#out").onclick=async()=>{await S.signOut();showSigned()};return}
   if(!s.verified.email){$("#signed").hidden=true;$("#forms").hidden=false;toEmail(s.user.email);return}
   if(!s.verified.phone){$("#signed").hidden=true;$("#forms").hidden=false;view("verify");const ph=$("#f-verify [name=phone]");if(!ph.value)ph.value=s.user.phone||"+91 ";return}
   const p=s.profile||{};$("#forms").hidden=true;$("#signed").hidden=false;

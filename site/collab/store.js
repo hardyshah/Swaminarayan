@@ -51,7 +51,8 @@ function inviteCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const 
 function normPhone(p){p=String(p||"").replace(/[\s\-().]/g,"");if(/^0\d{10}$/.test(p))p="+91"+p.slice(1);if(/^\d{10}$/.test(p))p="+91"+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error("Please enter a full mobile number with country code, for example +91 98765 43210.");return p}
 const verifiedOf=s=>!!(s&&s.verified&&s.verified.email&&s.verified.phone);
 const code6=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
-const approvedOf=s=>verifiedOf(s)&&!!s.profile&&s.profile.status==="active";
+const approvedOf=s=>!!s&&!!s.profile&&s.profile.status==="active"&&(verifiedOf(s)||!!s.profile.pass_code);
+const passCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const x of crypto.getRandomValues(new Uint8Array(8)))s+=a[x%a.length];return"PASS-"+s.slice(0,4)+"-"+s.slice(4)};
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 
 /* score: activity quantity × points, plus approved contributions */
@@ -112,6 +113,7 @@ function Demo(){
     const P1=Object.assign({id:uid(),email:"devji@demo.local",phone:"+919000000005",name:"Demo Devji (waiting)",role:"member",status:"pending",join_note:"I attend the Sunday sabha at Maninagar mandir. Kishorebhai knows me.",invite:"",pw,created_at:new Date(Date.now()-5*36e5).toISOString(),layout:null},V);
     const P2={id:uid(),email:"new@demo.local",phone_pending:"+919000000006",name:"Demo New (not verified)",role:"member",status:"pending",join_note:"",invite:"",email_ok:true,phone_ok:false,pw,created_at:new Date(Date.now()-2*36e5).toISOString(),layout:null};
     db={v:3,users:[A,M,K,Rz,P1,P2],invites:[{code:"DEMO1-JAYSW",email:"",role:"member",note:"Demo invite",created_by:A.id,created_at:now(),expires_at:null,used_by:null,used_at:null,revoked:false}],
+      passes:[{code:"PASS-DEMO-SBHA",label:"Demo pass for friends",created_by:A.id,created_at:now(),expires_at:null,max_uses:null,uses:0,revoked:false}],
       contributions:[],activities:[],tokens:{},otp:null,settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),audit:[],session:null};
     const C=(u,kind,page,title,body,status,daysAgo,extra)=>{const t=new Date(Date.now()-daysAgo*864e5).toISOString();
       db.contributions.push(Object.assign({id:uid(),user_id:u.id,kind,page,target:"",title,body,status,admin_note:"",file_path:null,file_name:null,file_type:null,file_size:null,created_at:t,updated_at:t,reviewed_at:status==="pending"?null:t,reviewed_by:status==="pending"?null:A.id},extra||{}))};
@@ -133,14 +135,15 @@ function Demo(){
   const isResolver=()=>{const u=me();return!!u&&(u.role==="admin"||u.role==="moderator"||u.role==="resolver")};
   function overdueGuard(c){if(isOverdue(c))return;const od=db.contributions.filter(x=>x.id!==c.id&&isOverdue(x));if(od.length)throw new Error(`Please resolve the ${od.length} overdue comment${od.length>1?"s":""} (older than 24 hours) first.`)}
   function needIn(){const u=me();if(!u)throw new Error("Please sign in first.");if(u.status==="suspended")throw new Error("Your account is paused. Please contact the admin.");return u}
-  function need(){const u=needIn();if(!u.email_ok||!u.phone_ok)throw new Error("Please verify your email and mobile number first.");if(u.status==="pending")throw new Error("Your request to join is waiting for the admin's approval.");if(u.status!=="active")throw new Error("Your request to join was not accepted. Please contact the admin.");return u}
+  const passOk=u=>{if(!u.pass_code)return false;const p=(db.passes||[]).find(x=>x.code===u.pass_code);return!!p&&!p.revoked&&!(p.expires_at&&Date.parse(p.expires_at)<Date.now())};
+  function need(){const u=needIn();if(u.pass_code){if(!passOk(u))throw new Error("This demo pass has been switched off. Please ask the admin for a new link.");return u}if(!u.email_ok||!u.phone_ok)throw new Error("Please verify your email and mobile number first.");if(u.status==="pending")throw new Error("Your request to join is waiting for the admin's approval.");if(u.status!=="active")throw new Error("Your request to join was not accepted. Please contact the admin.");return u}
   function needAdmin(){const u=need();if(!isAdmin())throw new Error("Admins only.");return u}
-  const pub=u=>u&&({id:u.id,email:u.email,phone:u.phone||null,email_verified:!!u.email_ok,phone_verified:!!u.phone_ok,name:u.name,role:u.role,status:u.status,created_at:u.created_at,layout:u.layout,last_seen:u.last_seen||null,join_note:u.join_note||"",invite:u.invite||"",decided_at:u.decided_at||null,decided_by:u.decided_by||null,decision_note:u.decision_note||""});
+  const pub=u=>u&&({id:u.id,email:u.email,phone:u.phone||null,email_verified:!!u.email_ok,phone_verified:!!u.phone_ok,name:u.name,role:u.role,status:u.status,created_at:u.created_at,layout:u.layout,last_seen:u.last_seen||null,join_note:u.join_note||"",invite:u.invite||"",decided_at:u.decided_at||null,decided_by:u.decided_by||null,decision_note:u.decision_note||"",pass_code:u.pass_code||null});
   function rate(u){const hr=Date.now()-36e5;const n=db.contributions.filter(c=>c.user_id===u.id&&Date.parse(c.created_at)>hr).length;if(n>=(db.settings.rate.perHour||20)&&!isAdmin())throw new Error("You have sent many items in the last hour. Please try again later.")}
 
   return{
     mode:"demo",
-    async ready(){if(!db)await seed();return this},
+    async ready(){if(!db)await seed();db.passes=db.passes||[];return this},
     async session(){const u=me();return u?{user:{id:u.id,email:u.email,phone:u.phone||u.phone_pending||""},profile:pub(u),verified:{email:!!u.email_ok,phone:!!u.phone_ok}}:null},
     async signIn(email,password){email=(email||"").trim().toLowerCase();const u=db.users.find(x=>x.email===email);
       if(u&&!u.pw)throw new Error("This account signs in with a code. Choose Mobile code or Email code above.");
@@ -161,12 +164,22 @@ function Demo(){
       db.users.push(u);if(inv){inv.used_by=u.id;inv.used_at=now()}const tk=uid();db.tokens=db.tokens||{};db.tokens[tk]=u.id;db.ecodes=db.ecodes||{};const ec=code6();db.ecodes[email]={code:ec,at:Date.now(),tries:0};
       log(u.id,inv?"sign-up":"join-request",email,inv?"invite "+code:"waiting for approval");save();return{needsConfirm:true,demoToken:tk,demoCode:ec,pending:!inv}},
     async resendConfirmation(email){email=(email||"").trim().toLowerCase();const u=db.users.find(x=>x.email===email);if(!u||u.email_ok)return{sent:true};const tk=uid();db.tokens[tk]=u.id;db.ecodes=db.ecodes||{};const ec=code6();db.ecodes[email]={code:ec,at:Date.now(),tries:0};save();return{sent:true,demoToken:tk,demoCode:ec}},
+    /* demo pass: one shareable link; each person who opens it gets their own guest account, no email or mobile needed */
+    async signInWithPass(code,name){code=(code||"").trim().toUpperCase();const p=db.passes.find(x=>x.code===code);
+      if(!p||p.revoked||(p.expires_at&&Date.parse(p.expires_at)<Date.now())||(p.max_uses&&p.uses>=p.max_uses))throw new Error("This demo link has expired or been switched off. Please ask the admin for a new one.");
+      const cur=me();if(cur&&cur.pass_code===code){if(name&&name.trim())cur.name=name.trim().slice(0,80);save();return this.session()}
+      const u={id:uid(),email:"",name:(name||"").trim().slice(0,80)||"Guest",role:"member",status:"active",pass_code:code,email_ok:false,phone_ok:false,pw:null,created_at:now(),layout:null,last_seen:now()};
+      db.users.push(u);p.uses++;db.session=u.id;log(u.id,"pass-sign-in",p.label||code,u.name);save();emit("auth",await this.session());return this.session()},
+    async adminPasses(){needAdmin();return db.passes.slice().reverse()},
+    async createPass(i){const a=needAdmin();if(a.role!=="admin")throw new Error("Only an admin can make demo passes.");const row={code:passCode(),label:(i.label||"").slice(0,120),created_by:a.id,created_at:now(),expires_at:i.days?new Date(Date.now()+i.days*864e5).toISOString():null,max_uses:i.max||null,uses:0,revoked:false};
+      db.passes.push(row);log(a.id,"pass",row.label||row.code,i.days?i.days+" days":"no expiry");save();return row},
+    async revokePass(code){const a=needAdmin();const p=db.passes.find(x=>x.code===code);if(p){p.revoked=true;log(a.id,"revoke-pass",p.label||code);save()}},
     async confirmEmailCode(email,code){email=(email||"").trim().toLowerCase();const e=db.ecodes&&db.ecodes[email];const u=db.users.find(x=>x.email===email);
       if(!e||!u||Date.now()-e.at>36e5)throw new Error("The code has expired. Please ask for a new one.");if(++e.tries>5){delete db.ecodes[email];save();throw new Error("Too many wrong tries. Please ask for a new code.")}
       if(String(code).trim()!==e.code){save();throw new Error("That code is not right.")}delete db.ecodes[email];u.email_ok=true;db.session=u.id;log(u.id,"email-verified",u.email);save();emit("auth",await this.session());return true},
     /* passwordless sign-in: a 6-digit code by SMS to a verified mobile number, or by email */
     async sendSignInCode(to){let u;if(to.phone){const p=normPhone(to.phone);u=db.users.find(x=>x.phone===p&&x.phone_ok);if(!u)throw new Error("No member has this verified mobile number. Check the number, sign in with email, or request to join.")}
-      else{const e=(to.email||"").trim().toLowerCase();u=db.users.find(x=>x.email===e);if(!u)throw new Error("No member has this email. Check it, or request to join.")}
+      else{const e=(to.email||"").trim().toLowerCase();u=e&&db.users.find(x=>x.email===e);if(!u)throw new Error("No member has this email. Check it, or request to join.")}
       if(u.status==="suspended")throw new Error("This account is paused. Please contact the admin.");
       if(db.otp&&db.otp.kind==="signin"&&db.otp.user===u.id&&Date.now()-db.otp.at<30000)throw new Error("Please wait 30 seconds before asking for another code.");
       const code=code6();db.otp={kind:"signin",user:u.id,via:to.phone?"phone":"email",code,at:Date.now(),tries:0};save();return{sent:true,demoCode:code}},
@@ -251,7 +264,7 @@ function Live(){
   const ok=r=>{if(r.error){const m=r.error.message||String(r.error);throw new Error(nice(m))}return r.data};
   function nice(m){if(/Database error saving new user|invite/i.test(m))return"This invite code is not valid, has been used, or is for a different email.";
     if(/Invalid login credentials/i.test(m))return"Email or password is not right.";if(/Signups not allowed for otp|User not found/i.test(m))return"No member has this mobile number or email yet. Check it, or request to join.";
-    if(/Token has expired|invalid/i.test(m)&&/token|otp/i.test(m))return"That code is not right or has expired. Please ask for a new one.";if(/join requests are closed/i.test(m))return"Joining is by invite only right now. Please ask the admin for an invite code.";if(/Email not confirmed/i.test(m))return"Please open the confirmation email we sent, then sign in.";
+    if(/Token has expired|invalid/i.test(m)&&/token|otp/i.test(m))return"That code is not right or has expired. Please ask for a new one.";if(/demo pass not valid/i.test(m))return"This demo link has expired or been switched off. Please ask the admin for a new one.";if(/Anonymous sign-ins are disabled/i.test(m))return"Demo links are not switched on yet. The admin needs to allow anonymous sign-ins in Supabase.";if(/join requests are closed/i.test(m))return"Joining is by invite only right now. Please ask the admin for an invite code.";if(/Email not confirmed/i.test(m))return"Please open the confirmation email we sent, then sign in.";
     if(/row-level security|permission denied/i.test(m))return"You do not have permission to do that.";if(/rate limit/i.test(m))return"Too many tries. Please wait a little and try again.";return m}
   async function user(){const{data}=await sb.auth.getSession();return data.session?data.session.user:null}
   async function need(){const u=await user();if(!u)throw new Error("Please sign in first.");return u}
@@ -274,6 +287,13 @@ function Live(){
       const pw=password||Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("")+"Aa1!";
       const d=ok(await sb.auth.signUp({email:email.trim(),password:pw,options:{data:{name:(name||"").trim(),invite:code,phone,join_note:(note||"").trim().slice(0,500)},emailRedirectTo:redirect()}}));return{needsConfirm:!d.session,pending:!code}},
     async resendConfirmation(email){ok(await sb.auth.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:redirect()}}));return{sent:true}},
+    async signInWithPass(code,name){code=(code||"").trim().toUpperCase();const s0=await this.session();
+      if(s0&&s0.profile&&s0.profile.pass_code===code){if(name&&name.trim())await this.saveProfile({name:name.trim()});return this.session()}
+      if(s0)await sb.auth.signOut();
+      ok(await sb.auth.signInAnonymously({options:{data:{pass:code,name:(name||"").trim().slice(0,80)}}}));cachedProfile=null;const s=await this.session();emit("auth",s);return s},
+    async adminPasses(){return ok(await sb.from("passes").select("*").order("created_at",{ascending:false}))},
+    async createPass(i){const u=await need();return ok(await sb.from("passes").insert({code:passCode(),label:(i.label||"").slice(0,120),created_by:u.id,expires_at:i.days?new Date(Date.now()+i.days*864e5).toISOString():null,max_uses:i.max||null}).select().single())},
+    async revokePass(code){ok(await sb.from("passes").update({revoked:true}).eq("code",code))},
     async confirmEmailCode(email,code){ok(await sb.auth.verifyOtp({email:email.trim(),token:String(code).trim(),type:"signup"}));cachedProfile=null;const s=await this.session();emit("auth",s);return true},
     async sendSignInCode(to){if(to.phone)ok(await sb.auth.signInWithOtp({phone:normPhone(to.phone),options:{shouldCreateUser:false}}));
       else ok(await sb.auth.signInWithOtp({email:(to.email||"").trim(),options:{shouldCreateUser:false,emailRedirectTo:redirect()}}));return{sent:true}},

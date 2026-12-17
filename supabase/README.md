@@ -58,6 +58,15 @@ The first admin (you) also verifies a mobile number, so set up the SMS provider 
 The free plan sends only a few emails per hour from Supabase's own address. For more, add your own SMTP
 (for example a Gmail app password or Resend) under **Authentication → Emails → SMTP settings**.
 
+### Demo pass links (optional)
+
+**Admin → Demo pass links** makes one link (`login.html?pass=PASS-XXXX-XXXX`) you can send to several people.
+They type their name and are in at once: no sign-up, email, mobile code or approval. Each person gets their own
+guest account through Supabase *anonymous sign-in*, so turn on **Authentication → Sign In / Providers →
+Allow anonymous sign-ins**. The database refuses any anonymous sign-in that does not carry a valid pass, so the
+switch does not open the site to anyone else. Each pass can end after a number of days or people, and
+**Switch off** cuts off everyone who came in with it at once.
+
 ## 3. Connect the site
 
 In **Project Settings → API** copy the **Project URL** and the **anon public** key into
@@ -92,6 +101,7 @@ Nothing is emailed to a person when they are approved; tell them yourself, or th
 | Nothing works until both email and mobile number are verified (copied from Supabase Auth; members cannot set it themselves) | `sync_verification`, `is_active()` |
 | A sign-up with an invite code needs a valid, unused, unexpired code (and the right email if the invite names one); without a code it is allowed only while join requests are open | `check_invite` trigger on `auth.users` |
 | Without an invite the account starts as *pending*; pending and turned-down accounts can read only their own profile and cannot comment, upload or log activity | `handle_new_user`, `is_active()` |
+| Anonymous sign-in works only with a demo pass that is on, not expired and not full; its guests are members while the pass is on, and lose access the moment it is switched off | `check_invite`, `handle_new_user`, `pass_ok()` in `is_active()` |
 | Admins and moderators approve or turn down join requests; only an admin can give a role above member; who decided and when is stamped | `guard_profile`, `p_staff_decide` |
 | Role comes from the invite; members cannot change their own role or status | `handle_new_user`, `guard_profile` |
 | Members see their own items in any status and other members' items only once approved | `c_read` policy |

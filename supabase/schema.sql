@@ -47,6 +47,20 @@ create table if not exists public.invites (
   revoked     boolean not null default false
 );
 
+-- demo passes: one shareable link (login.html?pass=CODE). Whoever opens it gets their own guest account
+-- through Supabase anonymous sign-in: no email, mobile or approval. Revoke or expire the pass and all its guests lose access.
+create table if not exists public.passes (
+  code        text primary key,
+  label       text default '',
+  created_by  uuid references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz,
+  max_uses    int,
+  uses        int not null default 0,
+  revoked     boolean not null default false
+);
+alter table public.profiles add column if not exists pass_code text references public.passes(code) on delete set null;
+
 create table if not exists public.contributions (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null references public.profiles(id) on delete cascade,
@@ -124,8 +138,12 @@ begin
   select count(*) into n from contributions where kind = 'comment' and status in ('open','acknowledged') and id <> cid and created_at < now() - interval '24 hours';
   if n > 0 then raise exception 'resolve the % overdue comment(s) older than 24 hours first', n; end if;
 end $$;
+create or replace function public.pass_ok(c text) returns boolean language sql stable security definer set search_path = public as $$
+  select c is not null and exists (select 1 from passes where code = c and not revoked and (expires_at is null or expires_at > now()));
+$$;
+-- an active member who verified email and mobile, or a guest whose demo pass is still valid
 create or replace function public.is_active() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and status = 'active' and email_verified and phone_verified);
+  select exists (select 1 from profiles where id = auth.uid() and status = 'active' and ((email_verified and phone_verified) or pass_ok(pass_code)));
 $$;
 create or replace function public.log(a text, t text, d text) returns void language sql security definer set search_path = public as $$
   insert into audit(actor, action, target, detail) values (auth.uid(), a, t, d);
@@ -135,8 +153,17 @@ $$;
 -- With an invite code: the code must be valid, unused, unexpired (and for this email if it names one); the member is active at once.
 -- Without one: allowed only while Admin -> Site controls -> "Anyone can ask to join" is on; the account starts as 'pending'.
 create or replace function public.check_invite() returns trigger language plpgsql security definer set search_path = public as $$
-declare inv invites%rowtype; c text; open_requests boolean;
+declare inv invites%rowtype; c text; open_requests boolean; p passes%rowtype;
 begin
+  -- anonymous sign-in is only for demo pass links
+  if coalesce(new.is_anonymous, false) then
+    c := upper(coalesce(new.raw_user_meta_data->>'pass', ''));
+    select * into p from passes where code = c for update;
+    if not found or p.revoked or (p.expires_at is not null and p.expires_at < now()) or (p.max_uses is not null and p.uses >= p.max_uses) then
+      raise exception 'demo pass not valid';
+    end if;
+    return new;
+  end if;
   c := upper(coalesce(new.raw_user_meta_data->>'invite', ''));
   if c = '' then
     select coalesce((value->>'requests')::boolean, true) into open_requests from settings where key = 'join';
@@ -158,6 +185,15 @@ create trigger auth_check_invite before insert on auth.users for each row execut
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 declare c text; r text;
 begin
+  if coalesce(new.is_anonymous, false) then
+    c := upper(coalesce(new.raw_user_meta_data->>'pass', ''));
+    insert into profiles(id, email, name, role, status, pass_code)
+      values (new.id, null, left(coalesce(nullif(trim(new.raw_user_meta_data->>'name'),''), 'Guest'), 80), 'member', 'active', c)
+      on conflict (id) do nothing;
+    update passes set uses = uses + 1 where code = c;
+    insert into audit(actor, action, target, detail) values (new.id, 'pass-sign-in', c, new.raw_user_meta_data->>'name');
+    return new;
+  end if;
   c := upper(coalesce(new.raw_user_meta_data->>'invite', ''));
   if c <> '' then select role into r from invites where code = c; end if;
   perform set_config('spc.sync', '1', true);
@@ -223,7 +259,7 @@ begin
     if not is_staff() then new.decision_note := old.decision_note; end if;
   end if;
   -- the request note and invite are fixed at sign-up
-  new.invite_code := old.invite_code;
+  new.invite_code := old.invite_code; new.pass_code := old.pass_code;
   if old.status <> 'pending' or old.id <> auth.uid() then new.join_note := old.join_note; end if;
   new.join_note := left(coalesce(new.join_note, ''), 500);
   new.email := old.email; new.id := old.id; new.created_at := old.created_at;
@@ -343,6 +379,10 @@ create policy p_staff_decide on public.profiles for update to authenticated usin
 create or replace view public.member_names as select id, name from public.profiles where status = 'active';
 revoke all on public.member_names from anon;
 grant select on public.member_names to authenticated;
+
+alter table public.passes enable row level security;
+drop policy if exists ps_admin on public.passes;
+create policy ps_admin on public.passes for all to authenticated using (is_admin()) with check (is_admin());
 
 drop policy if exists i_admin on public.invites;
 create policy i_admin on public.invites for all to authenticated using (is_admin()) with check (is_admin());

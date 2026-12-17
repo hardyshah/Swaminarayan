@@ -99,15 +99,15 @@ $("#app").hidden=false;$("#who").innerHTML=`${esc(SES.profile.name||SES.user.ema
 let D={};
 async function loadAll(){const from=addDays(SPC.today(),-370);
   if(!STAFF){D={c:[],u:[],a:[],set:await S.getSettings(),inv:[],aud:[],users:{},cm:await S.adminComments()};return}
-  const [c,u,a,set,inv,aud,cm]=await Promise.all([S.adminContributions({}),S.adminUsers(),S.adminActivities(from),S.getSettings(),ADMIN?S.adminInvites():Promise.resolve([]),S.adminAudit().catch(()=>[]),S.adminComments()]);
+  const [c,u,a,set,inv,aud,cm,ps]=await Promise.all([S.adminContributions({}),S.adminUsers(),S.adminActivities(from),S.getSettings(),ADMIN?S.adminInvites():Promise.resolve([]),S.adminAudit().catch(()=>[]),S.adminComments(),ADMIN?S.adminPasses().catch(()=>[]):Promise.resolve([])]);
   const users=Object.fromEntries(u.map(x=>[x.id,x]));
   u.forEach(x=>{x.score=SPC.score(a.filter(y=>y.user_id===x.id),c.filter(y=>y.user_id===x.id),set.points);x.nItems=c.filter(y=>y.user_id===x.id).length;x.lastAct=a.filter(y=>y.user_id===x.id).reduce((m,y)=>y.day>m?y.day:m,"")});
-  D={c,u,a,set,inv,aud,users,cm};}
+  D={c,u,a,set,inv,aud,users,cm,ps};}
 await loadAll();
 S.on("contrib",()=>{});
 
 /* ---------- navigation ---------- */
-const SECTIONS=[["dash","📊","Dashboard"],["joins","📝","Join requests"],["comments","💬","Comment resolution"],["queue","📥","Review queue"],["all","🗂️","All changes"],["users","👥","Members"],["invites","✉️","Invites",true],["site","⚙️","Site controls",true],["points","🏅","Satsang score rules",true],["audit","📜","Activity log"],["data","💾","Data and backup"]];
+const SECTIONS=[["dash","📊","Dashboard"],["joins","📝","Join requests"],["comments","💬","Comment resolution"],["queue","📥","Review queue"],["all","🗂️","All changes"],["users","👥","Members"],["invites","✉️","Invites",true],["passes","🎟️","Demo pass links",true],["site","⚙️","Site controls",true],["points","🏅","Satsang score rules",true],["audit","📜","Activity log"],["data","💾","Data and backup"]];
 let cur=(location.hash||(STAFF?"#dash":"#comments")).slice(1);if(!SECTIONS.some(s=>s[0]===cur)||(!STAFF&&cur!=="comments"))cur=STAFF?"dash":"comments";
 const cmBadge=()=>{const od=D.cm.filter(SPC.isOverdue).length;return od?`<span class="n spc-od" title="Older than 24 hours">⚠ ${od}</span>`:D.cm.length?`<span class="n" style="background:var(--peacock)">${D.cm.length}</span>`:""};
 const isReady=u=>u.status==="pending"&&u.email_verified&&u.phone_verified;const joinsReady=()=>D.u.filter(isReady).length;
@@ -205,6 +205,26 @@ all(P){let st="",kind="",user="",q="";const draw=()=>{const rows=D.c.filter(x=>(
   P.querySelector("#aq").oninput=e=>{q=e.target.value.toLowerCase();draw()};P.querySelector("#as").onchange=e=>{st=e.target.value;draw()};P.querySelector("#ak").onchange=e=>{kind=e.target.value;draw()};P.querySelector("#au").onchange=e=>{user=e.target.value;draw()};
   P.querySelector("#ax").onclick=()=>download("contributions-"+SPC.today()+".csv",csv(P._rows,["created_at","author","email","kind","page","target","title","body","status","admin_note","reviewed_at","file_name"]),"text/csv");draw()},
 
+passes(P){const link=code=>new URL("login.html?pass="+encodeURIComponent(code),SPC.BASE||location.href).href;
+  const copy=t=>{navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Link copied"),()=>prompt("Copy this link",t))};
+  const draw=()=>{P.querySelector("#pb").innerHTML=(D.ps||[]).map(p=>{const exp=p.expires_at&&Date.parse(p.expires_at)<Date.now(),full=p.max_uses&&p.uses>=p.max_uses;
+      const st=p.revoked?["Switched off","rejected"]:exp?["Expired","rejected"]:full?["Full","changes"]:["On","approved"];const who=D.u.filter(u=>u.pass_code===p.code);
+      return`<tr data-code="${esc(p.code)}"><td><b>${esc(p.label||"Demo pass")}</b><div class="small"><span class="code">${esc(p.code)}</span></div></td><td><span class="chip ${st[1]}">${st[0]}</span></td>
+        <td>${p.uses}${p.max_uses?" / "+p.max_uses:""}${who.length?`<div class="small muted">${who.slice(0,6).map(u=>esc(u.name||"Guest")).join(", ")}${who.length>6?" …":""}</div>`:""}</td><td class="small">${p.expires_at?new Date(p.expires_at).toLocaleDateString():"Never"}</td>
+        <td><div class="row" style="flex-wrap:nowrap">${st[0]==="On"?`<button class="btn sm" data-cp>Copy link</button><button class="btn ghost sm" data-wa>WhatsApp</button><button class="btn bad sm" data-off>Switch off</button>`:""}</div></td></tr>`}).join("")||'<tr><td colspan="5" class="empty">No demo passes yet</td></tr>';
+    P.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>copy(link(b.closest("tr").dataset.code)));
+    P.querySelectorAll("[data-wa]").forEach(b=>b.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Jay Swaminarayan 🙏 Try the members area of the Shri Swaminarayan site with this demo link, no sign-up needed: "+link(b.closest("tr").dataset.code)),"_blank","noopener"));
+    P.querySelectorAll("[data-off]").forEach(b=>b.onclick=async()=>{const code=b.closest("tr").dataset.code;if(!confirm("Switch off this demo pass? Everyone who came in with it loses access straight away."))return;await S.revokePass(code);D.ps.find(p=>p.code===code).revoked=true;toast("Switched off");draw()})};
+  P.innerHTML=`<section class="card box"><h2>Demo pass link · પ્રવેશ પત્ર</h2>
+    <p class="small muted" style="margin:0 0 12px">One link you can send to several people. They open it, type their name and they are in: no sign-up, email, mobile code or approval. Each person gets their own guest account (tracker, score, comments) on their own device. Switch the pass off and all of them lose access at once.</p>
+    <form id="pf" class="row" style="align-items:flex-end"><label class="field grow" style="min-width:200px">Who is it for<input name="label" maxlength="120" placeholder="e.g. Yuvak mandal preview" required></label>
+    <label class="field">Works for<select name="days"><option value="3">3 days</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="0">Until I switch it off</option></select></label>
+    <label class="field">How many people<select name="max"><option value="10">Up to 10</option><option value="25" selected>Up to 25</option><option value="100">Up to 100</option><option value="0">No limit</option></select></label><button class="btn">Create demo link</button></form><div id="pout" style="margin-top:12px"></div></section>
+  <section class="card box"><h2>All demo passes</h2><div class="tw"><table class="t"><thead><tr><th>Pass</th><th>Status</th><th>People used it</th><th>Ends</th><th></th></tr></thead><tbody id="pb"></tbody></table></div>
+    <p class="small muted" style="margin:12px 0 0">Anyone who has the link can get in while it is on, so send it only to people you trust. Their comments, edits and uploads still go to the review queue like everyone else's.${S.mode==="live"?" Needs Authentication → Sign In / Providers → Allow anonymous sign-ins switched on in Supabase.":""}</p></section>`;
+  P.querySelector("#pf").onsubmit=async e=>{e.preventDefault();const f=e.target;try{const p=await S.createPass({label:f.label.value.trim(),days:+f.days.value,max:+f.max.value});D.ps.unshift(p);f.reset();
+    P.querySelector("#pout").innerHTML=`<div class="msg ok">Demo link ready. Send this to the people you choose:<br><a href="${esc(link(p.code))}">${esc(link(p.code))}</a> <button class="btn sm" id="cpp" type="button">Copy link</button></div>`;
+    P.querySelector("#cpp").onclick=()=>copy(link(p.code));draw()}catch(err){P.querySelector("#pout").innerHTML=`<div class="msg bad">${esc(err.message)}</div>`}};draw()},
 joins(P){const draw=()=>{const ready=D.u.filter(isReady).sort((a,b)=>a.created_at<b.created_at?-1:1),
       waiting=D.u.filter(u=>u.status==="pending"&&!isReady(u)),turned=D.u.filter(u=>u.status==="rejected").sort((a,b)=>(b.decided_at||"")<(a.decided_at||"")?-1:1);
     const ok=(v,t)=>v?`<span style="color:var(--good)" title="${t} confirmed">✓</span>`:`<span class="chip pending">${t.toLowerCase()} not confirmed</span>`;
@@ -227,7 +247,7 @@ joins(P){const draw=()=>{const ready=D.u.filter(isReady).sort((a,b)=>a.created_a
     const all=P.querySelector("#okall");if(all)all.onclick=async()=>{if(!confirm(`Approve all ${ready.length} people who are ready?`))return;for(const u of ready){try{await S.adminDecide(u.id,"active","");u.status="active";u.decided_at=new Date().toISOString()}catch(e){toast(e.message);break}}toast("Approved");draw();nav()}};
   draw()},
 users(P){let q="";const draw=()=>{const rows=D.u.filter(u=>!q||(u.name+u.email).toLowerCase().includes(q));
-    P.querySelector("#ub").innerHTML=rows.map(u=>`<tr data-id="${u.id}"><td><b>${esc(u.name||"—")}</b><div class="small muted">${esc(u.email)} ${u.email_verified?'<span title="Email verified" style="color:var(--good)">✓</span>':'<span class="chip pending">email not verified</span>'}</div><div class="small muted">${esc(u.phone||"no mobile yet")} ${u.phone_verified?'<span title="Mobile verified" style="color:var(--good)">✓</span>':'<span class="chip pending">mobile not verified</span>'}</div></td>
+    P.querySelector("#ub").innerHTML=rows.map(u=>`<tr data-id="${u.id}"><td><b>${esc(u.name||"—")}</b>${u.pass_code?`<div class="small muted"><span class="chip changes">🎟️ demo pass</span> ${esc(((D.ps||[]).find(p=>p.code===u.pass_code)||{}).label||u.pass_code)}</div>`:`<div class="small muted">${esc(u.email)} ${u.email_verified?'<span title="Email verified" style="color:var(--good)">✓</span>':'<span class="chip pending">email not verified</span>'}</div><div class="small muted">${esc(u.phone||"no mobile yet")} ${u.phone_verified?'<span title="Mobile verified" style="color:var(--good)">✓</span>':'<span class="chip pending">mobile not verified</span>'}</div>`}</td>
       <td>${ADMIN&&u.id!==SES.user.id?`<select class="in" data-role style="padding:4px 6px;font-size:13px;width:auto">${["member","resolver","moderator","admin"].map(r=>`<option ${u.role===r?"selected":""}>${r}</option>`).join("")}</select>`:`<span class="chip ${u.role}">${u.role}</span>`}</td>
       <td><span class="chip ${STCHIP[u.status]||""}">${STLBL[u.status]||u.status}</span></td><td class="small">${new Date(u.created_at).toLocaleDateString()}</td><td class="small muted">${when(u.last_seen||(u.lastAct?u.lastAct+"T12:00:00":null))}</td>
       <td><b>${Math.round(u.score.total)}</b> <span class="small muted">${u.score.levelEn}</span></td><td>${u.nItems}</td>
