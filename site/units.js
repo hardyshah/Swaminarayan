@@ -38,17 +38,36 @@ const CSS=`.spu{margin-top:8px;min-width:0}
 .spu .bar i{display:block;height:100%;background:var(--saffron);border-radius:3px}
 .spu .k{font-size:11px;color:var(--ink-3);text-align:right;margin-top:2px;font-variant-numeric:tabular-nums}
 .spu .src{font-size:11.5px;color:var(--ink-3);margin:8px 0 0}
-.spu .strip{width:0;min-width:100%;box-sizing:border-box;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;white-space:nowrap;font-size:11.5px;line-height:1.25;color:var(--ink-2);padding:2px 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 94%,transparent)}
-.spu .strip .c{position:relative;display:inline-flex;align-items:baseline;gap:3px;padding:1px 7px 4px;border-right:1px solid var(--line)}
-.spu .strip .c:last-child{border-right:0;padding-right:24px}
-.spu .strip .c em{font-style:normal;color:var(--ink-3);font-size:10.5px}
-.spu .strip .c b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.spu .strip .c i{position:absolute;left:7px;bottom:1px;height:2px;max-width:calc(100% - 14px);background:var(--saffron);border-radius:1px;opacity:.8}
-.spu .strip .c.sep{padding:1px 4px 4px;color:var(--saffron-strong);font-weight:700}
+.spu .sw{position:relative;margin:4px 0 2px}
+.spu .strip{width:0;min-width:100%;box-sizing:border-box;display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;overflow-x:auto;white-space:nowrap;padding:3px 2px 7px;scrollbar-width:thin;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent)}
+.spu .strip .gt{display:inline-flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gc);padding:2px 1px;border-left:2px solid var(--gc);margin-left:6px}
+.spu .strip .gt:first-child{margin-left:8px}
+.spu .strip .c{--f:0%;position:relative;display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 9px 6px;border-radius:9px;cursor:pointer;
+  background:color-mix(in srgb,var(--gc) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--gc) 24%,transparent);transition:transform .15s,box-shadow .15s}
+.spu .strip .c:hover{transform:translateY(-1px);box-shadow:0 3px 10px color-mix(in srgb,var(--gc) 22%,transparent)}
+.spu .strip .c em{font-style:normal;font-size:9.5px;line-height:1.1;color:color-mix(in srgb,var(--gc) 75%,var(--ink-2));letter-spacing:.02em}
+.spu .strip .c b{font-size:12.5px;line-height:1.2;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.spu .strip .c i{position:absolute;left:8px;right:8px;bottom:3px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,var(--gc) var(--f),color-mix(in srgb,var(--gc) 16%,transparent) var(--f))}
+.spu .strip .c.live b{color:color-mix(in srgb,var(--gc) 70%,var(--ink))}
+.spu .g-cos{--gc:#6741d9}.spu .g-yr{--gc:#2b8a3e}.spu .g-day{--gc:#d9480f}.spu .g-gh,.spu .g-sec{--gc:#1971c2}.spu .g-long{--gc:#6741d9}
+.spu .sw button{position:absolute;top:50%;transform:translateY(-60%);width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:14px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);z-index:2;display:none}
+.spu .sw button.l{left:-6px}.spu .sw button.r{right:-6px}
+@media (hover:hover){.spu .sw button{display:block}.spu .sw button[hidden]{display:none}}
+.spu .hint{font-size:11px;color:var(--ink-3);margin:2px 0 0}
+.spu .r.hl{background:color-mix(in srgb,var(--saffron) 12%,transparent);border-radius:6px;transition:background 1.2s}
 .spu details.all{margin-top:2px}
 .spu details.all>summary{font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--peacock);padding:2px 0}
 .spu .gh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron-strong);margin:10px 0 0}
 @media (max-width:520px){.spu .r{grid-template-columns:minmax(0,1fr) 84px}.spu .v{grid-column:1/-1;order:3}}`;
+// scroll buttons, and a tap on a unit opens the table at its row
+function wire(el,all,cell){const st=el.querySelector(".strip"),L=el.querySelector(".sw .l"),R=el.querySelector(".sw .r");
+  const upd=()=>{L.hidden=st.scrollLeft<4;R.hidden=st.scrollLeft+st.clientWidth>=st.scrollWidth-4};
+  st.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);setTimeout(upd,300);
+  L.onclick=()=>st.scrollBy({left:-st.clientWidth*.8});R.onclick=()=>st.scrollBy({left:st.clientWidth*.8});
+  const go=ch=>{const id=ch.dataset.c,row=el.querySelector(`[data-r="${id}"]`);if(!row)return;if(!all.open)all.open=true;
+    setTimeout(()=>{row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("hl");setTimeout(()=>row.classList.remove("hl"),1600)},60)};
+  st.addEventListener("click",e=>{const ch=e.target.closest(".c");if(ch)go(ch)});
+  st.addEventListener("keydown",e=>{const ch=e.target.closest(".c");if(ch&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(ch)}})}
 function mount(el,getState,root){
   if(!el)return;root=root||"";
   if(!document.getElementById("spu-css")){const st=document.createElement("style");st.id="spu-css";st.textContent=CSS;document.head.appendChild(st)}
@@ -59,18 +78,19 @@ function mount(el,getState,root){
   const G=[["cos","બ્રહ્માંડ · Cosmic time"],["yr","વર્ષ · The year"],["day","દિવસ · The day"],["gh","ઘડીના ભાગ · Inside a ghadi"]];
   const ROWS={cos:["brahma","kalpa","manu","maha","yuga"],yr:["samvat","ayana","ritu","masa","paksha","tithi"],day:["vaar","half","prahar","muhurta","ghadi","pal","vipal","prati"],gh:CHAIN.map((_,i)=>"c"+i)};
   el.classList.add("spu");
-  const LAB={brahma:["બ્રહ્મા","Life of Brahma"],kalpa:["કલ્પ","Kalpa"],manu:["મન્વંતર","Manvantara"],maha:["મહાયુગ","Mahayuga"],yuga:["યુગ","Yuga"],samvat:["વિ.સં.","Vikram Samvat"],ayana:["",""],ritu:["",""],masa:["",""],paksha:["",""],tithi:["",""],vaar:["",""],half:["",""],prahar:["પ્રહર","Prahar"],muhurta:["મુહૂર્ત","Muhurta"],ghadi:["ઘડી","Ghadi"],pal:["પળ","Pal"],vipal:["વિપળ","Vipal"],prati:["પ્રતિવિપળ","Prativipal"]};
+  const LAB={brahma:["બ્રહ્મા","Life of Brahma"],kalpa:["કલ્પ","Kalpa"],manu:["મન્વંતર","Manvantara"],maha:["મહાયુગ","Mahayuga"],yuga:["યુગ","Yuga"],samvat:["વિ.સં.","Vikram Samvat"],ayana:["અયન","Ayana"],ritu:["ઋતુ","Ritu"],masa:["માસ","Masa"],paksha:["પક્ષ","Paksha"],tithi:["તિથિ","Tithi"],vaar:["વાર","Vaar"],half:["અહોરાત્રનો ભાગ","Day or night"],prahar:["પ્રહર","Prahar"],muhurta:["મુહૂર્ત","Muhurta"],ghadi:["ઘડી","Ghadi"],pal:["પળ","Pal"],vipal:["વિપળ","Vipal"],prati:["પ્રતિવિપળ","Prativipal"]};
   CHAIN.forEach((c,i)=>LAB["c"+i]=[c[0],c[1]]);
-  el.innerHTML=`<div class="strip" aria-label="Every Vedic time unit now">`+G.map(([g])=>ROWS[g].map(id=>`<span class="c" data-c="${id}">${LAB[id][0]?`<em>${LAB[id][0]}</em>`:""}<b>…</b><i></i></span>`).join("")).join("")+`</div>`+
+  el.innerHTML=`<div class="sw"><button class="l" type="button" aria-label="Scroll back" hidden>‹</button><div class="strip" aria-label="Every Vedic time unit now">`+G.map(([g])=>`<span class="gt g-${g}">${{cos:"બ્રહ્માંડ",yr:"વર્ષ",day:"દિવસ",gh:"ઘડીમાં"}[g]}</span>`+ROWS[g].map(id=>`<span class="c g-${g}" data-c="${id}" role="button" tabindex="0"><em>${LAB[id][0]}</em><b>…</b><i></i></span>`).join("")).join("")+`</div><button class="r" type="button" aria-label="Scroll on">›</button></div><p class="hint">Swipe the line for smaller units · tap any one to read about it</p>`+
     `<details class="all"><summary>બધાં માપ સમજૂતી સાથે · All units, explained</summary><p class="sub">From the life of Brahma down to the paramanu. Each bar shows how far through that unit we are.</p>`+
     G.map(([g,t])=>`<div class="gh">${t}</div><div>${ROWS[g].map(id=>`<div class="r" data-r="${id}"><div class="n"></div><div class="v"></div><div><div class="bar"><i></i></div><div class="k"></div></div></div>`).join("")}${g==="gh"?`<div class="r"><div class="n"><b>ત્રુટિ → પરમાણુ</b><small>Truti to paramanu</small></div><div class="v">${TINY.map(x=>`${x[0]} ${x[1]} = ${hu(x[3])} (${x[2]})`).join("<br>")}<small>Too quick to count on a screen: a screen redraws about every 16 ms, which is ${gu(34)} truti.</small></div><div></div></div>`:""}</div>`).join("")+
     `<p class="src">Units and ratios: Shrimad Bhagavat 3.11 (2 paramanu = 1 anu … 15 laghu = 1 ghadi, 2 ghadi = 1 muhurta). Yugas, manvantaras and the kalpa: Surya Siddhanta 1 and the Puranas, counting Kali yuga from 18 Feb 3102 BCE. Ayana and ritu follow the sidereal (Lahiri) sun; ghadi, pal and vipal count from sunrise at the place shown.</p></details>`;
   const cell={},all=el.querySelector("details.all");el.querySelectorAll("[data-r]").forEach(r=>{const id=r.dataset.r,ch=el.querySelector(`[data-c="${id}"]`);
     cell[id]={n:r.querySelector(".n"),v:r.querySelector(".v"),b:r.querySelector(".bar i"),k:r.querySelector(".k"),chip:ch,cb:ch.querySelector("b"),ci:ch.querySelector("i"),open:false,last:{}}});
   all.addEventListener("toggle",()=>{for(const id in cell){cell[id].open=all.open;cell[id].last.n=cell[id].last.v=cell[id].last.w=cell[id].last.k=undefined}});
+  wire(el,all,cell);
   const put=(id,n,v,frac,k,sv)=>{const c=cell[id];if(!c)return;
-    if(c.last.sv!==sv){c.last.sv=sv;c.cb.innerHTML=sv}const cw=Math.max(0,Math.min(100,frac*100)).toFixed(1)+"%";if(c.last.cw!==cw){c.last.cw=cw;c.ci.style.width=cw}
-    if(c.last.ck!==k){c.last.ck=k;c.chip.title=k}
+    if(c.last.sv!==sv){c.last.sv=sv;c.cb.innerHTML=sv}const cw=Math.max(0,Math.min(100,frac*100)).toFixed(1)+"%";if(c.last.cw!==cw){c.last.cw=cw;c.chip.style.setProperty("--f",cw)}
+    const tt=(n+": "+v).replace(/<small>/g," · ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()+(k?` (${k})`:"");if(c.last.tt!==tt){c.last.tt=tt;c.chip.title=tt}
     if(!c.open)return; // the full table is folded: skip its updates
     if(c.last.n!==n){c.last.n=n;c.n.innerHTML=n}if(c.last.v!==v){c.last.v=v;c.v.innerHTML=v}
     const w=Math.max(0,Math.min(100,frac*100)).toFixed(frac<.001?4:2)+"%";if(c.last.w!==w){c.last.w=w;c.b.style.width=w}
@@ -135,17 +155,18 @@ function mountClock(el,getTz){
   const G=[["long","Long time"],["yr","The year"],["day","The day"],["sec","Inside a second"]];
   const ROWS={long:["mil","cen","dec"],yr:["year","season","qtr","month","week"],day:["wday","date","ampm","hour","min"],sec:["s","ds","cs","ms"]};
   el.classList.add("spu");
-  const LAB={mil:["",""],cen:["",""],dec:["",""],year:["",""],season:["",""],qtr:["",""],month:["",""],week:["",""],wday:["",""],date:["day",""],ampm:["",""],hour:["h",""],min:["m",""],s:["s",""],ds:["⅒",""],cs:["1/100",""],ms:["ms",""]};
-  el.innerHTML=`<div class="strip" aria-label="Every clock unit now">`+G.map(([g])=>ROWS[g].map(id=>`<span class="c" data-c="${id}">${LAB[id][0]?`<em>${LAB[id][0]}</em>`:""}<b>…</b><i></i></span>`).join("")).join("")+`</div>`+
+  const LAB={mil:["Millennium"],cen:["Century"],dec:["Decade"],year:["Year"],season:["Season"],qtr:["Quarter"],month:["Month"],week:["Week"],wday:["Weekday"],date:["Date"],ampm:["Half of day"],hour:["Hour"],min:["Minute"],s:["Second"],ds:["Tenth"],cs:["Hundredth"],ms:["Millisecond"]};
+  el.innerHTML=`<div class="sw"><button class="l" type="button" aria-label="Scroll back" hidden>‹</button><div class="strip" aria-label="Every clock unit now">`+G.map(([g])=>`<span class="gt g-${g}">${{long:"Ages",yr:"Year",day:"Day",sec:"Second"}[g]}</span>`+ROWS[g].map(id=>`<span class="c g-${g}" data-c="${id}" role="button" tabindex="0"><em>${LAB[id][0]}</em><b>…</b><i></i></span>`).join("")).join("")+`</div><button class="r" type="button" aria-label="Scroll on">›</button></div><p class="hint">Swipe the line for smaller units · tap any one to read about it</p>`+
     `<details class="all"><summary>All units, explained · બધાં માપ</summary><p class="sub">From the millennium down to the millisecond, in your own time zone, like the clock above.</p>`+
     G.map(([g,t])=>`<div class="gh">${t}</div><div>${ROWS[g].map(id=>`<div class="r" data-r="${id}"><div class="n"></div><div class="v"></div><div><div class="bar"><i></i></div><div class="k"></div></div></div>`).join("")}${g==="sec"?`<div class="r"><div class="n"><b>Below a millisecond</b><small>µs, ns</small></div><div class="v">1 microsecond = 1/1,000,000 s · 1 nanosecond = 1/1,000,000,000 s<small>Too quick to show: a screen redraws about every 16 ms. Since 1967 the second itself is defined by 9,192,631,770 ticks of a caesium atom.</small></div><div></div></div>`:""}</div>`).join("")+
     `<p class="src">Gregorian calendar (1582) and ISO 8601 weeks (Monday first, week 1 holds the year's first Thursday). Seasons are the northern-hemisphere astronomical ones, from the tropical sun. SI second: BIPM.</p></details>`;
   const cell={},all=el.querySelector("details.all");el.querySelectorAll("[data-r]").forEach(r=>{const id=r.dataset.r,ch=el.querySelector(`[data-c="${id}"]`);
     cell[id]={n:r.querySelector(".n"),v:r.querySelector(".v"),b:r.querySelector(".bar i"),k:r.querySelector(".k"),chip:ch,cb:ch.querySelector("b"),ci:ch.querySelector("i"),open:false,last:{}}});
   all.addEventListener("toggle",()=>{for(const id in cell){cell[id].open=all.open;cell[id].last.n=cell[id].last.v=cell[id].last.w=cell[id].last.k=undefined}});
+  wire(el,all,cell);
   const put=(id,n,v,frac,k,sv)=>{const c=cell[id];if(!c)return;
-    if(c.last.sv!==sv){c.last.sv=sv;c.cb.innerHTML=sv}const cw=Math.max(0,Math.min(100,frac*100)).toFixed(1)+"%";if(c.last.cw!==cw){c.last.cw=cw;c.ci.style.width=cw}
-    if(c.last.ck!==k){c.last.ck=k;c.chip.title=k}
+    if(c.last.sv!==sv){c.last.sv=sv;c.cb.innerHTML=sv}const cw=Math.max(0,Math.min(100,frac*100)).toFixed(1)+"%";if(c.last.cw!==cw){c.last.cw=cw;c.chip.style.setProperty("--f",cw)}
+    const tt=(n+": "+v).replace(/<small>/g," · ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()+(k?` (${k})`:"");if(c.last.tt!==tt){c.last.tt=tt;c.chip.title=tt}
     if(!c.open)return; // the full table is folded: skip its updates
     if(c.last.n!==n){c.last.n=n;c.n.innerHTML=n}if(c.last.v!==v){c.last.v=v;c.v.innerHTML=v}
     const w=Math.max(0,Math.min(100,frac*100)).toFixed(2)+"%";if(c.last.w!==w){c.last.w=w;c.b.style.width=w}
@@ -155,8 +176,8 @@ function mountClock(el,getTz){
   function frame(){const now=new Date(),w=wall(now,getTz()),t=+w,Y_=w.getUTCFullYear(),M=w.getUTCMonth(),D=w.getUTCDate(),h=w.getUTCHours(),mi=w.getUTCMinutes(),se=w.getUTCSeconds(),ms=w.getUTCMilliseconds();
     const y0=U(Y_,0,1),y1=U(Y_+1,0,1),yf=(t-y0)/(y1-y0);
     const mil=Math.floor((Y_-1)/1000)+1,cen=Math.floor((Y_-1)/100)+1,dec=Math.floor(Y_/10)*10;
-    put("mil",nm("Millennium","સહસ્રાબ્દી"),`${ORD(mil)} millennium CE<small>years ${(mil-1)*1000+1}–${mil*1000} · year ${Y_-(mil-1)*1000} of 1,000</small>`,(Y_-(mil-1)*1000-1+yf)/1000,`${Y_-(mil-1)*1000} / 1000`,`${ORD(mil)} millennium`);
-    put("cen",nm("Century","સદી"),`${ORD(cen)} century<small>years ${(cen-1)*100+1}–${cen*100} · year ${Y_-(cen-1)*100} of 100</small>`,(Y_-(cen-1)*100-1+yf)/100,`${Y_-(cen-1)*100} / 100`,`${ORD(cen)} c.`);
+    put("mil",nm("Millennium","સહસ્રાબ્દી"),`${ORD(mil)} millennium CE<small>years ${(mil-1)*1000+1}–${mil*1000} · year ${Y_-(mil-1)*1000} of 1,000</small>`,(Y_-(mil-1)*1000-1+yf)/1000,`${Y_-(mil-1)*1000} / 1000`,ORD(mil));
+    put("cen",nm("Century","સદી"),`${ORD(cen)} century<small>years ${(cen-1)*100+1}–${cen*100} · year ${Y_-(cen-1)*100} of 100</small>`,(Y_-(cen-1)*100-1+yf)/100,`${Y_-(cen-1)*100} / 100`,ORD(cen));
     put("dec",nm("Decade","દાયકો"),`The ${dec}s<small>year ${Y_-dec+1} of 10</small>`,(Y_-dec+yf)/10,`${Y_-dec+1} / 10`,`${dec}s`);
     const doy=Math.floor((U(Y_,M,D)-y0)/864e5)+1,ndy=(y1-y0)/864e5;
     put("year",nm("Year","વર્ષ"),`${Y_} CE<small>day ${doy} of ${ndy}${ndy===366?" (leap year)":""}</small>`,yf,`${doy} / ${ndy}`,`${Y_}`);
