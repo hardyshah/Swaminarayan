@@ -58,11 +58,14 @@ const css=`
 .spb .empty{color:var(--ink-3,#777);font-size:14px;padding:10px 4px;margin:0}
 .spb .quota{height:6px;border-radius:999px;background:var(--sunk,#eee);overflow:hidden;max-width:240px;margin-top:4px}.spb .quota i{display:block;height:100%;background:var(--peacock,#0e5a61)}
 .spb details.safe{margin-top:16px;font-size:13.5px;color:var(--ink-2,#555)}.spb details.safe summary{cursor:pointer;font-weight:600}.spb details.safe ul{margin:6px 0 0;padding-left:20px}
+.spb .spb-sel{font:inherit;font-size:15px;width:100%;max-width:560px;border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 11px;background:var(--paper,#fafafa);color:var(--ink,#111);margin-bottom:10px}
+.spb .sa{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin:0 0 14px;background:var(--sunk,#f3f3f3)}.spb .sa .vis{margin:6px 0}
+.spb .sliders{display:grid;gap:6px;margin-top:8px}.spb .sliders label{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:8px;margin:0;font-weight:500}.spb .sliders input{accent-color:var(--saffron,#b9560c)}
 .spb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}`;
 if(!document.getElementById("spb-css")){const st=document.createElement("style");st.id="spb-css";st.textContent=css;document.head.appendChild(st)}
 root.classList.add("spb"); // not "card": the site comment pins attach to every ".card li"
 
-let V=null,SET=B.DEFAULTS,TAB="record",ITEMS=[],REC=null,RECFILE=null,UPCHK=null,busy=false;
+let V=null,SET=B.DEFAULTS,TAB="record",ITEMS=[],REC=null,RECFILE=null,UPCHK=null,busy=false,SING="",MUSIC={},SA=null;
 
 function shell(inner){
   root.innerHTML=`<div class="eyebrow">મારા ભજન · My bhajans</div>
@@ -76,10 +79,10 @@ function visPicker(name,cur,people){
   <p class="hint pubhint"${cur==="public"?"":" hidden"}>${SET.reviewPublic?"Items for everyone appear after a moderator has checked them. Until then only you can see it.":"Anyone visiting the site will be able to play it."}</p>`;
 }
 function wireVis(box){box.querySelectorAll('.vis input').forEach(r=>r.onchange=()=>{const v=box.querySelector('.vis input:checked').value;box.querySelector(".ppl").hidden=v!=="people";box.querySelector(".pubhint").hidden=v!=="public"})}
-function metaForm(prefix,title){
+function metaForm(prefix,title,notes){
   return `<div class="row"><div><label for="${prefix}-t">Name of the bhajan</label><input type="text" id="${prefix}-t" maxlength="120" value="${esc(title||"")}" required></div>
   <div><label for="${prefix}-s">Singer <small>(optional)</small></label><input type="text" id="${prefix}-s" maxlength="80"></div></div>
-  <label for="${prefix}-n">Notes <small>(optional: raag, occasion, where it was sung)</small></label><textarea id="${prefix}-n" maxlength="1000"></textarea>
+  <label for="${prefix}-n">Notes <small>(optional: raag, occasion, where it was sung)</small></label><textarea id="${prefix}-n" maxlength="1000">${esc(notes||"")}</textarea>
   <div class="visbox">${visPicker(prefix+"-v","private")}</div>`;
 }
 function readMeta(prefix){const box=root.querySelector("#"+prefix+"-t").closest(".pane");const vis=(box.querySelector('.vis input:checked')||{}).value||"private";
@@ -88,14 +91,50 @@ function checksList(issues){return `<ul class="checks" aria-live="polite">${issu
 function say(sel,msg,ok){const el=$(sel);if(!el)return;el.className=ok?"okmsg":"err";el.textContent=msg||""}
 
 /* ---------------------------------------------------------------- panes */
+function singable(){return ITEMS.filter(r=>r.file_path&&(r.status==="ok"||(V&&r.user_id===V.id)))}
+function nowPlaying(){const au=document.getElementById("au"),t=document.getElementById("pT");return au&&au.currentSrc&&t&&t.textContent?{title:t.textContent,au}:null}
 function paneRecord(){
   if(!B.recorder().supported())return `<p class="empty">This browser cannot record sound. Please try Chrome, Edge, Firefox or Safari on a phone or computer, or record on your phone and use Upload.</p>`;
-  return `<div class="rec"><button class="recbtn" id="spb-rec" aria-label="Start recording">●</button>
+  const mine=singable().filter(r=>V&&r.user_id===V.id),others=singable().filter(r=>!V||r.user_id!==V.id),np=nowPlaying();
+  const opt=r=>`<option value="${esc(r.id)}"${SING===r.id?" selected":""}>${esc(r.title)}${r.duration?" ("+B.mmss(r.duration)+")":""}</option>`;
+  return `<label for="spb-music">🎶 Sing along with the same music <small>(optional)</small></label>
+    <select id="spb-music" class="spb-sel"><option value="">No music: record my voice only</option>
+      ${mine.length?`<optgroup label="From my space">${mine.map(opt).join("")}</optgroup>`:""}
+      ${others.length?`<optgroup label="Shared with me">${others.map(opt).join("")}</optgroup>`:""}
+      ${np?`<optgroup label="Playing now on this page"><option value="now"${SING==="now"?" selected":""}>${esc(np.title)} (BhaktiSound)</option></optgroup>`:""}
+    </select>
+    <div id="spb-sa" class="sa" hidden></div>
+    <div class="rec"><button class="recbtn" id="spb-rec" aria-label="Start recording">●</button>
     <div class="clock" id="spb-clock" aria-live="off">0:00</div><div class="meter" aria-hidden="true"><i id="spb-lvl"></i></div>
     <button class="btn hidden" id="spb-pause">⏸ Pause</button></div>
-    <p class="hint">Tap the red button and allow the microphone. Up to ${SET.maxMinutes} minutes. Tap again to stop. The recording stays on this device until you press Save.</p>
+    <p class="hint" id="spb-rechint">Tap the red button and allow the microphone. Up to ${SET.maxMinutes} minutes. Tap again to stop. The recording stays on this device until you press Save.</p>
     <div id="spb-recout"></div><p id="spb-recmsg"></p>`;
 }
+function paintSing(){
+  const box=$("#spb-sa");if(!box)return;SING=$("#spb-music").value;
+  if(!SING){box.hidden=true;box.innerHTML="";$("#spb-rechint").textContent=`Tap the red button and allow the microphone. Up to ${SET.maxMinutes} minutes. Tap again to stop. The recording stays on this device until you press Save.`;return}
+  box.hidden=false;
+  if(SING==="now"){
+    box.innerHTML=`<p class="hint"><b>Tip:</b> the track playing above comes from the BhaktiSound website, which does not let the browser mix its music into a file. Choose how to sing:</p>
+      <div class="vis"><label><input type="radio" name="spb-np" value="speakers" checked> 🔊 Speakers: the microphone records the music and my voice together</label>
+      <label><input type="radio" name="spb-np" value="phones"> 🎧 Headphones: save my voice only</label></div>
+      <p class="hint">For a clean mix of your voice and the music, add the music to your space first (Upload) and choose it from the list.</p>`;
+    $("#spb-rechint").textContent="Tap the red button. The track starts from the beginning and recording stops when it ends, or when you tap again.";return}
+  const r=ITEMS.find(x=>x.id===SING);const t=SA?SA.guessTiming():B.mixRecorder().guessTiming();
+  box.innerHTML=`<p class="hint">🎧 <b>Please wear headphones</b> so only your voice reaches the microphone. The music and your voice are mixed into one file as you sing.</p>
+    <div class="sliders">
+      <label>Music volume <input type="range" id="spb-mv" min="0" max="150" value="80"> <output id="spb-mvo">80%</output></label>
+      <label>My voice volume <input type="range" id="spb-vv" min="0" max="200" value="100"> <output id="spb-vvo">100%</output></label>
+      <label>Timing fix <input type="range" id="spb-tm" min="0" max="400" step="10" value="${Math.round(t/10)*10}"> <output id="spb-tmo">${Math.round(t/10)*10} ms</output></label></div>
+    <p class="hint">If your voice sounds late against the music when you play it back, raise the timing fix a little and record again.</p>`;
+  for(const [id,suf] of [["mv","%"],["vv","%"],["tm"," ms"]]){const i=$("#spb-"+id);i.oninput=()=>{$("#spb-"+id+"o").textContent=i.value+suf;if(REC&&REC.setMusic){if(id==="mv")REC.setMusic(i.value/100);if(id==="vv")REC.setVoice(i.value/100)}}}
+  $("#spb-tm").title="Moves the music later in the mix to match the delay of your microphone and headphones";
+  $("#spb-rechint").textContent=`Tap the red button. “${r?r.title:"The music"}” starts from the beginning and recording stops when it ends, or when you tap again.`;
+}
+function recUI(on){$("#spb-rec").classList.toggle("on",on);$("#spb-rec").textContent=on?"■":"●";$("#spb-rec").setAttribute("aria-label",on?"Stop recording":"Start recording");$("#spb-music").disabled=on;if(!on){$("#spb-pause").classList.add("hidden");$("#spb-lvl").style.width="0"}}
+async function stopRec(){
+  if(!REC||REC.state()==="inactive")return;const r=REC,ctxInfo=r.info||{};REC=null;
+  const f=await r.stop(ctxInfo.base);if(ctxInfo.au)ctxInfo.au.pause();recUI(false);if(f)await showRecording(f,ctxInfo.prefill)}
 function paneUpload(){
   const acc=Object.keys(B.TYPES).map(e=>"."+e).join(",");
   return `<div class="drop" id="spb-drop" tabindex="0" role="button" aria-label="Choose an audio or video file">⬆ <b>Choose an audio or video file</b> or drop it here<br><small>MP3, M4A, AAC, WAV, OGG, OPUS, FLAC, WEBM, MP4, MOV · up to ${SET.maxMB} MB and ${SET.maxMinutes} minutes</small></div>
@@ -110,12 +149,30 @@ function paneLink(){
 }
 function wirePane(){
   if(TAB==="record"&&$("#spb-rec")){
+    $("#spb-music").onchange=paintSing;paintSing();
     $("#spb-rec").onclick=async()=>{
-      if(REC&&REC.state()!=="inactive"){const f=await REC.stop();REC=null;$("#spb-rec").classList.remove("on");$("#spb-rec").textContent="●";$("#spb-pause").classList.add("hidden");$("#spb-lvl").style.width="0";if(f)await showRecording(f);return}
-      say("#spb-recmsg","");$("#spb-recout").innerHTML="";RECFILE=null;REC=B.recorder();
-      try{await REC.start((lv,sec)=>{$("#spb-lvl").style.width=Math.min(100,lv*140)+"%";$("#spb-clock").textContent=B.mmss(sec)},SET.maxMinutes*60);
-        $("#spb-rec").classList.add("on");$("#spb-rec").textContent="■";$("#spb-rec").setAttribute("aria-label","Stop recording");$("#spb-pause").classList.remove("hidden")}
-      catch(e){REC=null;say("#spb-recmsg",/denied|allowed|NotAllowed/i.test(e.name+e.message)?"The microphone is blocked. Please allow it in your browser's site settings and try again.":"Could not start recording: "+e.message)}
+      if(REC&&REC.state()!=="inactive")return stopRec();
+      say("#spb-recmsg","");$("#spb-recout").innerHTML="";RECFILE=null;
+      const lvl=(lv,sec,dur)=>{$("#spb-lvl").style.width=Math.min(100,lv*140)+"%";$("#spb-clock").textContent=B.mmss(sec)+(dur?" / "+B.mmss(dur):"")};
+      try{
+        if(SING&&SING!=="now"){
+          const r=ITEMS.find(x=>x.id===SING);if(!r)throw new Error("That bhajan is no longer available.");
+          if(!MUSIC[r.id]){say("#spb-recmsg","Loading the music…",true);MUSIC[r.id]=await B.loadMusic(await B.fileUrl(r.file_path))}
+          const buf=MUSIC[r.id];if(buf.duration>SET.maxMinutes*60+5)throw new Error(`This music is longer than ${SET.maxMinutes} minutes.`);
+          REC=B.mixRecorder();REC.info={base:r.title+" sing along",prefill:{title:r.title+" (my rendition)",notes:"Sung along with “"+r.title+"”"+(r.singer?" by "+r.singer:"")+"."}};
+          await REC.start(buf,{music:$("#spb-mv").value/100,voice:$("#spb-vv").value/100,timing:+$("#spb-tm").value,onLevel:lvl,onEnd:stopRec,maxSec:SET.maxMinutes*60});
+          say("#spb-recmsg","");
+        }else{
+          REC=B.recorder();let au=null,np=null;
+          if(SING==="now"){np=nowPlaying();if(!np)throw new Error("Please start a track in the player first.");au=np.au;
+            const phones=(root.querySelector('input[name="spb-np"]:checked')||{}).value==="phones";
+            REC.info={au,base:np.title+" sing along",prefill:{title:np.title+" (my rendition)",notes:"Sung along with “"+np.title+"” from BhaktiSound"+(phones?" (my voice only).":".")}}}
+          await REC.start(lvl,SET.maxMinutes*60);
+          if(au){au.currentTime=0;au.play().catch(()=>{});au.addEventListener("ended",stopRec,{once:true})}
+          $("#spb-pause").classList.toggle("hidden",!!au);
+        }
+        recUI(true);if(SING)$("#spb-pause").classList.add("hidden");else $("#spb-pause").classList.remove("hidden");
+      }catch(e){if(REC)REC.cancel();REC=null;recUI(false);say("#spb-recmsg",/denied|allowed|NotAllowed/i.test(e.name+e.message)?"The microphone is blocked. Please allow it in your browser's site settings and try again.":"Could not start recording: "+e.message)}
     };
     $("#spb-pause").onclick=()=>{if(!REC)return;if(REC.state()==="recording"){REC.pause();$("#spb-pause").textContent="▶ Resume"}else{REC.resume();$("#spb-pause").textContent="⏸ Pause"}};
   }
@@ -134,12 +191,12 @@ function wirePane(){
     $("#spb-lsave").onclick=()=>run("#spb-lmsg",async()=>{await B.addLink($("#spb-url").value,readMeta("spb-l"));$("#spb-url").value="";$("#spb-urlchk").innerHTML="";$("#spb-l-t").value="";$("#spb-l-s").value="";$("#spb-l-n").value="";return"Saved to your space."});
   }
 }
-async function showRecording(f){
+async function showRecording(f,pre){pre=pre||{};
   $("#spb-recout").innerHTML=`<p class="hint">Checking the recording…</p>`;
   const c=await B.checkMedia(f,{settings:SET});RECFILE=c;
   if(!c.ok){$("#spb-recout").innerHTML=checksList(c.issues);return}
   const u=URL.createObjectURL(c.file);
-  $("#spb-recout").innerHTML=`<div class="prev"><audio controls src="${u}"></audio></div>${checksList(c.issues)}<div class="pane" style="border:none;padding:0">${metaForm("spb-r","")}
+  $("#spb-recout").innerHTML=`<div class="prev"><audio controls src="${u}"></audio></div>${checksList(c.issues)}<div class="pane" style="border:none;padding:0">${metaForm("spb-r",pre.title,pre.notes)}
     <div class="acts"><button class="btn pri" id="spb-rsave">Save recording to my space</button><button class="btn" id="spb-rdrop">Discard</button></div></div>`;
   wireVis($("#spb-recout .visbox"));
   $("#spb-rdrop").onclick=()=>{URL.revokeObjectURL(u);RECFILE=null;$("#spb-recout").innerHTML="";$("#spb-clock").textContent="0:00"};
@@ -166,6 +223,7 @@ function visChip(r){const v=B.VIS.find(x=>x.k===r.visibility)||B.VIS[0];let s=`<
 function item(r,mode){
   const meta=[r.singer&&esc(r.singer),r.duration&&B.mmss(r.duration),r.file_size&&mb(r.file_size),r.kind==="link"&&esc(r.host),mode!=="mine"&&r.owner_name&&"by "+esc(r.owner_name),day(r.created_at)].filter(Boolean).join(" · ");
   let a=`<button data-a="play">▶ ${r.kind==="link"&&!r.embed?"Open":"Play"}</button>`;
+  if(r.file_path&&mode!=="review"&&V&&V.active)a+=`<button data-a="sing" title="Record yourself singing over this music">🎤 Sing along</button>`;
   if(mode==="mine")a+=`<button data-a="share">Who can see</button><button data-a="edit">Edit</button><button class="del" data-a="del">Delete</button>`;
   else if(mode==="review")a+=`<button data-a="ok">✓ Approve</button><button data-a="hide">Hide</button><button class="del" data-a="del">Delete</button>`;
   else if(V&&V.active)a+=`<button data-a="report">⚑ Report</button>`;
@@ -188,6 +246,7 @@ async function refresh(){
   }
   h+=list("🌐 Shared by members",community,"other",V&&V.active?"No member has shared anything with everyone yet.":"Nothing shared with everyone yet. Members see more after signing in.");
   box.innerHTML=h;
+  if(TAB==="record"&&$("#spb-music")&&!(REC&&REC.state()!=="inactive")&&!RECFILE){const keep=$("#spb-recmsg")?$("#spb-recmsg").outerHTML:"";$("#spb-pane").innerHTML=paneRecord();if(keep)$("#spb-recmsg").outerHTML=keep;wirePane()}
 }
 async function onItem(e){
   const btn=e.target.closest("button[data-a]");if(!btn)return;const li=btn.closest(".it"),id=li.dataset.id,r=ITEMS.find(x=>x.id===id);if(!r)return;const more=li.querySelector(".more");
@@ -208,10 +267,12 @@ async function onItem(e){
     if(a==="ok"||a==="hide"){await B.moderate(id,a==="ok"?"ok":"hidden");await refresh();return}
     if(a==="report"){more.dataset.open="report";more.innerHTML=`<label>What is wrong?</label><input type="text" class="rp" maxlength="300" placeholder="For example: not a bhajan, spam, unsafe link"><div class="acts"><button class="btn pri" data-a="report-send">Send report</button><button class="btn" data-a="close">Cancel</button></div>`;return}
     if(a==="report-send"){await B.report(id,more.querySelector(".rp").value);more.innerHTML=`<p class="okmsg">Thank you. A moderator will look at it.</p>`;return}
+    if(a==="sing"){if(REC&&REC.state()!=="inactive")return err("Please stop the current recording first.");SING=id;setTab("record");root.scrollIntoView({behavior:"smooth",block:"start"});return}
     if(a==="close"){more.innerHTML="";more.dataset.open="";return}
   }catch(x){err(x.message||String(x))}
 }
 
+function setTab(k){TAB=k;$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===k));$("#spb-pane").innerHTML=TAB==="record"?paneRecord():TAB==="upload"?paneUpload():paneLink();wirePane()}
 async function render(){
   try{await S.whenReady()}catch(e){}
   V=await B.viewer().catch(()=>null);SET=await B.settings();
@@ -228,8 +289,8 @@ async function render(){
       <li>Up to ${SET.perHour} new items an hour and ${SET.perDay} a day; ${SET.quotaMB} MB of space each. If ${SET.reportsToHide} members report a shared item, it is hidden until a moderator checks it.</li>
       <li>Files are kept in a private store. Others can only play them through short-lived links, and only when you have shared the item with them.</li></ul></details>
     <div id="spb-lists"></div>`);
-  $$(".tabs button").forEach(b=>b.onclick=()=>{if(REC&&REC.state()!=="inactive")return say("#spb-recmsg","Please stop the recording first.");TAB=b.dataset.tab;$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$("#spb-pane").innerHTML=TAB==="record"?paneRecord():TAB==="upload"?paneUpload():paneLink();wirePane()});
-  wirePane();await refresh();
+  $$(".tabs button").forEach(b=>b.onclick=()=>{if(REC&&REC.state()!=="inactive")return say("#spb-recmsg","Please stop the recording first.");setTab(b.dataset.tab)});
+  await refresh();setTab(TAB);
 }
 root.addEventListener("click",onItem);
 S.on&&S.on("auth",()=>{if(!(REC&&REC.state()!=="inactive"))render()});

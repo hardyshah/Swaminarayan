@@ -244,6 +244,51 @@ function recorder(){
   };
 }
 
+/* ------------------------------------------------------------------ sing along
+   Plays a bhajan's music and records the member's voice over it, mixed into one file in real time.
+   The music goes to the speakers/headphones and into the mix; the microphone goes only into the mix
+   (never to the speakers, so there is no feedback). The music is delayed in the mix by "timing" ms to
+   make up for the time sound takes to reach the ears and come back through the microphone. */
+async function loadMusic(url){
+  const r=await fetch(url);if(!r.ok)throw new Error("Could not load the music.");const ab=await r.arrayBuffer();
+  const C=new (window.AudioContext||window.webkitAudioContext)();try{return await C.decodeAudioData(ab)}catch(e){throw new Error("This file's music could not be opened for singing along.")}finally{try{C.close()}catch(e){}}
+}
+function mixRecorder(){
+  let ctx=null,stream=null,rec=null,chunks=[],src=null,mg=null,vg=null,an=null,raf=0,started=0,ended=null;
+  const pick=()=>["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  return{
+    /* buffer: AudioBuffer of the music. o: {music:0..1.5, voice:0..2, timing:ms, onLevel(level,sec), onEnd()} */
+    async start(buffer,o){
+      o=o||{};ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});if(ctx.state==="suspended")await ctx.resume();
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,latency:0}});
+      const dest=ctx.createMediaStreamDestination();
+      mg=ctx.createGain();mg.gain.value=o.music==null?.8:o.music;
+      const dl=ctx.createDelay(1);dl.delayTime.value=Math.max(0,Math.min(1,(o.timing||0)/1000));
+      src=ctx.createBufferSource();src.buffer=buffer;src.connect(mg);mg.connect(ctx.destination);mg.connect(dl);dl.connect(dest);
+      vg=ctx.createGain();vg.gain.value=o.voice==null?1:o.voice;const mic=ctx.createMediaStreamSource(stream);mic.connect(vg);vg.connect(dest);
+      an=ctx.createAnalyser();an.fftSize=512;mic.connect(an);
+      const type=pick();rec=new MediaRecorder(dest.stream,type?{mimeType:type,audioBitsPerSecond:128000}:{audioBitsPerSecond:128000});chunks=[];
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      ended=o.onEnd;src.onended=()=>{if(rec&&rec.state!=="inactive")setTimeout(()=>ended&&ended(),Math.max(150,(o.timing||0)+150))};
+      rec.start(1000);src.start();started=ctx.currentTime;
+      const buf=new Uint8Array(an.fftSize);const tick=()=>{if(!an)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));
+        const sec=ctx.currentTime-started;o.onLevel&&o.onLevel(m/128,sec,buffer.duration);if(o.maxSec&&sec>=o.maxSec){ended&&ended();return}raf=requestAnimationFrame(tick)};tick();
+    },
+    setMusic(v){if(mg)mg.gain.setTargetAtTime(v,ctx.currentTime,.05)},
+    setVoice(v){if(vg)vg.gain.setTargetAtTime(v,ctx.currentTime,.05)},
+    state(){return rec?rec.state:"inactive"},
+    pause(){},resume(){},
+    stop(baseName){return new Promise(res=>{if(!rec||rec.state==="inactive")return res(null);const type=rec.mimeType||"audio/webm";
+      rec.onstop=()=>{const b=type.split(";")[0];const ext=b==="audio/mp4"?"m4a":b==="audio/ogg"?"ogg":"weba";
+        const f=new File(chunks,String(baseName||"sing-along").replace(/[^\w\- ]+/g,"").trim().slice(0,60).replace(/\s+/g,"-")+"."+ext,{type:b});this.cancel(true);res(f)};
+      try{src&&src.stop()}catch(e){}rec.stop()})},
+    cancel(keep){cancelAnimationFrame(raf);an=null;ended=null;try{src&&src.stop()}catch(e){}src=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+      if(!keep&&rec&&rec.state!=="inactive"){rec.onstop=null;try{rec.stop()}catch(e){}}if(ctx){const c=ctx;setTimeout(()=>{try{c.close()}catch(e){}},300);ctx=null}if(!keep){chunks=[];rec=null}},
+    /* a rough start value for "timing": how late the voice reaches the mix compared with the music */
+    guessTiming(){try{const C=ctx||new (window.AudioContext||window.webkitAudioContext)();const ms=Math.round(((C.baseLatency||0)+(C.outputLatency||0))*1000)+40;if(!ctx)C.close();return Math.min(400,Math.max(40,ms))}catch(e){return 80}}
+  };
+}
+
 /* ------------------------------------------------------------------ backends */
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():"id-"+Date.now().toString(36)+Math.random().toString(36).slice(2));
 const now=()=>new Date().toISOString();
@@ -331,7 +376,7 @@ function Live(){
 let impl=null;const B=()=>impl||(impl=window.SPC&&window.SPC.mode==="live"?Live():Demo());
 window.SPB={
   DEFAULTS,VIS,TYPES,ALLOWED_MIMES,
-  sniff,findMarkers,checkName,checkMedia,checkLink,checkText,checkPeople,emails,visible,hostOk,mmss,recorder,viewer,settings,
+  sniff,findMarkers,checkName,checkMedia,checkLink,checkText,checkPeople,emails,visible,hostOk,mmss,recorder,mixRecorder,loadMusic,viewer,settings,
   mode:()=>B().mode,
   on(f){listeners.push(f);return()=>{const i=listeners.indexOf(f);if(i>=0)listeners.splice(i,1)}},
   list:()=>B().list(),

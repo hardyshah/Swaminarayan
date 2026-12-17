@@ -109,6 +109,12 @@ from the **My bhajans** panel on `audio.html`. To turn it on for the live site, 
 tables, their row-level security, and a private storage bucket called `bhajans`. Until Supabase is connected the
 panel runs in demo mode in the visitor's browser.
 
+**Sing along.** In the Record tab a member can pick a bhajan from their space (or one shared with them) and
+record themselves singing over the same music. The music plays in their headphones and is mixed with their voice
+into one file as they sing, with music volume, voice volume and a timing fix. A BhaktiSound track playing on the
+page can also be used, but that site does not allow the browser to mix its audio, so the recording holds either
+the voice alone (headphones) or whatever the microphone hears (speakers). The result is saved as a private recording.
+
 **Privacy.** Every item starts as *Only me*. Its owner chooses who else may see it: *People I choose* (members'
 sign-in emails), *All members*, or *Everyone*. Items for everyone wait for a moderator (Approve / Hide on the
 same page) while `reviewPublic` is on. Admins and moderators cannot see private items, and see items shared with
