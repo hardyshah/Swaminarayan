@@ -101,7 +101,14 @@ main{padding-block:22px 64px}
 .col h3{font-family:var(--f-read);font-size:21px;margin:0;line-height:1.2}
 .col h3 small{display:block;font-family:var(--f-ui);font-size:13px;font-weight:500;color:var(--ink-3);margin-top:2px}
 .list{list-style:none;margin:12px 0 0;padding:0}
-.list li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:62px 1fr 92px;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.thumb{all:unset;cursor:pointer;display:block;width:92px;aspect-ratio:8/5;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--sunk);align-self:start}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb:hover,.thumb:focus-visible{outline:2px solid var(--saffron);outline-offset:1px}
+.list li.on .thumb{outline:2px solid var(--saffron)}
+.feature .pic{min-width:0;overflow:hidden}.feature .pic img{display:block;width:100%;max-width:100%;height:auto}
+.feature .pic{min-height:120px;background:var(--sunk)}
+.feature .note{font-size:12.5px;color:var(--ink-3);margin-top:10px}
 .list li:first-child{border-top:0}
 .yr{font-variant-numeric:tabular-nums;line-height:1.2}
 .yr b{display:block;font-size:15px;color:var(--saffron-strong)} .yr span{font-size:12px;color:var(--ink-3)}
@@ -118,7 +125,7 @@ main{padding-block:22px 64px}
 .pg .g{font-family:var(--f-display);color:var(--saffron);font-size:15px}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--ink-3);font-size:13px}
 footer p{margin:0 0 6px;max-width:80ch}
-@media (max-width:760px){.live{grid-template-columns:1fr}.eng{border-left:0;border-top:1px solid var(--line)}.feature,.cols{grid-template-columns:1fr}}
+@media (max-width:760px){.live{grid-template-columns:1fr}.eng{border-left:0;border-top:1px solid var(--line)}.feature,.cols{grid-template-columns:1fr}.list li{grid-template-columns:52px 1fr 76px}.thumb{width:76px}}
 @media (max-width:420px){.dial{width:120px;height:120px}.pan,.eng{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -245,7 +252,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 </main>
 
 <footer><div class="wrap">
-  <p><b>Sources.</b> Day-by-day events: <i>Shri Swaminarayanam</i> (શ્રી સ્વામિનારાયણમ્), ed. Shastri Swami Nirgundasji, Shri Sahajanand Gurukul, Asarva, 2015. Main life events: Shree Swaminarayan Mandir Bhuj (swaminarayan.faith). Vachanamrut dates: the Vachanamrut itself.</p>
+  <p><b>Sources.</b> Day-by-day events: <i>Shri Swaminarayanam</i> (શ્રી સ્વામિનારાયણમ્), ed. Shastri Swami Nirgundasji, Shri Sahajanand Gurukul, Asarva, 2015. Main life events: Shree Swaminarayan Mandir Bhuj (swaminarayan.faith). Vachanamrut dates: the Vachanamrut itself. Pictures: drawn for this site from one cast of figures (as in Kaal Patrak); each is chosen from what the event's text says and his age that day, so it shows the kind of event, not the exact scene.</p>
   <p><b>Panchang.</b> Tithi and month are calculated for sunrise at Ahmedabad (amanta months, Lahiri ayanamsa, Kartiki Vikram Samvat). A printed calendar can differ by one tithi on days when a tithi is skipped or repeated. The ghadi, prahar and choghadiya follow sunrise and sunset at the place shown.</p>
 </div></footer>
 
@@ -358,15 +365,22 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const D0=Date.UTC(1781,3,1);
 const bookDate=n=>new Date(D0+n*864e5);
 const kaal=d=>`kaal-patrak/#d${d.getUTCFullYear()}-${d.getUTCMonth()+1}-${d.getUTCDate()}`;
-function item(year,vs,html,meta){return `<li><div class="yr"><b>${gu(year)}</b><span>સં. ${gu(vs)}</span></div><div class="ev">${html}${meta?`<span class="m">${meta}</span>`:""}</div></li>`}
+let PICS=null, FE=[];
+const picSrc=i=>PICS&&i!=null&&PICS.names[i]!=null?`img/history/${PICS.names[i]}.svg`:null;
+// one row; pic = picture index, ft = what the big picture card shows when this row is chosen
+function item(year,vs,html,meta,pic,ft){const src=picSrc(pic);let th="";
+  if(src&&ft){FE.push({...ft,src});th=`<button class="thumb" type="button" data-f="${FE.length-1}" aria-label="Show the picture for this event"><img src="${src}" alt="" loading="lazy" width="92" height="58"></button>`}
+  return `<li${th?` data-f="${FE.length-1}"`:""}><div class="yr"><b>${gu(year)}</b><span>સં. ${gu(vs)}</span></div><div class="ev">${html}${meta?`<span class="m">${meta}</span>`:""}</div>${th}</li>`}
 function renderList(el,items,limit){
   if(!items.length){el.innerHTML=`<li class="empty" style="display:block">Nothing recorded for this day.</li>`;return}
   const show=items.slice(0,limit);el.innerHTML=show.join("");
+  el.querySelectorAll(".thumb").forEach(b=>b.onclick=()=>{showFeature(FE[+b.dataset.f]);document.querySelectorAll(".list li.on").forEach(x=>x.classList.remove("on"));b.closest("li").classList.add("on");
+    $("feature").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})});
   if(items.length>limit){const b=document.createElement("li");b.style.display="block";b.innerHTML=`<button class="btn more" type="button">Show all ${items.length}</button>`;
     b.querySelector("button").onclick=()=>renderList(el,items,1e9);el.appendChild(b);}
 }
 function renderHistory(day){
-  VIEW=day; $("pick").value=iso(day);
+  VIEW=day; $("pick").value=iso(day); FE=[];
   const P=panFor(day), md=[day.getMonth()+1,day.getDate()];
   const enDate=day.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
   $("h-date").innerHTML=`On this date<small>${esc(enDate)} · in the years 1781–1830</small>`;
@@ -379,54 +393,62 @@ function renderHistory(day){
   const tl=[], feats=[];
   if(P){
     for(const e of H.life) if(!P.adh&&e.m===P.m&&tithis.includes(e.n)){
-      tl.push({y:e.ad?+e.ad.slice(-4):e.vs-57,vs:e.vs,pri:0,h:item(e.ad?e.ad.slice(-4):"",e.vs,`<span class="tag life">જીવન પ્રસંગ</span>${esc(e.gu)}`,`${esc(e.t)} · ${esc(e.place)} · <a href="${esc(e.src)}" target="_blank" rel="noopener">Bhuj mandir</a>`)});
+      const li=H.life.indexOf(e);
+      tl.push({y:e.ad?+e.ad.slice(-4):e.vs-57,vs:e.vs,pri:0,h:item(e.ad?e.ad.slice(-4):"",e.vs,`<span class="tag life">જીવન પ્રસંગ</span>${esc(e.gu)}`,`${esc(e.t)} · ${esc(e.place)} · <a href="${esc(e.src)}" target="_blank" rel="noopener">Bhuj mandir</a>`,
+        PICS&&PICS.life[li],{eb:`${e.ad||"સંવત "+gu(e.vs)} · ${e.place}`,t:e.gu,p:`${e.t}. ${e.d}`,link:`<a href="${esc(e.src)}" target="_blank" rel="noopener">Source: Bhuj mandir</a>`})});
       feats.push({t:e.t,gu:e.gu,d:e.d});
     }
     for(const v of H.vach) if(!P.adh&&v[1]===P.m&&tithis.includes(v[2])){
       const y=+v[3].slice(0,4);
-      tl.push({y,vs:v[6],pri:1,h:item(y,v[6],`<span class="tag vach">વચનામૃત</span><a href="vachanamrut-concordance/index.html#v-${esc(v[0])}">${esc(v[0])}</a> · ${esc(v[5])}`,`${esc(v[4])} · ${v[3].split("-").reverse().join("/")}`)});
+      tl.push({y,vs:v[6],pri:1,h:item(y,v[6],`<span class="tag vach">વચનામૃત</span><a href="vachanamrut-concordance/index.html#v-${esc(v[0])}">${esc(v[0])}</a> · ${esc(v[5])}`,`${esc(v[4])} · ${v[3].split("-").reverse().join("/")}`,PICS&&PICS.vach[H.vach.indexOf(v)],vachFt(v))});
     }
-    for(const b of H.b){ if(!codes.has(b[2]))continue; const d=bookDate(b[0]),m=Math.floor((b[2]%5000)/100);
+    for(const [bi,b] of H.b.entries()){ if(!codes.has(b[2]))continue; const d=bookDate(b[0]),m=Math.floor((b[2]%5000)/100);
       const vs=vsOf(m,new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
-      tl.push({y:d.getUTCFullYear(),vs,pri:2,h:item(d.getUTCFullYear(),vs,esc(H.texts[b[1]]),`${d.getUTCDate()} ${d.toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})} ${d.getUTCFullYear()}${b[3]>1?` · for ${b[3]} days`:""} · <a href="${kaal(d)}">Kaal Patrak</a>`)});
+      tl.push({y:d.getUTCFullYear(),vs,pri:2,h:item(d.getUTCFullYear(),vs,esc(H.texts[b[1]]),`${d.getUTCDate()} ${d.toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})} ${d.getUTCFullYear()}${b[3]>1?` · for ${b[3]} days`:""} · <a href="${kaal(d)}">Kaal Patrak</a>`,PICS&&PICS.b[bi],bookFt(b,d,m,vs))});
     }
   }
   tl.sort((a,b)=>a.pri-b.pri||a.y-b.y);
   // date list
   const dl=[];
-  for(const b of H.b){const d=bookDate(b[0]);let hit=d.getUTCMonth()+1===md[0]&&d.getUTCDate()===md[1];
+  for(const [bi,b] of H.b.entries()){const d=bookDate(b[0]);let hit=d.getUTCMonth()+1===md[0]&&d.getUTCDate()===md[1];
     if(!hit&&b[3]>1){const e=bookDate(b[0]+b[3]-1);for(let k=1;k<b[3]&&!hit;k++){const x=bookDate(b[0]+k);hit=x.getUTCMonth()+1===md[0]&&x.getUTCDate()===md[1]}}
     if(!hit)continue;
     const m=Math.floor((b[2]%5000)/100),t=b[2]%100,vs=vsOf(m,new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
     const y=d.getUTCFullYear(), dd=new Date(Date.UTC(y,md[0]-1,md[1]));
-    dl.push({y,h:item(y,vs,esc(H.texts[b[1]]),`${b[2]>=5000?"અધિક ":""}${MON[m]} ${tithiName(t)}${b[3]>1?` · ${b[3]} days from ${d.getUTCDate()} ${d.toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})}`:""} · <a href="${kaal(dd)}">Kaal Patrak</a>`)});
+    dl.push({y,h:item(y,vs,esc(H.texts[b[1]]),`${b[2]>=5000?"અધિક ":""}${MON[m]} ${tithiName(t)}${b[3]>1?` · ${b[3]} days from ${d.getUTCDate()} ${d.toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})}`:""} · <a href="${kaal(dd)}">Kaal Patrak</a>`,PICS&&PICS.b[bi],bookFt(b,dd,m,vs))});
   }
   for(const v of H.vach){if(+v[3].slice(5,7)===md[0]&&+v[3].slice(8,10)===md[1]){const y=+v[3].slice(0,4);
-    dl.push({y,h:item(y,v[6],`<span class="tag vach">વચનામૃત</span><a href="vachanamrut-concordance/index.html#v-${esc(v[0])}">${esc(v[0])}</a> · ${esc(v[5])}`,esc(v[4]))});}}
+    dl.push({y,h:item(y,v[6],`<span class="tag vach">વચનામૃત</span><a href="vachanamrut-concordance/index.html#v-${esc(v[0])}">${esc(v[0])}</a> · ${esc(v[5])}`,esc(v[4]),PICS&&PICS.vach[H.vach.indexOf(v)],vachFt(v))});}}
   dl.sort((a,b)=>a.y-b.y);
   renderList($("l-tithi"),tl.map(x=>x.h),8);
   if(isToday&&window.SPToday){const first=tl[0]||dl[0];if(first){const t=document.createElement("ul");t.innerHTML=first.h;const ev=t.querySelector(".ev"),yr=t.querySelector(".yr b");
     const m=ev.querySelector(".m");const meta=m?m.innerHTML:"";if(m)m.remove();SPToday.life(`${yr?yr.textContent+" · ":""}${ev.innerHTML}`,meta)}else SPToday.life("")}
   renderList($("l-date"),dl.map(x=>x.h),8);
-  // feature: a main life event with a picture, if one falls on this date or tithi
+  // feature: the drawn scene for a main life event on this date, else the first event of the day with its picture
   let f=null; const keyMD=`-${pad(md[0])}-${pad(md[1])}`;
-  for(const [k,s] of Object.entries(H.scenes)) if(k.endsWith(keyMD)){f={k,...s};break}
-  if(!f&&feats.length){const e=feats[0];for(const [k,s] of Object.entries(H.scenes)){if(s.en&&e.t&&s.en.split(" ")[0]===e.t.split(" ")[0]){f={k,...s};break}}
-    if(!f)f={en:feats[0].t,gu:feats[0].gu,d:feats[0].d};}
-  const F=$("feature");
-  if(f){const dt=f.k?new Date(f.k+"T00:00:00"):null;
-    F.innerHTML=`<div class="card feature">${f.k?`<div class="pic" aria-hidden="true"></div>`:""}<div class="txt"><div class="eyebrow">${f.k?`${dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}`:"મુખ્ય પ્રસંગ"}</div><h3>${esc(f.gu)}</h3><p>${esc(f.en)}${f.d?". "+esc(f.d):""}</p>${f.k?`<p style="margin-top:10px"><a href="${kaal(new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())))}">Open this day in Kaal Patrak →</a></p>`:""}</div></div>`;
-    if(f.k){F.querySelector(".feature").style.gridTemplateColumns="";fetch(`img/scenes/${f.k}.svg`).then(r=>r.ok?r.text():"").then(s=>{const p=F.querySelector(".pic");if(p&&s)p.innerHTML=s;});}
-    else F.querySelector(".feature").style.gridTemplateColumns="1fr";
-  } else F.innerHTML="";
+  for(const [k,sc] of Object.entries(H.scenes)) if(k.endsWith(keyMD)){f={k,...sc};break}
+  if(!f&&feats.length){const e=feats[0];for(const [k,sc] of Object.entries(H.scenes)){if(sc.en&&e.t&&sc.en.split(" ")[0]===e.t.split(" ")[0]){f={k,...sc};break}}}
+  if(f){const dt=new Date(f.k+"T00:00:00");
+    showFeature({src:`img/scenes/${f.k}.svg`,inline:true,eb:dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),t:f.gu,p:f.en+(f.d?". "+f.d:""),
+      link:`<a href="${kaal(new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())))}">Open this day in Kaal Patrak →</a>`});}
+  else if(FE.length){showFeature(FE[0]);const li=document.querySelector(`.list li[data-f="0"]`);if(li)li.classList.add("on")}
+  else $("feature").innerHTML="";
+}
+function vachFt(v){return {eb:`વચનામૃત ${v[0]} · ${v[4]} · ${v[3].split("-").reverse().join("/")}`,t:v[5],p:"Shriji Maharaj in sabha, giving the discourse recorded as this Vachanamrut.",
+  link:`<a href="vachanamrut-concordance/index.html#v-${esc(v[0])}">Read ${esc(v[0])} →</a>`}}
+function bookFt(b,d,m,vs){return {eb:`${d.getUTCDate()} ${d.toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"})} ${d.getUTCFullYear()} · ${b[2]>=5000?"અધિક ":""}${MON[m]} ${tithiName(b[2]%100)}, સં. ${gu(vs)}`,t:H.texts[b[1]],
+  link:`<a href="${kaal(d)}">Open this day in Kaal Patrak →</a>`}}
+function showFeature(x){const F=$("feature");if(!x){F.innerHTML="";return}
+  F.innerHTML=`<div class="card feature"><div class="pic" aria-hidden="true">${x.inline?"":`<img src="${x.src}" alt="" width="960" height="600">`}</div><div class="txt"><div class="eyebrow">${esc(x.eb)}</div><h3>${esc(x.t)}</h3>${x.p?`<p>${esc(x.p)}</p>`:""}<p style="margin-top:10px">${x.link}</p><p class="note">${x.inline?"Scene drawn for this day of his life.":"Drawn picture of the kind of event the book records, not a record of the scene itself."}</p></div></div>`;
+  if(x.inline)fetch(x.src).then(r=>r.ok?r.text():"").then(t=>{const p=F.querySelector(".pic");if(p&&t)p.innerHTML=t;});
 }
 $("prev").onclick=()=>renderHistory(addDays(VIEW,-1));
 $("next").onclick=()=>renderHistory(addDays(VIEW,1));
 $("today").onclick=()=>renderHistory(hinduDay(new Date()).day);
 $("pick").onchange=e=>{if(e.target.value)renderHistory(new Date(e.target.value+"T00:00:00"))};
 
-Promise.all([fetch("data/home/panchang.json").then(r=>r.json()),fetch("data/home/history.json").then(r=>r.json())])
- .then(([p,h])=>{PAN=p;H=h;lastKey="";tick();renderHistory(hinduDay(new Date()).day);
+Promise.all([fetch("data/home/panchang.json").then(r=>r.json()),fetch("data/home/history.json").then(r=>r.json()),fetch("data/home/hist_pics.json").then(r=>r.json()).catch(()=>null)])
+ .then(([p,h,pics])=>{PAN=p;H=h;PICS=pics&&pics.b&&pics.b.length===h.b.length?pics:null;lastKey="";tick();renderHistory(hinduDay(new Date()).day);
    SPRib.init({root:"",sun:d=>sunTimes(d,LOC.lat,LOC.lon),tz:()=>LOC.tz,pan:panFor,life:h.life}).then(()=>{const dr=()=>SPRib.day($("rbDay"),true);dr();setInterval(dr,60000);$("useloc").addEventListener("click",()=>setTimeout(dr,1500))});})
  .catch(()=>{$("hsub").textContent="The history data could not be loaded.";});
 tick(); setInterval(tick,400);
