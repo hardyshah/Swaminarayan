@@ -52,6 +52,10 @@ function normPhone(p){p=String(p||"").replace(/[\s\-().]/g,"");if(/^0\d{10}$/.te
 const verifiedOf=s=>!!(s&&s.verified&&s.verified.email&&s.verified.phone);
 const code6=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
 const approvedOf=s=>!!s&&!!s.profile&&s.profile.status==="active"&&(verifiedOf(s)||!!s.profile.pass_code);
+/* a user name such as "admin001" signs in as admin001@member.local */
+const USER_DOMAIN="member.local";
+const loginEmail=e=>{e=String(e||"").trim().toLowerCase();return e.includes("@")?e:e+"@"+USER_DOMAIN};
+const TESTER_PASS="PASS-TESTERS";
 const passCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const x of crypto.getRandomValues(new Uint8Array(8)))s+=a[x%a.length];return"PASS-"+s.slice(0,4)+"-"+s.slice(4)};
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 
@@ -129,6 +133,11 @@ function Demo(){
       for(const k of kinds){if(Math.random()<.45)continue;const meta=KINDS.find(x=>x.k===k);db.activities.push({id:uid(),user_id:u.id,day:ds,kind:k,qty:Math.max(meta.step,Math.round(Math.random()*meta.goal*1.4/meta.step)*meta.step),note:"",created_at:now()})}}
     log(A.id,"seed","demo","Demo data created");save();
   }
+  /* the ten tester logins admin001..admin010 / pass001..pass010 (members, tied to one pass the admin can switch off) */
+  async function addTesters(){if(db.users.some(u=>u.email==="admin001@"+USER_DOMAIN))return;
+    if(!db.passes.some(p=>p.code===TESTER_PASS))db.passes.push({code:TESTER_PASS,label:"10 tester logins (admin001–admin010)",created_by:null,created_at:now(),expires_at:null,max_uses:null,uses:10,revoked:false});
+    for(let i=1;i<=10;i++){const n=String(i).padStart(3,"0");db.users.push({id:uid(),email:"admin"+n+"@"+USER_DOMAIN,name:"Tester "+n.slice(1),role:"member",status:"active",pass_code:TESTER_PASS,email_ok:true,phone_ok:false,pw:await sha("pass"+n),created_at:now(),layout:null})}
+    save()}
   function log(actor,action,target,detail){db.audit.unshift({id:uid(),actor,action,target,detail:detail||"",at:now()});if(db.audit.length>800)db.audit.length=800}
   const me=()=>db&&db.session?db.users.find(u=>u.id===db.session):null;
   const isAdmin=()=>{const u=me();return!!u&&(u.role==="admin"||u.role==="moderator")};
@@ -143,11 +152,11 @@ function Demo(){
 
   return{
     mode:"demo",
-    async ready(){if(!db)await seed();db.passes=db.passes||[];return this},
+    async ready(){if(!db)await seed();db.passes=db.passes||[];await addTesters();return this},
     async session(){const u=me();return u?{user:{id:u.id,email:u.email,phone:u.phone||u.phone_pending||""},profile:pub(u),verified:{email:!!u.email_ok,phone:!!u.phone_ok}}:null},
-    async signIn(email,password){email=(email||"").trim().toLowerCase();const u=db.users.find(x=>x.email===email);
+    async signIn(email,password){email=loginEmail(email);const u=db.users.find(x=>x.email===email);
       if(u&&!u.pw)throw new Error("This account signs in with a code. Choose Mobile code or Email code above.");
-      if(!u||u.pw!==await sha(password))throw new Error("Email or password is not right.");if(!u.email_ok){const e=new Error("Please confirm your email first: enter the code from the email we sent.");e.code="email_unconfirmed";throw e}if(u.status==="suspended")throw new Error("This account is paused. Please contact the admin.");
+      if(!u||u.pw!==await sha(password))throw new Error("Email or password is not right.");if(!u.email_ok&&!u.pass_code){const e=new Error("Please confirm your email first: enter the code from the email we sent.");e.code="email_unconfirmed";throw e}if(u.status==="suspended")throw new Error("This account is paused. Please contact the admin.");
       db.session=u.id;u.last_seen=now();log(u.id,"sign-in",u.email);save();emit("auth",await this.session());return this.session()},
     async signUp(email,password,name,code,phone,note){email=(email||"").trim().toLowerCase();code=(code||"").trim().toUpperCase();phone=normPhone(phone);
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error("Please enter a valid email address.");
@@ -278,7 +287,7 @@ function Live(){
     client(){return sb},
     async session(){const u=await user();if(!u)return null;const p=await profile();
       return{user:{id:u.id,email:u.email,phone:u.phone?"+"+String(u.phone).replace(/^\+/,""):(u.user_metadata&&u.user_metadata.phone)||""},profile:p,verified:{email:!!u.email_confirmed_at,phone:!!u.phone_confirmed_at}}},
-    async signIn(email,password){const r=await sb.auth.signInWithPassword({email:email.trim(),password});if(r.error&&/Email not confirmed/i.test(r.error.message)){const e=new Error(nice(r.error.message));e.code="email_unconfirmed";throw e}ok(r);const s=await this.session();
+    async signIn(email,password){const r=await sb.auth.signInWithPassword({email:loginEmail(email),password});if(r.error&&/Email not confirmed/i.test(r.error.message)){const e=new Error(nice(r.error.message));e.code="email_unconfirmed";throw e}ok(r);const s=await this.session();
       return this._after(s)},
     async _after(s){if(s&&s.profile&&s.profile.status==="suspended"){await sb.auth.signOut();throw new Error("This account is paused. Please contact the admin.")}
       if(s)sb.from("profiles").update({last_seen:now()}).eq("id",s.user.id).then(()=>{});return s},

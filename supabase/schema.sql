@@ -155,8 +155,8 @@ $$;
 create or replace function public.check_invite() returns trigger language plpgsql security definer set search_path = public as $$
 declare inv invites%rowtype; c text; open_requests boolean; p passes%rowtype;
 begin
-  -- anonymous sign-in is only for demo pass links
-  if coalesce(new.is_anonymous, false) then
+  -- anonymous sign-in is only for demo pass links; the tester logins (supabase/testers.sql) also carry a pass
+  if coalesce(new.is_anonymous, false) or coalesce(new.raw_user_meta_data->>'pass', '') <> '' then
     c := upper(coalesce(new.raw_user_meta_data->>'pass', ''));
     select * into p from passes where code = c for update;
     if not found or p.revoked or (p.expires_at is not null and p.expires_at < now()) or (p.max_uses is not null and p.uses >= p.max_uses) then
@@ -185,10 +185,10 @@ create trigger auth_check_invite before insert on auth.users for each row execut
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 declare c text; r text;
 begin
-  if coalesce(new.is_anonymous, false) then
+  if coalesce(new.is_anonymous, false) or coalesce(new.raw_user_meta_data->>'pass', '') <> '' then
     c := upper(coalesce(new.raw_user_meta_data->>'pass', ''));
-    insert into profiles(id, email, name, role, status, pass_code)
-      values (new.id, null, left(coalesce(nullif(trim(new.raw_user_meta_data->>'name'),''), 'Guest'), 80), 'member', 'active', c)
+    insert into profiles(id, email, name, role, status, pass_code, email_verified)
+      values (new.id, nullif(new.email, ''), left(coalesce(nullif(trim(new.raw_user_meta_data->>'name'),''), 'Guest'), 80), 'member', 'active', c, new.email_confirmed_at is not null)
       on conflict (id) do nothing;
     update passes set uses = uses + 1 where code = c;
     insert into audit(actor, action, target, detail) values (new.id, 'pass-sign-in', c, new.raw_user_meta_data->>'name');

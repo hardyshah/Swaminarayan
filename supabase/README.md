@@ -58,6 +58,15 @@ The first admin (you) also verifies a mobile number, so set up the SMS provider 
 The free plan sends only a few emails per hour from Supabase's own address. For more, add your own SMTP
 (for example a Gmail app password or Resend) under **Authentication → Emails → SMTP settings**.
 
+### Ten tester logins (optional)
+
+Run [`testers.sql`](testers.sql) in the SQL Editor after `schema.sql`. It makes **admin001 … admin010** with passwords
+**pass001 … pass010**. They type just `admin001` on **Sign in → Password**. They are members (My Satsang, tracker,
+layout, comments, edit suggestions, uploads for review), not admins, and need no email or mobile check because they
+come in through the pass `PASS-TESTERS`. Switch that pass off in **Admin → Demo pass links** to shut all ten out at
+once. The passwords are easy to guess, so do that when testing is over. Their comments arrive in **Admin → Comment
+resolution** and their edits and uploads in **Review queue**.
+
 ### Demo pass links (optional)
 
 **Admin → Demo pass links** makes one link (`login.html?pass=PASS-XXXX-XXXX`) you can send to several people.

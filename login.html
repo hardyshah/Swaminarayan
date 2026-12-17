@@ -89,7 +89,7 @@
             <div class="out"></div>
           </form>
           <form id="f-in" hidden autocomplete="on">
-            <label class="field">Email<input name="email" type="email" autocomplete="username" required></label>
+            <label class="field">Email or user name<input name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="you@example.com or admin001"></label>
             <label class="field pw">Password<input name="password" type="password" autocomplete="current-password" required><button type="button" data-eye>Show</button></label>
             <button class="btn" type="submit">Sign in</button>
             <button class="lnk" type="button" data-v="forgot">Forgot password?</button>
@@ -168,7 +168,7 @@ const S=await SPC.whenReady();
 const SET=await S.getSettings();
 const qs=new URLSearchParams(location.search);
 const next=(()=>{const n=qs.get("next");if(!n)return null;try{const u=new URL(n,location.href);return u.origin===location.origin?u.href:null}catch(e){return null}})();
-if(S.mode==="demo")$("#demo").innerHTML=`<div class="demo"><b>Demo mode.</b> Nothing is shared yet; accounts stay in this browser and codes are shown on screen instead of being sent. Try mobile <b>+91 90000 00002</b> or email <b>member@demo.local</b> (password <b>jayswaminarayan</b>), admin <b>admin@demo.local</b>, or ask to join with any details.</div>`;
+if(S.mode==="demo")$("#demo").innerHTML=`<div class="demo"><b>Demo mode.</b> Nothing is shared yet; accounts stay in this browser and codes are shown on screen instead of being sent. Try mobile <b>+91 90000 00002</b> or email <b>member@demo.local</b> (password <b>jayswaminarayan</b>), admin <b>admin@demo.local</b>, tester logins <b>admin001</b> / <b>pass001</b> to <b>admin010</b> / <b>pass010</b> (Password tab), or ask to join with any details.</div>`;
 
 /* steps strip: 1 email, 2 mobile, 3 admin approval */
 document.querySelectorAll(".steps3").forEach(el=>{const n=+el.dataset.step;el.innerHTML=["Email","Mobile","Admin approval"].map((t,i)=>`<span class="${i+1<n?"done":i+1===n?"now":""}">${i+1<n?"✓":i+1}<b>${t}</b></span>`).join("")});
