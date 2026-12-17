@@ -101,4 +101,9 @@ ok("reported people item: P reporter count",q(f"select status from bhajans where
 ok("admin sees reported people item",("K people" in cnt(A),"",""),True)
 ok("admin hides it",q(f"update bhajans set status='hidden' where id='{kppl}' returning status",A),True,"hidden")
 ok("owner cannot unhide",q(f"update bhajans set visibility='members' where id='{kppl}' returning status",K),True,"hidden")
+# sing along: along_id kept only when the original is visible; analysis size cap; owners cannot swap them later
+ok("along_id to visible item kept",q(f"insert into bhajans(id,kind,title,file_path,file_type,file_size,along_id,analysis) values ('44444444-4444-4444-4444-444444444444','recording','sing','{P}/44444444-4444-4444-4444-444444444444.weba','audio/webm',10,'{kpub}','{{\"v\":1}}') returning coalesce(along_id::text,'NULL')",P),True,kpub)
+ok("along_id to private item dropped",q(f"insert into bhajans(id,kind,title,file_path,file_type,file_size,along_id) values ('44444444-4444-4444-4444-444444444445','recording','sing2','{P}/44444444-4444-4444-4444-444444444445.weba','audio/webm',11,'{priv}') returning coalesce(along_id::text,'NULL')",P),True,"NULL")
+ok("huge analysis refused",q(f"insert into bhajans(id,kind,title,file_path,file_type,file_size,analysis) values ('44444444-4444-4444-4444-444444444446','recording','sing3','{P}/44444444-4444-4444-4444-444444444446.weba','audio/webm',12,jsonb_build_object('voice',repeat('x',500000)))",P),False,"too large")
+ok("owner cannot change analysis",q("update bhajans set analysis='{\"v\":2}' where id='44444444-4444-4444-4444-444444444444' returning analysis::text",P),True,'{"v": 1}')
 print("FAILS",fails);sys.exit(1 if fails else 0)

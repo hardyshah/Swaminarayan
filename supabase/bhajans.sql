@@ -38,6 +38,9 @@ create table if not exists public.bhajans (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+-- sing along: which bhajan's music it was sung over, and the sur/raag/taal analysis made while recording
+alter table public.bhajans add column if not exists along_id uuid references public.bhajans(id) on delete set null;
+alter table public.bhajans add column if not exists analysis jsonb;
 create index if not exists bhajans_user_idx on public.bhajans (user_id, created_at desc);
 create index if not exists bhajans_shared_idx on public.bhajans (visibility, status) where visibility <> 'private';
 
@@ -127,13 +130,16 @@ begin
       new.url := null; new.embed := null; new.host := null;
     end if;
     if new.kind = 'link' and exists (select 1 from bhajans where user_id = auth.uid() and url = new.url) then raise exception 'This link is already in your space.'; end if;
+    if new.kind = 'link' then new.analysis := null; new.along_id := null; end if;
+    if new.along_id is not null and not exists (select 1 from bhajans b where b.id = new.along_id and bhajan_visible(b)) then new.along_id := null; end if;
+    if new.analysis is not null and (jsonb_typeof(new.analysis) <> 'object' or octet_length(new.analysis::text) > 420000) then raise exception 'The sur analysis is too large.'; end if;
   else -- UPDATE
     if old.user_id = auth.uid() then
       -- owners may change only the words and who can see it
       new.id := old.id; new.user_id := old.user_id; new.owner_name := old.owner_name; new.kind := old.kind; new.media := old.media;
       new.file_path := old.file_path; new.file_name := old.file_name; new.file_type := old.file_type; new.file_size := old.file_size;
       new.duration := old.duration; new.sha256 := old.sha256; new.url := old.url; new.embed := old.embed; new.host := old.host;
-      new.reports := old.reports; new.created_at := old.created_at;
+      new.reports := old.reports; new.created_at := old.created_at; new.along_id := old.along_id; new.analysis := old.analysis;
       if not is_active() then raise exception 'Please verify your account first.'; end if;
       if staff then null;                                  -- staff owners keep the status they set
       elsif old.status = 'hidden' then new.status := 'hidden';

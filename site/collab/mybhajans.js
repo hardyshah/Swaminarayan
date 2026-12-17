@@ -222,7 +222,7 @@ function visible(row,viewer){
 
 /* ------------------------------------------------------------------ recorder */
 function recorder(){
-  let stream=null,rec=null,chunks=[],ctx=null,an=null,started=0,timer=null;
+  let stream=null,rec=null,chunks=[],ctx=null,an=null,started=0,timer=null,pausedAt=0,pausedTotal=0;
   const pick=()=>["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
   return{
     supported:()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),
@@ -230,12 +230,15 @@ function recorder(){
       stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
       const type=pick();rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:96000}:{audioBitsPerSecond:96000});chunks=[];
       rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.start(1000);started=Date.now();
-      try{ctx=new (window.AudioContext||window.webkitAudioContext)();an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(stream).connect(an);
-        const buf=new Uint8Array(an.fftSize);const tick=()=>{if(!an)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));onLevel&&onLevel(m/128,(Date.now()-started)/1000);
-          if(maxSec&&(Date.now()-started)/1000>=maxSec)this.stop();else timer=requestAnimationFrame(tick)};tick()}catch(e){}
+      try{ctx=new (window.AudioContext||window.webkitAudioContext)();an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(stream).connect(an);
+        const buf=new Uint8Array(an.fftSize);const tick=()=>{if(!an)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));onLevel&&onLevel(m/128,this.elapsed());
+          if(maxSec&&this.elapsed()>=maxSec)this.onMax&&this.onMax();else timer=requestAnimationFrame(tick)};tick()}catch(e){}
     },
-    pause(){if(rec&&rec.state==="recording")rec.pause()},resume(){if(rec&&rec.state==="paused")rec.resume()},
+    pause(){if(rec&&rec.state==="recording"){rec.pause();pausedAt=Date.now()}},resume(){if(rec&&rec.state==="paused"){rec.resume();pausedTotal+=Date.now()-pausedAt;pausedAt=0}},
     state(){return rec?rec.state:"inactive"},
+    /* seconds recorded so far (pauses left out), and the microphone analyser for the sur meter */
+    elapsed(){return((pausedAt||Date.now())-started-pausedTotal)/1000},
+    tap(){return an&&ctx?{an,sr:ctx.sampleRate}:null},
     stop(){return new Promise(res=>{if(!rec||rec.state==="inactive")return res(null);const type=rec.mimeType||"audio/webm";
       rec.onstop=()=>{const base=type.split(";")[0];const ext=base==="audio/mp4"?"m4a":base==="audio/ogg"?"ogg":"weba";
         const d=new Date();const name=`recording-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.${ext}`;
@@ -266,7 +269,7 @@ function mixRecorder(){
       const dl=ctx.createDelay(1);dl.delayTime.value=Math.max(0,Math.min(1,(o.timing||0)/1000));
       src=ctx.createBufferSource();src.buffer=buffer;src.connect(mg);mg.connect(ctx.destination);mg.connect(dl);dl.connect(dest);
       vg=ctx.createGain();vg.gain.value=o.voice==null?1:o.voice;const mic=ctx.createMediaStreamSource(stream);mic.connect(vg);vg.connect(dest);
-      an=ctx.createAnalyser();an.fftSize=512;mic.connect(an);
+      an=ctx.createAnalyser();an.fftSize=2048;mic.connect(an);
       const type=pick();rec=new MediaRecorder(dest.stream,type?{mimeType:type,audioBitsPerSecond:128000}:{audioBitsPerSecond:128000});chunks=[];
       rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
       ended=o.onEnd;src.onended=()=>{if(rec&&rec.state!=="inactive")setTimeout(()=>ended&&ended(),Math.max(150,(o.timing||0)+150))};
@@ -274,6 +277,8 @@ function mixRecorder(){
       const buf=new Uint8Array(an.fftSize);const tick=()=>{if(!an)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));
         const sec=ctx.currentTime-started;o.onLevel&&o.onLevel(m/128,sec,buffer.duration);if(o.maxSec&&sec>=o.maxSec){ended&&ended();return}raf=requestAnimationFrame(tick)};tick();
     },
+    elapsed(){return ctx?ctx.currentTime-started:0},
+    tap(){return an&&ctx?{an,sr:ctx.sampleRate}:null},
     setMusic(v){if(mg)mg.gain.setTargetAtTime(v,ctx.currentTime,.05)},
     setVoice(v){if(vg)vg.gain.setTargetAtTime(v,ctx.currentTime,.05)},
     state(){return rec?rec.state:"inactive"},
@@ -373,6 +378,8 @@ function Live(){
   };
 }
 
+/* the sur analysis kept with a recording: at most 400 KB (about 30 minutes) */
+function fitAnalysis(a){if(!a||typeof a!=="object")return null;let j=JSON.stringify(a);if(j.length>400000){a=Object.assign({},a,{env:null});j=JSON.stringify(a)}return j.length>400000?null:a}
 let impl=null;const B=()=>impl||(impl=window.SPC&&window.SPC.mode==="live"?Live():Demo());
 window.SPB={
   DEFAULTS,VIS,TYPES,ALLOWED_MIMES,
@@ -386,7 +393,7 @@ window.SPB={
     if(vis==="people"&&!people.length)throw new Error("Please type the email address of at least one person.");
     return B().add({kind:kind==="recording"?"recording":"file",media:c.media,title:meta.title.trim(),singer:(meta.singer||"").trim(),notes:(meta.notes||"").trim(),
       file_name:c.file.name,file_type:c.mime,file_size:c.file.size,duration:c.duration&&isFinite(c.duration)?Math.round(c.duration):null,sha256:c.sha256,ext:c.ext,
-      url:null,embed:null,host:null,visibility:vis,shared_with:people},c.file)},
+      url:null,embed:null,host:null,visibility:vis,shared_with:people,along_id:meta.along_id||null,analysis:fitAnalysis(meta.analysis)},c.file)},
   async addLink(raw,meta){const S=await settings();const c=checkLink(raw,{settings:S});if(!c.ok)throw new Error(c.issues[0].msg);const t=checkText(meta);if(t.length)throw new Error(t[0]);
     const vis=VIS.some(v=>v.k===meta.visibility)?meta.visibility:"private";const people=vis==="people"?emails(meta.shared_with):[];const pe=checkPeople(people);if(pe.length)throw new Error(pe[0]);
     if(vis==="people"&&!people.length)throw new Error("Please type the email address of at least one person.");
