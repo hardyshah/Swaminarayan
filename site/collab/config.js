@@ -6,5 +6,7 @@
 window.SPC_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
-  storageBucket: "uploads"
+  storageBucket: "uploads",
+  /* PORTO smart answers: true once supabase/functions/porto is deployed with an Anthropic API key (supabase/README.md). */
+  portoAI: false
 };
