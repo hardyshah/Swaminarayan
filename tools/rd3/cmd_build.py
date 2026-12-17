@@ -19,6 +19,7 @@ PAGES = [  # (path, English, Gujarati, keywords)
     ("vedic-time.html", "Vedic time", "વૈદિક સમય", "ghadi pal vipal clock yuga"),
     ("panchang.html", "Panchang", "પંચાંગ", "tithi nakshatra yoga karana"),
     ("solar-system.html", "Solar system", "સૂર્યમંડળ", "planets jyotish 3d sky"),
+    ("universe-motion.html", "Universe motion", "બ્રહ્માંડની ગતિ", "3d universe ghadi tithi rashi yuga kalpa galaxy motion"),
     ("vedas.html", "Vedas", "વેદ", "rigveda recitation"),
     ("kaal-patrak/", "Kaal Patrak calendar", "કાળ પત્રક", "calendar date year"),
     ("vicharan/", "Vicharan map", "વિચરણ", "map villages travel"),
