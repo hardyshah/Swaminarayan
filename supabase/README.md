@@ -100,3 +100,38 @@ The anon key is meant to be public. The row-level security rules in `schema.sql`
 GitHub Pages serves the page files publicly, so **Admin → Site controls → Members-only site** sends visitors
 who are not signed in to the sign-in page, but anyone who knows how can still fetch the files directly.
 Everything members add (comments, uploads, tracker, scores) is protected by the database and is never public.
+
+## My bhajans (record, upload and link on the Audio page)
+
+Members can record a bhajan in the browser, upload an audio or video file, or save a link to a video or audio,
+from the **My bhajans** panel on `audio.html`. To turn it on for the live site, run
+[`bhajans.sql`](bhajans.sql) in the SQL Editor **after** `schema.sql`. It adds the `bhajans` and `bhajan_reports`
+tables, their row-level security, and a private storage bucket called `bhajans`. Until Supabase is connected the
+panel runs in demo mode in the visitor's browser.
+
+**Privacy.** Every item starts as *Only me*. Its owner chooses who else may see it: *People I choose* (members'
+sign-in emails), *All members*, or *Everyone*. Items for everyone wait for a moderator (Approve / Hide on the
+same page) while `reviewPublic` is on. Admins and moderators cannot see private items, and see items shared with
+named people only after members report them. Files are opened through one-hour signed links.
+
+**Safety.** Before anything is sent, the browser checks: audio/video types only (MP3, M4A, AAC, WAV, OGG, OPUS,
+FLAC, WEBM, MP4, MOV); the file's real signature matches its name; no hidden program or script code inside; no
+double names like `song.exe.mp3` or hidden characters; it must actually play; size and length limits; MP3 tags
+are removed. Links must be https and from the safe list, with no short links, IP addresses, look-alike names,
+passwords or ports, redirects, downloads, or login/payment/prize pages. The database repeats what it can:
+own folder only, audio/video MIME types and 50 MB in the bucket, link rules, text limits, rate limits and quotas,
+and three reports hide an item until a moderator checks it.
+
+These checks stop disguised and unsafe files but are not an antivirus scan of the stored file. A Supabase Edge
+Function with a scanner (for example ClamAV) could be added later for that.
+
+Settings live in the `settings` row with key `bhajans` (all optional):
+
+```json
+{"enabled": true, "maxMB": 50, "maxMinutes": 30, "perHour": 10, "perDay": 40, "maxItems": 200, "quotaMB": 500,
+ "reviewPublic": true, "reportsToHide": 3, "linkHosts": ["youtube.com", "youtu.be", "vimeo.com", "..."]}
+```
+
+The free plan stores 1 GB of files in total, so `quotaMB` × members should stay under that or move to a paid plan.
+
+Tests: `python3 supabase/tests/bhajans_rls_test.py` runs 50 permission checks against a plain local PostgreSQL 16.
