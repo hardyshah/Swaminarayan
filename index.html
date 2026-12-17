@@ -170,6 +170,7 @@ footer p{margin:0 0 6px;max-width:80ch}
             <dt>ચોઘડિયું</dt><dd id="chog">–</dd>
             <dt>સૂર્યોદય</dt><dd id="sun">–</dd>
           </dl>
+          <div id="vunits"></div>
         </div>
       </div>
       <div class="loc"><span id="locname">Sunrise for Ahmedabad (Kalupur)</span><button class="lnk" id="useloc" type="button">Use my location</button></div>
@@ -180,6 +181,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <div class="date" id="edate">…</div>
       <div class="time" id="etime">–</div>
       <div class="tz" id="etz"></div>
+      <div id="eunits"></div>
       <div class="rbwrap"><div class="eyebrow" style="margin:14px 0 6px">Today on the clock and in Vedic time</div><div id="rbDay"></div></div>
       <div class="go">
         <a class="btn" id="kaalToday" href="kaal-patrak/">Kaal Patrak</a>
@@ -248,6 +250,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 
 <script src="site/today.js" defer></script>
 <script src="site/clocks.js"></script>
+<script src="site/units.js"></script>
 <script src="site/ribbons.js"></script>
 <script>
 "use strict";
@@ -427,6 +430,8 @@ Promise.all([fetch("data/home/panchang.json").then(r=>r.json()),fetch("data/home
  .catch(()=>{$("hsub").textContent="The history data could not be loaded.";});
 tick(); setInterval(tick,400);
 SPClocks.mount($("clocks"),hinduDay,()=>LOC.tz);
+SPUnits.mount($("vunits"),now=>{const H=hinduDay(now),P=panFor(H.day);return Object.assign(H,{P,vs:P?vsOf(P.m,H.day):null})},"");
+SPUnits.mountClock($("eunits"),()=>null); // same zone as the English clock above it (the browser's)
 </script>
 </body>
 </html>

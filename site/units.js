@@ -1,0 +1,185 @@
+/* Every Vedic time unit at this moment, from the life of Brahma down to the paramanu.
+   SPUnits.mount(el, getState, root) — getState(now) returns {rise,set,next,day,P,vs}:
+   rise/set/next are Dates for the current Hindu day (sunrise, sunset, next sunrise), day the Date of that Hindu day,
+   P the sunrise panchang {m,t,adh} or null, vs the Vikram Samvat year or null. root is the site root ("" or "../").
+   Sources: Shrimad Bhagavat 3.11 (paramanu to Brahma), Surya Siddhanta 1 (yugas, manvantaras, kalpa),
+   Gujarati panchang usage for ghadi/pal/vipal. Sun position: low-precision solar formula with Lahiri ayanamsa. */
+window.SPUnits=(function(){
+"use strict";
+const GD="૦૧૨૩૪૫૬૭૮૯",gu=n=>String(n).replace(/\d/g,d=>GD[d]),pad=n=>String(n).padStart(2,"0");
+const guN=n=>gu(Math.floor(n).toLocaleString("en-IN"));
+const ORD=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const MON=["ચૈત્ર","વૈશાખ","જેઠ","અષાઢ","શ્રાવણ","ભાદરવો","આસો","કારતક","માગશર","પોષ","મહા","ફાગણ"];
+const MON_EN=["Chaitra","Vaishakh","Jeth","Ashadh","Shravan","Bhadarvo","Aso","Kartak","Magshar","Posh","Maha","Fagan"];
+const TITHI=["પડવો","બીજ","ત્રીજ","ચોથ","પાંચમ","છઠ","સાતમ","આઠમ","નોમ","દશમ","અગિયારસ","બારસ","તેરસ","ચૌદસ"];
+const VAAR=["રવિવાર","સોમવાર","મંગળવાર","બુધવાર","ગુરુવાર","શુક્રવાર","શનિવાર"],VAAR_EN=["Ravivar","Somvar","Mangalvar","Budhvar","Guruvar","Shukravar","Shanivar"];
+const RASHI=["મેષ","વૃષભ","મિથુન","કર્ક","સિંહ","કન્યા","તુલા","વૃશ્ચિક","ધન","મકર","કુંભ","મીન"];
+const RITU=[["વસંત","Vasant"],["ગ્રીષ્મ","Grishma"],["વર્ષા","Varsha"],["શરદ","Sharad"],["હેમંત","Hemant"],["શિશિર","Shishir"]];
+const PRAHAR=["પહેલો","બીજો","ત્રીજો","ચોથો"];
+const Y=365.25636*86400*1000,KALI=(588465.5-2440587.5)*864e5; // sidereal year in ms; 18 Feb 3102 BCE (Julian), start of Kali yuga
+// Bhagavat 3.11 chain inside one ghadi (nadika): [gu, en, how many make the unit above, seconds]
+const CHAIN=[["લઘુ","Laghu",15,96],["કાષ્ઠા","Kashtha",15,6.4],["ક્ષણ","Kshana",5,1.28],["નિમેષ","Nimesha",3,1.28/3],["લવ","Lava",3,1.28/9],["વેધ","Vedha",3,1.28/27]];
+const TINY=[["ત્રુટિ","Truti","100 make a vedha",1.28/2700],["ત્રસરેણુ","Trasarenu","3 make a truti",1.28/8100],["અણુ","Anu","3 make a trasarenu",1.28/24300],["પરમાણુ","Paramanu","2 make an anu",1.28/48600]];
+const hu=s=>s>=1?`${+s.toPrecision(3)} s`:s>=1e-3?`${+(s*1e3).toPrecision(3)} ms`:`${+(s*1e6).toPrecision(3)} µs`;
+function sunSid(ms){const n=ms/864e5+2440587.5-2451545,r=Math.PI/180,g=(357.528+.9856003*n)*r;
+  const lam=280.460+.9856474*n+1.915*Math.sin(g)+.020*Math.sin(2*g),ay=23.853+.013969*(n/365.25);
+  return ((lam-ay)%360+360)%360}
+const CSS=`.spu{margin-top:8px;min-width:0}
+.spu h3{margin:0 0 2px;font-family:var(--f-read);font-size:16px;color:var(--ink)}
+.spu .sub{margin:0 0 8px;font-size:12.5px;color:var(--ink-3)}
+.spu details{margin:6px 0 0}
+.spu summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron-strong);padding:4px 0}
+.spu .r{display:grid;grid-template-columns:minmax(92px,8.5em) minmax(0,1fr) 92px;gap:2px 10px;align-items:center;padding:5px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.spu .n b{display:block;font-size:14px;color:var(--ink);line-height:1.2}
+.spu .n small{display:block;font-size:11px;color:var(--ink-3);line-height:1.2}
+.spu .v{font-size:13.5px;color:var(--ink);line-height:1.3;font-variant-numeric:tabular-nums}
+.spu .v small{display:block;font-size:11.5px;color:var(--ink-3)}
+.spu .bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden}
+.spu .bar i{display:block;height:100%;background:var(--saffron);border-radius:3px}
+.spu .k{font-size:11px;color:var(--ink-3);text-align:right;margin-top:2px;font-variant-numeric:tabular-nums}
+.spu .src{font-size:11.5px;color:var(--ink-3);margin:8px 0 0}
+.spu .strip{width:0;min-width:100%;box-sizing:border-box;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;white-space:nowrap;font-size:11.5px;line-height:1.25;color:var(--ink-2);padding:2px 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.spu .strip .c{position:relative;display:inline-flex;align-items:baseline;gap:3px;padding:1px 7px 4px;border-right:1px solid var(--line)}
+.spu .strip .c:last-child{border-right:0;padding-right:24px}
+.spu .strip .c em{font-style:normal;color:var(--ink-3);font-size:10.5px}
+.spu .strip .c b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.spu .strip .c i{position:absolute;left:7px;bottom:1px;height:2px;max-width:calc(100% - 14px);background:var(--saffron);border-radius:1px;opacity:.8}
+.spu .strip .c.sep{padding:1px 4px 4px;color:var(--saffron-strong);font-weight:700}
+.spu details.all{margin-top:2px}
+.spu details.all>summary{font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--peacock);padding:2px 0}
+.spu .gh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron-strong);margin:10px 0 0}
+@media (max-width:520px){.spu .r{grid-template-columns:minmax(0,1fr) 84px}.spu .v{grid-column:1/-1;order:3}}`;
+function mount(el,getState,root){
+  if(!el)return;root=root||"";
+  if(!document.getElementById("spu-css")){const st=document.createElement("style");st.id="spu-css";st.textContent=CSS;document.head.appendChild(st)}
+  let ENDS=null,T0=0;
+  fetch(root+"data/home/tithi_ends.json").then(r=>r.json()).then(j=>{const b=Date.parse(j.base);let a=0;ENDS=j.e.map(d=>b+(a+=d)*60000);T0=j.t0}).catch(()=>{});
+  const tithiAt=t=>{if(!ENDS||t<ENDS[0]||t>=ENDS[ENDS.length-1])return null;let lo=0,hi=ENDS.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ENDS[m]>t)hi=m;else lo=m+1}
+    return {n:(T0+lo-1)%30+1,start:ENDS[lo-1],end:ENDS[lo]}};
+  const G=[["cos","બ્રહ્માંડ · Cosmic time"],["yr","વર્ષ · The year"],["day","દિવસ · The day"],["gh","ઘડીના ભાગ · Inside a ghadi"]];
+  const ROWS={cos:["brahma","kalpa","manu","maha","yuga"],yr:["samvat","ayana","ritu","masa","paksha","tithi"],day:["vaar","half","prahar","muhurta","ghadi","pal","vipal","prati"],gh:CHAIN.map((_,i)=>"c"+i)};
+  el.classList.add("spu");
+  const LAB={brahma:["બ્રહ્મા","Life of Brahma"],kalpa:["કલ્પ","Kalpa"],manu:["મન્વંતર","Manvantara"],maha:["મહાયુગ","Mahayuga"],yuga:["યુગ","Yuga"],samvat:["વિ.સં.","Vikram Samvat"],ayana:["",""],ritu:["",""],masa:["",""],paksha:["",""],tithi:["",""],vaar:["",""],half:["",""],prahar:["પ્રહર","Prahar"],muhurta:["મુહૂર્ત","Muhurta"],ghadi:["ઘડી","Ghadi"],pal:["પળ","Pal"],vipal:["વિપળ","Vipal"],prati:["પ્રતિવિપળ","Prativipal"]};
+  CHAIN.forEach((c,i)=>LAB["c"+i]=[c[0],c[1]]);
+  el.innerHTML=`<div class="strip" aria-label="Every Vedic time unit now">`+G.map(([g])=>ROWS[g].map(id=>`<span class="c" data-c="${id}">${LAB[id][0]?`<em>${LAB[id][0]}</em>`:""}<b>…</b><i></i></span>`).join("")).join("")+`</div>`+
+    `<details class="all"><summary>બધાં માપ સમજૂતી સાથે · All units, explained</summary><p class="sub">From the life of Brahma down to the paramanu. Each bar shows how far through that unit we are.</p>`+
+    G.map(([g,t])=>`<div class="gh">${t}</div><div>${ROWS[g].map(id=>`<div class="r" data-r="${id}"><div class="n"></div><div class="v"></div><div><div class="bar"><i></i></div><div class="k"></div></div></div>`).join("")}${g==="gh"?`<div class="r"><div class="n"><b>ત્રુટિ → પરમાણુ</b><small>Truti to paramanu</small></div><div class="v">${TINY.map(x=>`${x[0]} ${x[1]} = ${hu(x[3])} (${x[2]})`).join("<br>")}<small>Too quick to count on a screen: a screen redraws about every 16 ms, which is ${gu(34)} truti.</small></div><div></div></div>`:""}</div>`).join("")+
+    `<p class="src">Units and ratios: Shrimad Bhagavat 3.11 (2 paramanu = 1 anu … 15 laghu = 1 ghadi, 2 ghadi = 1 muhurta). Yugas, manvantaras and the kalpa: Surya Siddhanta 1 and the Puranas, counting Kali yuga from 18 Feb 3102 BCE. Ayana and ritu follow the sidereal (Lahiri) sun; ghadi, pal and vipal count from sunrise at the place shown.</p></details>`;
+  const cell={},all=el.querySelector("details.all");el.querySelectorAll("[data-r]").forEach(r=>{const id=r.dataset.r,ch=el.querySelector(`[data-c="${id}"]`);
+    cell[id]={n:r.querySelector(".n"),v:r.querySelector(".v"),b:r.querySelector(".bar i"),k:r.querySelector(".k"),chip:ch,cb:ch.querySelector("b"),ci:ch.querySelector("i"),open:false,last:{}}});
+  all.addEventListener("toggle",()=>{for(const id in cell){cell[id].open=all.open;cell[id].last.n=cell[id].last.v=cell[id].last.w=cell[id].last.k=undefined}});
+  const put=(id,n,v,frac,k,sv)=>{const c=cell[id];if(!c)return;
+    if(c.last.sv!==sv){c.last.sv=sv;c.cb.innerHTML=sv}const cw=Math.max(0,Math.min(100,frac*100)).toFixed(1)+"%";if(c.last.cw!==cw){c.last.cw=cw;c.ci.style.width=cw}
+    if(c.last.ck!==k){c.last.ck=k;c.chip.title=k}
+    if(!c.open)return; // the full table is folded: skip its updates
+    if(c.last.n!==n){c.last.n=n;c.n.innerHTML=n}if(c.last.v!==v){c.last.v=v;c.v.innerHTML=v}
+    const w=Math.max(0,Math.min(100,frac*100)).toFixed(frac<.001?4:2)+"%";if(c.last.w!==w){c.last.w=w;c.b.style.width=w}
+    if(c.last.k!==k){c.last.k=k;c.k.textContent=k}};
+  const nm=(g,e)=>`<b>${g}</b><small>${e}</small>`,pct=f=>`${(f*100).toFixed(f<.01?3:1)}%`;
+  let slowAt=0;
+  function slow(now){const t=+now,S=getState(now);
+    // cosmic: Kali yuga years gone, and where that puts us in the mahayuga, manvantara, kalpa and Brahma's life
+    const k=(t-KALI)/Y,inMaha=3888000+k,inManu=27*4.32e6+inMaha,inKalpa=1972944000+k;
+    put("brahma",nm("બ્રહ્માનું આયુષ્ય","Life of Brahma"),`${gu(51)}મું વર્ષ, પહેલો દિવસ<small>51st of his 100 years; 50 are complete</small>`,(50+inKalpa/4.32e9/720)/100,"51 / 100",`${gu(51)}મું વર્ષ`);
+    put("kalpa",nm("કલ્પ","Kalpa · day of Brahma"),`શ્વેતવારાહ કલ્પ<small>Shveta Varaha: ${Math.floor(inKalpa).toLocaleString("en-IN")} of 4,32,00,00,000 years gone</small>`,inKalpa/4.32e9,pct(inKalpa/4.32e9),"શ્વેતવારાહ");
+    put("manu",nm("મન્વંતર","Manvantara"),`${gu(7)}મો, વૈવસ્વત<small>7th of 14, Vaivasvata Manu</small>`,inManu/306.72e6,"7 / 14",`${gu(7)} વૈવસ્વત`);
+    put("maha",nm("મહાયુગ","Mahayuga"),`${gu(28)}મો મહાયુગ<small>28th of 71 in this manvantara</small>`,inMaha/4.32e6,"28 / 71",`${gu(28)}/${gu(71)}`);
+    put("yuga",nm("યુગ","Yuga"),`કળિયુગ, વર્ષ ${guN(k+1)}<small>Kali yuga, year ${Math.floor(k+1).toLocaleString("en-IN")} of 4,32,000 · 4th yuga of 4</small>`,k/432000,pct(k/432000),`કળિ ${guN(k+1)}`);
+    // the year: samvat, ayana, ritu, masa, paksha, tithi
+    const sid=sunSid(t),ras=Math.floor(sid/30),utt=sid>=270||sid<90,ayF=((sid-(utt?270:90)+360)%360)/180;
+    const ti=tithiAt(t),P=S.P,tn=ti?ti.n:P?P.t:null,tf=ti?(t-ti.start)/(ti.end-ti.start):.5;
+    if(P&&S.vs){const pos=(P.m-7+12)%12,f=(pos+((tn||1)-1+tf)/30)/12;
+      put("samvat",nm("સંવત","Year · Vikram Samvat"),`વિ. સં. ${gu(S.vs)} · શક ${gu(S.vs-135)}<small>Month ${pos+1} of 12, counted from Kartak (Gujarati new year)</small>`,f,`${pos+1} / 12`,`${gu(S.vs)}`)}
+    else put("samvat",nm("સંવત","Year · Vikram Samvat"),"…",0,"","…");
+    put("ayana",nm("અયન","Ayana · half-year"),`${utt?"ઉત્તરાયણ":"દક્ષિણાયન"}<small>${utt?"Uttarayan, from Makar sankranti":"Dakshinayan, from Karka sankranti"} · Sun in ${RASHI[ras]}</small>`,ayF,pct(ayF),(utt?"ઉત્તરાયણ":"દક્ષિણાયન"));
+    const ri=Math.floor(((sid-330+360)%360)/60),rf=(((sid-330+360)%360)%60)/60;
+    put("ritu",nm("ઋતુ","Ritu · season"),`${RITU[ri][0]} ઋતુ<small>${RITU[ri][1]}, ${ORD(ri+1)} of 6 (2 solar months each)</small>`,rf,`${ri+1} / 6`,RITU[ri][0]);
+    if(P&&tn){const sud=tn<=15,d=sud?tn:tn-15,tname=tn===15?"પૂનમ":tn===30?"અમાસ":TITHI[(tn-1)%15];
+      put("masa",nm("માસ","Masa · lunar month"),`${P.adh?"અધિક ":""}${MON[P.m]}<small>${P.adh?"Adhik ":""}${MON_EN[P.m]} (amanta, ends on amas) · day ${tn} of 30</small>`,(tn-1+tf)/30,`${tn} / 30`,`${P.adh?"અધિક ":""}${MON[P.m]}`);
+      put("paksha",nm("પક્ષ","Paksha · fortnight"),`${sud?"સુદ (શુક્લ)":"વદ (કૃષ્ણ)"}<small>${sud?"Sud, the waxing moon":"Vad, the waning moon"} · day ${d} of 15</small>`,(d-1+tf)/15,`${d} / 15`,`${sud?"સુદ":"વદ"} ${gu(d)}`);
+      put("tithi",nm("તિથિ","Tithi · lunar day"),`${sud?"સુદ":"વદ"} ${tname}<small>${ti?`ends ${new Date(ti.end).toLocaleString("en-IN",{weekday:"short",hour:"numeric",minute:"2-digit"})}; it began ${new Date(ti.start).toLocaleString("en-IN",{weekday:"short",hour:"numeric",minute:"2-digit"})}`:"tithi at sunrise"}</small>`,tf,pct(tf),tname)}
+    else ["masa","paksha","tithi"].forEach(id=>put(id,"","…",0,"","…"));
+    return S}
+  let S=null;
+  function frame(){const now=new Date(),t=+now;
+    if(!S||t-slowAt>1000||t>=+S.next){slowAt=t;S=slow(now)}
+    const el_s=(t-S.rise)/1000,tot=(S.next-S.rise)/1000,isDay=t<+S.set,dl=(S.set-S.rise)/1000,nl=(S.next-S.set)/1000;
+    const part=isDay?el_s/dl:(t-S.set)/1000/nl,wd=(S.day||S.rise).getDay();
+    put("vaar",nm("વાર · અહોરાત્ર","Vaar · sunrise to sunrise"),`${VAAR[wd]}<small>${VAAR_EN[wd]}, ${(tot/3600).toFixed(2)} hours from sunrise to sunrise</small>`,el_s/tot,pct(el_s/tot),VAAR[wd]);
+    put("half",nm(isDay?"દિવસ":"રાત્રિ",isDay?"Day · sunrise to sunset":"Night · sunset to sunrise"),isDay?`દિવસ ચાલે છે<small>Daylight, ${(dl/3600).toFixed(2)} h today</small>`:`રાત્રિ ચાલે છે<small>Night, ${(nl/3600).toFixed(2)} h tonight</small>`,part,pct(part),(isDay?"દિવસ":"રાત્રિ"));
+    const pr=Math.min(3,Math.floor(part*4));
+    put("prahar",nm("પ્રહર","Prahar · ¼ of day or night"),`${isDay?"દિવસનો":"રાત્રિનો"} ${PRAHAR[pr]}<small>${(isDay?dl:nl)/4/3600>0?`each ${((isDay?dl:nl)/4/3600).toFixed(2)} h ${isDay?"by day":"by night"}`:""}</small>`,part*4-pr,`${pr+1} / 4`,`${gu(pr+1)}/${gu(4)}`);
+    // 15 muhurtas by day and 15 by night, as in the panchang line above (each about 2 ghadi)
+    const mp=part*15,mu=(isDay?0:15)+Math.min(14,Math.floor(mp)),mf=mp-Math.floor(mp);
+    put("muhurta",nm("મુહૂર્ત","Muhurta · 1/15 of day or night"),`${gu(mu+1)}મું મુહૂર્ત<small>${ORD(mu+1)} of 30, now ${Math.round((isDay?dl:nl)/15/60)} min each (2 ghadi on average)</small>`,mf,`${mu+1} / 30`,`${gu(mu+1)}/${gu(30)}`);
+    const gh=el_s/1440,g=Math.floor(gh),p=el_s%1440/24,pi=Math.floor(p),v=el_s%24/.4,vi=Math.floor(v),pv=(el_s%.4)/(.4/60);
+    put("ghadi",nm("ઘડી","Ghadi · 24 minutes"),`${gu(g)} ઘડી વીતી<small>${g} complete, now in the ${ORD(g+1)} of 60</small>`,gh-g,`${g+1} / 60`,gu(g));
+    put("pal",nm("પળ","Pal · 24 seconds"),`${gu(pad(pi))} પળ<small>${pi} complete in this ghadi; 60 pal = 1 ghadi</small>`,p-pi,`${pi+1} / 60`,gu(pad(pi)));
+    put("vipal",nm("વિપળ","Vipal · 0.4 second"),`${gu(pad(vi))} વિપળ<small>${vi} complete in this pal; 60 vipal = 1 pal</small>`,v-vi,`${vi+1} / 60`,gu(pad(vi)));
+    put("prati",nm("પ્રતિવિપળ","Prativipal · 6.7 ms"),`${gu(pad(Math.floor(pv)))} પ્રતિવિપળ<small>60 make a vipal</small>`,pv-Math.floor(pv),`${Math.floor(pv)+1} / 60`,gu(pad(Math.floor(pv))));
+    // Bhagavat chain inside the current ghadi
+    let rem=el_s%1440;
+    CHAIN.forEach((c,i)=>{const n=Math.floor(rem/c[3]),f=rem/c[3]-n;rem-=n*c[3];
+      put("c"+i,nm(c[0],`${c[1]} · ${hu(c[3])}`),`${gu(n)} ${c[0]} વીત્યા<small>${c[2]} ${c[1].toLowerCase()} make 1 ${i?CHAIN[i-1][1].toLowerCase():"ghadi"}</small>`,f,`${n+1} / ${c[2]}`,`${gu(n)}/${gu(c[2])}`)});
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)}
+/* The same ladder for clock time: from the era down to the millisecond. SPUnits.mountClock(el, getTz) */
+function wall(now,tz){const o={year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"};if(tz)o.timeZone=tz;
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",o).formatToParts(now).map(x=>[x.type,x.value]));
+  return new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second,now.getMilliseconds()))} // the clock face in tz, read with UTC getters
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"],WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const SEAS=[["Spring","from the March equinox"],["Summer","from the June solstice"],["Autumn","from the September equinox"],["Winter","from the December solstice"]];
+function mountClock(el,getTz){
+  if(!el)return;
+  if(!document.getElementById("spu-css")){const st=document.createElement("style");st.id="spu-css";st.textContent=CSS;document.head.appendChild(st)}
+  const G=[["long","Long time"],["yr","The year"],["day","The day"],["sec","Inside a second"]];
+  const ROWS={long:["mil","cen","dec"],yr:["year","season","qtr","month","week"],day:["wday","date","ampm","hour","min"],sec:["s","ds","cs","ms"]};
+  el.classList.add("spu");
+  const LAB={mil:["",""],cen:["",""],dec:["",""],year:["",""],season:["",""],qtr:["",""],month:["",""],week:["",""],wday:["",""],date:["day",""],ampm:["",""],hour:["h",""],min:["m",""],s:["s",""],ds:["⅒",""],cs:["1/100",""],ms:["ms",""]};
+  el.innerHTML=`<div class="strip" aria-label="Every clock unit now">`+G.map(([g])=>ROWS[g].map(id=>`<span class="c" data-c="${id}">${LAB[id][0]?`<em>${LAB[id][0]}</em>`:""}<b>…</b><i></i></span>`).join("")).join("")+`</div>`+
+    `<details class="all"><summary>All units, explained · બધાં માપ</summary><p class="sub">From the millennium down to the millisecond, in your own time zone, like the clock above.</p>`+
+    G.map(([g,t])=>`<div class="gh">${t}</div><div>${ROWS[g].map(id=>`<div class="r" data-r="${id}"><div class="n"></div><div class="v"></div><div><div class="bar"><i></i></div><div class="k"></div></div></div>`).join("")}${g==="sec"?`<div class="r"><div class="n"><b>Below a millisecond</b><small>µs, ns</small></div><div class="v">1 microsecond = 1/1,000,000 s · 1 nanosecond = 1/1,000,000,000 s<small>Too quick to show: a screen redraws about every 16 ms. Since 1967 the second itself is defined by 9,192,631,770 ticks of a caesium atom.</small></div><div></div></div>`:""}</div>`).join("")+
+    `<p class="src">Gregorian calendar (1582) and ISO 8601 weeks (Monday first, week 1 holds the year's first Thursday). Seasons are the northern-hemisphere astronomical ones, from the tropical sun. SI second: BIPM.</p></details>`;
+  const cell={},all=el.querySelector("details.all");el.querySelectorAll("[data-r]").forEach(r=>{const id=r.dataset.r,ch=el.querySelector(`[data-c="${id}"]`);
+    cell[id]={n:r.querySelector(".n"),v:r.querySelector(".v"),b:r.querySelector(".bar i"),k:r.querySelector(".k"),chip:ch,cb:ch.querySelector("b"),ci:ch.querySelector("i"),open:false,last:{}}});
+  all.addEventListener("toggle",()=>{for(const id in cell){cell[id].open=all.open;cell[id].last.n=cell[id].last.v=cell[id].last.w=cell[id].last.k=undefined}});
+  const put=(id,n,v,frac,k,sv)=>{const c=cell[id];if(!c)return;
+    if(c.last.sv!==sv){c.last.sv=sv;c.cb.innerHTML=sv}const cw=Math.max(0,Math.min(100,frac*100)).toFixed(1)+"%";if(c.last.cw!==cw){c.last.cw=cw;c.ci.style.width=cw}
+    if(c.last.ck!==k){c.last.ck=k;c.chip.title=k}
+    if(!c.open)return; // the full table is folded: skip its updates
+    if(c.last.n!==n){c.last.n=n;c.n.innerHTML=n}if(c.last.v!==v){c.last.v=v;c.v.innerHTML=v}
+    const w=Math.max(0,Math.min(100,frac*100)).toFixed(2)+"%";if(c.last.w!==w){c.last.w=w;c.b.style.width=w}
+    if(c.last.k!==k){c.last.k=k;c.k.textContent=k}};
+  const nm=(e,g)=>`<b>${e}</b><small>${g}</small>`,pct=f=>`${(f*100).toFixed(1)}%`;
+  const U=(y,m,d)=>Date.UTC(y,m,d);
+  function frame(){const now=new Date(),w=wall(now,getTz()),t=+w,Y_=w.getUTCFullYear(),M=w.getUTCMonth(),D=w.getUTCDate(),h=w.getUTCHours(),mi=w.getUTCMinutes(),se=w.getUTCSeconds(),ms=w.getUTCMilliseconds();
+    const y0=U(Y_,0,1),y1=U(Y_+1,0,1),yf=(t-y0)/(y1-y0);
+    const mil=Math.floor((Y_-1)/1000)+1,cen=Math.floor((Y_-1)/100)+1,dec=Math.floor(Y_/10)*10;
+    put("mil",nm("Millennium","સહસ્રાબ્દી"),`${ORD(mil)} millennium CE<small>years ${(mil-1)*1000+1}–${mil*1000} · year ${Y_-(mil-1)*1000} of 1,000</small>`,(Y_-(mil-1)*1000-1+yf)/1000,`${Y_-(mil-1)*1000} / 1000`,`${ORD(mil)} millennium`);
+    put("cen",nm("Century","સદી"),`${ORD(cen)} century<small>years ${(cen-1)*100+1}–${cen*100} · year ${Y_-(cen-1)*100} of 100</small>`,(Y_-(cen-1)*100-1+yf)/100,`${Y_-(cen-1)*100} / 100`,`${ORD(cen)} c.`);
+    put("dec",nm("Decade","દાયકો"),`The ${dec}s<small>year ${Y_-dec+1} of 10</small>`,(Y_-dec+yf)/10,`${Y_-dec+1} / 10`,`${dec}s`);
+    const doy=Math.floor((U(Y_,M,D)-y0)/864e5)+1,ndy=(y1-y0)/864e5;
+    put("year",nm("Year","વર્ષ"),`${Y_} CE<small>day ${doy} of ${ndy}${ndy===366?" (leap year)":""}</small>`,yf,`${doy} / ${ndy}`,`${Y_}`);
+    // astronomical season from the tropical sun
+    const n=+now/864e5+2440587.5-2451545,r=Math.PI/180,g=(357.528+.9856003*n)*r,lam=((280.460+.9856474*n+1.915*Math.sin(g)+.020*Math.sin(2*g))%360+360)%360;
+    const si=Math.floor(lam/90),sf=(lam%90)/90;
+    put("season",nm("Season","ઋતુ (પશ્ચિમી)"),`${SEAS[si][0]}<small>northern hemisphere, ${SEAS[si][1]}</small>`,sf,`${si+1} / 4`,SEAS[si][0]);
+    const q=Math.floor(M/3),q0=U(Y_,q*3,1),q1=U(Y_,q*3+3,1);
+    put("qtr",nm("Quarter","ત્રિમાસ"),`Q${q+1} ${Y_}<small>${MN[q*3].slice(0,3)}–${MN[q*3+2].slice(0,3)}</small>`,(t-q0)/(q1-q0),`${q+1} / 4`,`Q${q+1}`);
+    const m0=U(Y_,M,1),m1=U(Y_,M+1,1),nd=(m1-m0)/864e5;
+    put("month",nm("Month","મહિનો"),`${MN[M]}<small>${ORD(M+1)} month · day ${D} of ${nd}</small>`,(t-m0)/(m1-m0),`${D} / ${nd}`,MN[M].slice(0,3));
+    const wd=w.getUTCDay(),iw=(wd+6)%7,thu=new Date(U(Y_,M,D)+(3-iw)*864e5),wy=thu.getUTCFullYear(),wk=Math.floor((+thu-U(wy,0,1))/864e5/7)+1,dayStart=U(Y_,M,D);
+    put("week",nm("Week","અઠવાડિયું"),`ISO week ${wk}${wy!==Y_?` of ${wy}`:""}<small>day ${iw+1} of 7 (Monday first)</small>`,(iw+(t-dayStart)/864e5)/7,`${iw+1} / 7`,`W${wk}`);
+    put("wday",nm("Weekday","વાર"),`${WD[wd]}<small>midnight to midnight</small>`,(t-dayStart)/864e5,pct((t-dayStart)/864e5),WD[wd].slice(0,3));
+    put("date",nm("Date","તારીખ"),`${D} ${MN[M]} ${Y_}<small>changes at midnight, the vaar at sunrise</small>`,(t-dayStart)/864e5,`${h}h / 24`,`${D}`);
+    const am=h<12;put("ampm",nm(am?"AM":"PM",am?"ante meridiem · before noon":"post meridiem · after noon"),`${am?"Morning half":"Afternoon and evening half"}<small>${am?"midnight to noon":"noon to midnight"}</small>`,((h%12)*3600+mi*60+se+ms/1000)/43200,am?"1 / 2":"2 / 2",(am?"AM":"PM"));
+    put("hour",nm("Hour","કલાક"),`${pad(h)}:00 hour<small>${(h%12)||12} ${am?"am":"pm"} · hour ${h+1} of 24</small>`,(mi*60+se+ms/1000)/3600,`${h+1} / 24`,pad(h));
+    put("min",nm("Minute","મિનિટ"),`${pad(h)}:${pad(mi)}<small>minute ${mi+1} of 60</small>`,(se+ms/1000)/60,`${mi+1} / 60`,pad(mi));
+    put("s",nm("Second","સેકન્ડ"),`${pad(se)} seconds<small>second ${se+1} of 60</small>`,ms/1000,`${se+1} / 60`,pad(se));
+    const ds=Math.floor(ms/100),cs=Math.floor(ms/10)%10;
+    put("ds",nm("Tenth of a second","0.1 s"),`${ds}<small>10 make a second</small>`,(ms%100)/100,`${ds+1} / 10`,`${ds}`);
+    put("cs",nm("Hundredth","0.01 s"),`${cs}<small>10 make a tenth</small>`,(ms%10)/10,`${cs+1} / 10`,`${cs}`);
+    put("ms",nm("Millisecond","0.001 s"),`${pad(ms%10)}<small>10 make a hundredth; 1,000 make a second</small>`,(ms%10)/10,`${ms%10+1} / 10`,pad(ms%10));
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)}
+return {mount,mountClock};})();
