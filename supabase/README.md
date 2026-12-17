@@ -100,3 +100,16 @@ The anon key is meant to be public. The row-level security rules in `schema.sql`
 GitHub Pages serves the page files publicly, so **Admin → Site controls → Members-only site** sends visitors
 who are not signed in to the sign-in page, but anyone who knows how can still fetch the files directly.
 Everything members add (comments, uploads, tracker, scores) is protected by the database and is never public.
+
+## PORTO smart answers (optional)
+
+PORTO, the assistant on every page (`site/porto/porto.js`), works without any server: it reads pages aloud,
+opens and reads the books, finds references in the books, kirtans and bhajans, and takes feedback.
+To let it also understand questions in any language and answer in that language, deploy the edge function:
+
+1. `supabase functions deploy porto --no-verify-jwt` (visitors who are not signed in can ask too; the function limits each visitor to 12 questions a minute).
+2. `supabase secrets set ANTHROPIC_API_KEY=<your key> ALLOWED_ORIGIN=https://hardyshah.github.io`
+   (get a key at https://console.anthropic.com; each question costs a fraction of a US cent).
+3. In `site/collab/config.js` set `portoAI: true` (the Supabase URL and anon key must be filled in too).
+
+Questions, the first part of the page text and the book passages PORTO found are sent to the function, and from it to Anthropic's API, to write the answer. Nothing else about the visitor is sent.

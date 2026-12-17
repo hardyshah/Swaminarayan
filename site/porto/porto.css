@@ -1,0 +1,96 @@
+/* PORTO (site/porto/porto.js): the Listen + PORTO buttons at the bottom left and the assistant panel.
+   Colours come from the Rangdock3 roles (--rd-*), so PORTO follows every theme and mode. */
+.porto-bar{position:fixed;z-index:96;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;
+  background:var(--rd-glass,rgba(255,255,255,.86));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid var(--rd-glass-line,rgba(0,0,0,.1));box-shadow:var(--rd-shadow,0 10px 30px rgba(40,30,20,.18));
+  font:600 14px/1 var(--f-ui,system-ui,-apple-system,"Segoe UI",sans-serif);color:var(--rd-ink,#22180F);
+  animation:portoIn .6s var(--rd-spring,cubic-bezier(.34,1.56,.64,1)) both .3s}
+@keyframes portoIn{from{opacity:0;transform:translateY(16px) scale(.94)}}
+.porto-bar button{display:inline-flex;align-items:center;gap:7px;height:44px;min-width:44px;border:0;border-radius:999px;cursor:pointer;font:inherit;color:inherit;background:none;padding:0 14px 0 11px;
+  transition:background .2s,transform .25s var(--rd-spring,ease)}
+.porto-bar button:active{transform:scale(.94)}
+.porto-bar button svg{width:22px;height:22px;flex:none}
+.porto-listen:hover{background:color-mix(in srgb,var(--rd-acc,#C2410C) 12%,transparent)}
+.porto-fab{background:var(--rd-acc,#C2410C)!important;color:#fff!important;letter-spacing:.06em;padding:0 16px 0 8px!important}
+.porto-fab svg{width:28px!important;height:28px!important}
+.porto-fab:hover{background:var(--rd-acc-hi,#9A3412)!important}
+html[data-rd-dark="1"] .porto-fab{color:#1A0F08!important}
+html.porto-open .porto-fab{box-shadow:0 0 0 3px var(--rd-ring,rgba(194,65,12,.3))}
+
+.porto-pan{position:fixed;z-index:131;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 62px);
+  width:min(420px,calc(100vw - 28px));height:min(640px,calc(100vh - 110px));height:min(640px,calc(100dvh - 110px));
+  display:flex;flex-direction:column;border-radius:22px;overflow:hidden;
+  background:var(--rd-card,#fff);color:var(--rd-ink,#22180F);border:1px solid var(--rd-line,#EADFCF);
+  box-shadow:0 24px 70px -12px color-mix(in srgb,var(--rd-ink,#000) 35%,transparent);
+  font:400 15px/1.5 var(--f-ui,system-ui,-apple-system,"Segoe UI",sans-serif);animation:portoPan .35s var(--rd-ease,ease) both}
+.porto-pan[hidden]{display:none}
+@keyframes portoPan{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.porto-pan header{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-bottom:1px solid var(--rd-line,#EADFCF);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--rd-acc,#C2410C) 14%,var(--rd-card,#fff)),var(--rd-card,#fff))}
+.porto-av{width:38px;height:38px;color:var(--rd-acc,#C2410C);flex:none}.porto-av svg{width:100%;height:100%}
+.porto-tt{display:flex;flex-direction:column;min-width:0;flex:1}.porto-tt b{letter-spacing:.08em;font-size:15px}.porto-tt small{color:var(--rd-muted,#6E6050);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.porto-lang{display:inline-flex;align-items:center;gap:4px;color:var(--rd-muted,#6E6050)}.porto-lang svg{width:18px;height:18px}
+.porto-lang select{max-width:118px;height:36px;border:1px solid var(--rd-line,#EADFCF);border-radius:10px;background:var(--rd-card,#fff);color:var(--rd-ink,#222);font:inherit;font-size:13.5px;padding:0 4px}
+.porto-x{width:40px;height:40px;border:0;border-radius:12px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;flex:none}
+.porto-x:hover{background:color-mix(in srgb,var(--rd-acc,#C2410C) 12%,transparent)}.porto-x svg{width:20px;height:20px}
+.porto-x[data-a="stop"]{color:var(--rd-acc,#C2410C)}.porto-x[hidden]{display:none}
+
+.porto-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.porto-m{max-width:94%;padding:9px 13px;border-radius:16px;word-wrap:break-word;animation:portoMsg .25s ease both}
+@keyframes portoMsg{from{opacity:0;transform:translateY(6px)}}
+.porto-you{align-self:flex-end;background:var(--rd-acc,#C2410C);color:#fff;border-bottom-right-radius:5px}
+html[data-rd-dark="1"] .porto-you{color:#1A0F08}
+.porto-bot{align-self:flex-start;background:color-mix(in srgb,var(--rd-acc,#C2410C) 7%,var(--rd-card,#fff));border:1px solid var(--rd-line,#EADFCF);border-bottom-left-radius:5px}
+.porto-note{align-self:center;font-size:12.5px;color:var(--rd-muted,#6E6050);padding:2px 8px}
+.porto-pan[dir="rtl"] .porto-you{align-self:flex-start}.porto-pan[dir="rtl"] .porto-bot{align-self:flex-end}
+.porto-m p{margin:0 0 6px}.porto-m p:last-child{margin-bottom:0}
+.porto-m a{color:var(--rd-acc-hi,#9A3412);font-weight:600}
+.porto-m blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--rd-acc,#C2410C);background:var(--rd-card,#fff);border-radius:6px}
+.porto-wait{color:var(--rd-muted,#6E6050);font-size:13px}
+.porto-wait::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:portoSpin .8s linear infinite;vertical-align:-1px}
+@keyframes portoSpin{to{transform:rotate(1turn)}}
+.porto-g{margin-top:8px}.porto-g h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--rd-muted,#6E6050)}
+.porto-g ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.porto-g li{padding:6px 8px;border-radius:10px;background:var(--rd-card,#fff);border:1px solid var(--rd-line,#EADFCF)}
+.porto-ref{all:unset;cursor:pointer;color:var(--rd-acc-hi,#9A3412);display:block}.porto-ref:hover b{text-decoration:underline}
+.porto-ref:focus-visible{outline:3px solid var(--rd-acc,#C2410C);outline-offset:2px;border-radius:4px}
+.porto-sn{font-size:13.5px;color:var(--rd-ink,#22180F);opacity:.85;margin-top:2px}
+.porto-sn mark{background:color-mix(in srgb,var(--rd-acc,#C2410C) 25%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.porto-more{margin-top:6px;border:0;background:none;color:var(--rd-acc-hi,#9A3412);font:600 13px/1 inherit;cursor:pointer;padding:6px 0}
+.porto-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.porto-list button,.porto-acts button,.porto-acts a{border:1px solid var(--rd-line,#EADFCF);background:var(--rd-card,#fff);color:var(--rd-ink,#222);border-radius:999px;padding:7px 12px;font:500 13.5px/1.2 inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.porto-list button:hover,.porto-acts button:hover{border-color:var(--rd-acc,#C2410C)}
+.porto-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.porto-acts svg{width:16px;height:16px}
+.porto-acts button:disabled{opacity:.45;cursor:default}
+.porto-pri{background:var(--rd-acc,#C2410C)!important;color:#fff!important;border-color:transparent!important}
+.porto-book{min-width:min(330px,70vw)}.porto-bh{margin-bottom:6px}
+.porto-txt{max-height:260px;overflow-y:auto;padding:8px 10px;background:var(--rd-card,#fff);border:1px solid var(--rd-line,#EADFCF);border-radius:10px;font-size:16px;line-height:1.7}
+.porto-txt p{margin:0 0 8px;border-radius:6px;transition:background .2s}.porto-txt p.on{background:color-mix(in srgb,var(--rd-acc,#C2410C) 18%,transparent)}
+.porto-audio{display:block;width:100%;margin-top:6px;height:36px}
+
+.porto-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none}.porto-chips::-webkit-scrollbar{display:none}
+.porto-chips button{flex:none;border:1px solid var(--rd-line,#EADFCF);background:color-mix(in srgb,var(--rd-acc,#C2410C) 6%,var(--rd-card,#fff));color:var(--rd-ink,#222);
+  border-radius:999px;padding:7px 12px;font:500 13.5px/1.2 inherit;cursor:pointer;min-height:36px}
+.porto-chips button:hover{border-color:var(--rd-acc,#C2410C)}
+.porto-spk{display:flex;align-items:center;gap:6px;padding:2px 14px 0;font-size:12.5px;color:var(--rd-muted,#6E6050);cursor:pointer}
+.porto-in{display:flex;align-items:center;gap:6px;padding:8px 10px 10px}
+.porto-in input{flex:1;min-width:0;height:44px;border:1px solid var(--rd-line,#EADFCF);border-radius:999px;padding:0 14px;font:inherit;background:var(--rd-card,#fff);color:var(--rd-ink,#222)}
+.porto-in input:focus{outline:none;border-color:var(--rd-acc,#C2410C);box-shadow:0 0 0 3px var(--rd-ring,rgba(194,65,12,.25))}
+.porto-mic,.porto-go{width:44px;height:44px;flex:none;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--rd-acc-hi,#9A3412);background:color-mix(in srgb,var(--rd-acc,#C2410C) 12%,transparent)}
+.porto-go{background:var(--rd-acc,#C2410C);color:#fff}
+.porto-mic svg,.porto-go svg{width:21px;height:21px}
+.porto-mic.on{background:#b3261e;color:#fff;animation:portoPulse 1.2s ease-in-out infinite}
+@keyframes portoPulse{50%{box-shadow:0 0 0 8px rgba(179,38,30,.18)}}
+
+/* phones: above the bottom tab bar from site/nav.js; the panel becomes a sheet */
+@media (max-width:760px){
+  .porto-bar{left:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  .porto-listen span{display:none}.porto-listen{padding:0!important;width:44px;justify-content:center}
+  .porto-fab b{font-size:13px}
+  .porto-pan{left:6px;right:6px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));height:min(78vh,640px);height:min(78dvh,640px);border-radius:20px}
+  html.porto-open .porto-bar{display:none}
+}
+@media (prefers-reduced-motion:reduce){.porto-bar,.porto-pan,.porto-m{animation:none}.porto-mic.on{animation:none}.porto-wait::after{animation-duration:2s}}
+html[data-rd-motion="paused"] .porto-bar,html[data-rd-motion="paused"] .porto-pan,html[data-rd-motion="paused"] .porto-m{animation:none}
+@media print{.porto-bar,.porto-pan{display:none!important}}

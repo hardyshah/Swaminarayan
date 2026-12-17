@@ -339,7 +339,7 @@ if(window.speechSynthesis){voices();speechSynthesis.addEventListener&&speechSynt
 const pick=lang=>SAY.voices.find(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(lang));
 function scriptOf(s){const g=(s.match(/[઀-૿]/g)||[]).length,d=(s.match(/[ऀ-ॿ]/g)||[]).length,l=(s.match(/[A-Za-z]/g)||[]).length;return g>=d&&g>=l&&g?"gu":d>=l&&d?"hi":"en"}
 function blocks(){const m=document.querySelector("main")||document.body;
-  return [...m.querySelectorAll("h1,h2,h3,p,li,blockquote,dd,figcaption")].filter(el=>el.offsetParent&&!el.closest("nav,.rd-cont,.rd-dock,.sp-tm,.sp-lh,[aria-hidden='true'],script,style")&&
+  return [...m.querySelectorAll("h1,h2,h3,p,li,blockquote,dd,figcaption")].filter(el=>el.offsetParent&&!el.closest("nav,.rd-cont,.rd-dock,.sp-tm,.sp-lh,.porto-pan,.porto-bar,[aria-hidden='true'],script,style")&&
     !(el.matches("li")&&el.querySelector("p"))&&el.textContent.trim().length>1)}
 function sayBox(){if(SAY.box)return;const b=document.createElement("div");b.className="rd-say rd-glass";b.setAttribute("role","region");b.setAttribute("aria-label",t1("sayTitle"));
   b.innerHTML=`<div class="hd"><b>${svg("listen")} ${esc(t1("sayTitle"))}</b><button type="button" class="x" data-s="close" aria-label="Close" style="border:0;background:none;color:inherit;cursor:pointer;width:44px;height:44px">${svg("close")}</button></div>
@@ -357,14 +357,17 @@ function speakAt(){speechSynthesis.cancel();if(SAY.el)SAY.el.classList.remove("r
   const item=SAY.q[SAY.i];if(!item){stopSay();return}
   SAY.el=item.el;item.el.classList.add("rd-saying");item.el.scrollIntoView({behavior:motionOK()?"smooth":"auto",block:"center"});
   SAY.box&&(SAY.box.querySelector(".now").textContent=item.text.slice(0,160));
-  const u=new SpeechSynthesisUtterance(item.text);u.lang=item.lang==="gu"?"gu-IN":item.lang==="hi"?"hi-IN":"en-IN";const v=pick(item.lang==="en"?"en-in":item.lang)||(item.lang==="en"?pick("en"):null);if(v)u.voice=v;
+  // no Gujarati voice (iPhone, Windows): read Gujarati with a Hindi voice, in Devanagari letters
+  const viaHi=item.lang==="gu"&&!pick("gu")&&pick("hi");
+  const u=new SpeechSynthesisUtterance(viaHi?item.text.replace(/[\u0a81-\u0acd\u0ae6-\u0aef]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x180)):item.text);
+  u.lang=item.lang==="gu"&&!viaHi?"gu-IN":item.lang!=="en"?"hi-IN":"en-IN";const v=viaHi?pick("hi"):pick(item.lang==="en"?"en-in":item.lang)||(item.lang==="en"?pick("en"):null);if(v)u.voice=v;
   u.rate=SAY.rate;u.onend=()=>{if(!SAY.on||SAY.paused)return;SAY.i++;if(SAY.i<SAY.q.length)speakAt();else stopSay()};
   SAY.paused=false;paintSay();speechSynthesis.speak(u)}
 function toggleSay(){if(SAY.on){stopSay();return}
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast(t1("sayNo"));return}
   voices();const hasGu=!!pick("gu"),hasHi=!!pick("hi");
   let q=blocks().map(el=>{const text=el.innerText.replace(/\s+/g," ").trim();return{el,text,lang:scriptOf(text)}});
-  const skipped=q.some(x=>x.lang==="gu")&&!hasGu;q=q.filter(x=>(x.lang!=="gu"||hasGu)&&(x.lang!=="hi"||hasHi||true));
+  const skipped=q.some(x=>x.lang==="gu")&&!hasGu&&!hasHi;q=q.filter(x=>(x.lang!=="gu"||hasGu||hasHi)&&(x.lang!=="hi"||hasHi||true));
   if(!q.length){toast(skipped?t1("sayNoGu"):t1("sayNone"),6000);return}
   if(skipped)toast(t1("sayNoGu"),6000);
   // start from the first paragraph on screen
