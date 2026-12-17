@@ -74,16 +74,16 @@ function chunks(s){const out=[];s=String(s).replace(/[⟦⟧]/g,"").replace(/〔
   return out.filter(x=>/[\p{L}\p{N}]/u.test(x))}
 function stopReader(){const box=document.querySelector(".rd-say");if(box&&window.SPRD3)try{SPRD3.say()}catch(e){}}
 function say(text,opt){opt=opt||{};if(!synth||!window.SpeechSynthesisUtterance)return false;
-  stopSay(true);stopReader();const items=[];for(const p of [].concat(text))for(const c of chunks(p)){const x=voiced(c);if(x)items.push(Object.assign(x,{src:p}))}
+  stopSay(true);stopReader();const items=[];for(const p of [].concat(text))for(const c of chunks(p)){const x=voiced(c);if(x)items.push(Object.assign(x,{src:p,cap:c}))}
   if(!items.length){if(opt.warn)note(t("noVoice"));return false}
   TTS.on=true;TTS.q=items;TTS.i=0;TTS.each=opt.each||null;TTS.done=opt.done||null;paintStop();next();return true}
 function next(){if(!TTS.on)return;const it=TTS.q[TTS.i];if(!it){const d=TTS.done;stopSay(true);d&&d();return}
   const u=new SpeechSynthesisUtterance(it.text);u.voice=it.v;u.lang=it.l;u.rate=+get("rd-rate","1")||1;
   u.onend=()=>{if(!TTS.on)return;TTS.i++;next()};u.onerror=()=>{if(!TTS.on)return;TTS.i++;next()};
-  TTS.each&&TTS.each(it.src);synth.speak(u)}
+  TTS.each&&TTS.each(it.src);if(J.on){jStop();jState("speak");caption("say",it.cap)}synth.speak(u)}
 function stopSay(quiet){TTS.on=false;TTS.q=[];try{synth&&synth.cancel()}catch(e){}paintStop();if(!quiet)note(t("stopped"))}
 addEventListener("pagehide",()=>{try{synth&&synth.cancel()}catch(e){}});
-const speakOn=()=>get("porto-speak","1")==="1";
+const speakOn=()=>(typeof J!=="undefined"&&J.on)||get("porto-speak","1")==="1";
 
 /* ---------------- speech in ---------------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard=false;
@@ -104,19 +104,21 @@ const IC={
  send:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>',
  close:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+ wave:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>',
  globe:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg>'
 };
 let BAR=null,PAN=null,LOG=null,FB=null;
 
 function css(){if($("#porto-css"))return;const l=document.createElement("link");l.id="porto-css";l.rel="stylesheet";l.href=new URL("porto.css"+V,me).href;document.head.appendChild(l)}
 function buildBar(){BAR=document.createElement("div");BAR.className="porto-bar";BAR.setAttribute("data-no-books","");BAR.setAttribute("role","group");BAR.setAttribute("aria-label","PORTO");
-  BAR.innerHTML=`<button type="button" class="porto-listen" data-b="listen">${IC.listen}<span></span></button><button type="button" class="porto-fab" data-b="porto" aria-haspopup="dialog" aria-expanded="false">${IC.porto}<b>PORTO</b></button>`;
+  BAR.innerHTML=`<button type="button" class="porto-listen" data-b="listen">${IC.listen}<span></span></button><button type="button" class="porto-hf" data-b="hf" aria-pressed="false">${IC.wave}</button><button type="button" class="porto-fab" data-b="porto" aria-haspopup="dialog" aria-expanded="false">${IC.porto}<b>PORTO</b></button>`;
   BAR.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;
     if(b.dataset.b==="porto")PAN&&!PAN.hidden?close():open();
+    else if(b.dataset.b==="hf")jarvis();
     else readPage()});
   document.body.appendChild(BAR);paintBar()}
 function paintBar(){if(!BAR)return;const s=$(".porto-listen span",BAR);s.textContent=t("listen");$(".porto-listen",BAR).setAttribute("aria-label",t("listen")+" · "+t("c_read"));
-  $(".porto-fab",BAR).setAttribute("aria-label","PORTO · "+t("sub"))}
+  $(".porto-fab",BAR).setAttribute("aria-label","PORTO · "+t("sub"));const hf=$(".porto-hf",BAR);hf.setAttribute("aria-label",t("j_name"));hf.title=t("j_name")+" (Alt+J)"}
 function buildPan(){PAN=document.createElement("section");PAN.className="porto-pan";PAN.setAttribute("data-no-books","");PAN.setAttribute("data-no-motion","");PAN.hidden=true;PAN.setAttribute("role","dialog");PAN.setAttribute("aria-label","PORTO");
   PAN.innerHTML=`<header><span class="porto-av">${IC.porto}</span><div class="porto-tt"><b>PORTO</b><small></small></div>
     <label class="porto-lang" title="Language">${IC.globe}<select aria-label="Language"></select></label>
@@ -137,7 +139,7 @@ function paint(){if(!PAN)return;const l=L();PAN.setAttribute("dir",l[4]?"rtl":"l
   $(".porto-tt small",PAN).textContent=t("sub");$("select",PAN).value=LANG;$(".porto-in input",PAN).placeholder=t("ph");
   $(".porto-spk span",PAN).textContent=t("speak");$('[data-a="close"]',PAN).setAttribute("aria-label",t("close"));$('[data-a="stop"]',PAN).setAttribute("aria-label",t("stopAll"));
   $(".porto-mic",PAN).setAttribute("aria-label",t("mic"));$(".porto-go",PAN).setAttribute("aria-label",t("sendQ"));$(".porto-lang",PAN).title=t("lang");
-  $(".porto-chips",PAN).innerHTML=["read","open","find","bhajan","fb","tr"].map(k=>`<button type="button" data-a="chip" data-c="${k}">${esc(t("c_"+k))}</button>`).join("");
+  $(".porto-chips",PAN).innerHTML=["jarvis","read","open","find","bhajan","fb","tr"].map(k=>`<button type="button" data-a="chip" data-c="${k}">${esc(k==="jarvis"?t("j_name"):t("c_"+k))}</button>`).join("");
   paintBar()}
 function paintMic(on){if(!PAN)return;const m=$(".porto-mic",PAN);m.classList.toggle("on",on);m.setAttribute("aria-pressed",on)}
 function paintStop(){if(!PAN)return;$('[data-a="stop"]',PAN).hidden=!TTS.on}
@@ -197,6 +199,7 @@ async function handle(q){
   if(FB){return takeFeedback(q)}
   const s=digits(q);
   if(RX.stop.test(s)){stopSay();return}
+  if(JRX.on.test(s)&&!J.on){jarvis(true);return}
   if(RX.help.test(s)){bot(esc(t("hello")),{speak:t("hello")});return}
   if(RX.fb.test(s)){const rest=strip(s,RX.fb);if(rest.length>12)return confirmFeedback(q);FB=true;bot(esc(t("fbAsk")),{speak:t("fbAsk")});return}
   if(RX.tr.test(s)){return translateMenu(s)}
@@ -373,11 +376,127 @@ async function askAI(q,term){const passages=["gu","hi","en"].includes(scriptOf(t
     else if(!passages.length&&j.search&&j.search.length)findAll(j.search.join(" "))}
   catch(e){wait.innerHTML=esc(t("aiErr"))}}
 
+/* ---------------- Jarvis mode: hands-free, eyes-free ----------------
+   For anyone who cannot look at or touch the screen (blind, driving, cooking) and, with the captions, for the deaf.
+   PORTO reads the page title and its sections, then listens: a section number or name, "next", "previous",
+   "repeat", "stop", "continue", "sections", "more", "help", "exit" — or any PORTO request (read a Vachanamrut,
+   find a word, open a book). After each section it asks again. Everything said and heard is shown as captions.
+   Without a microphone: keys 1–9, N, P, R, S, Esc. The mode stays on from page to page (localStorage porto-jarvis);
+   browsers need one tap or key press on each new page before they allow speech, so a large prompt asks for it. */
+const J={on:false,secs:[],i:-1,rec:null,want:false,listening:false,page:0,cap:null,gate:null};
+const NUMW={en:["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"],
+ gu:["શૂન્ય","એક","બે","ત્રણ","ચાર","પાંચ","છ","સાત","આઠ","નવ","દસ","અગિયાર","બાર","તેર","ચૌદ","પંદર","સોળ","સત્તર","અઢાર","ઓગણીસ","વીસ"],
+ hi:["शून्य","एक","दो","तीन","चार","पांच","छह","सात","आठ","नौ","दस","ग्यारह","बारह","तेरह","चौदह","पंद्रह","सोलह","सत्रह","अठारह","उन्नीस","बीस"]};
+const ORD={first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,last:-1};
+const JRX={
+ next:/^(next|next one|go on|forward|આગળ|પછીનું|આગલું|अगला|आगे|पुढे)$/i,
+ prev:/^(previous|back|go back|before|પાછળ|પાછલું|પહેલાંનું|पिछला|पीछे|मागे)$/i,
+ again:/^(repeat|again|once more|say again|ફરી|ફરીથી|ફરી વાંચો|फिर से|दोबारा|पुन्हा)$/i,
+ pause:/^(stop|pause|wait|quiet|hold on|બંધ|રોકો|થોભો|અટકો|रुको|रोको|बंद|थांबा)$/i,
+ cont:/^(continue|resume|go ahead|play|ચાલુ|ચાલુ કરો|આગળ વાંચો|जारी|चालू|पढ़ते रहो|सुरू)$/i,
+ list:/^(sections|list|menu|contents|what is here|what's here|what is on this page|options|વિભાગ|વિભાગો|શું છે|યાદી|भाग|सूची|क्या है|मेनू)$/i,
+ more:/^(more|rest|others|વધુ|બીજા|और|बाकी)$/i,
+ all:/^(read all|whole page|read everything|everything|આખું પાનું|બધું વાંચો|पूरा पेज|सब पढ़ो)$/i,
+ help:/^(help|what can i say|commands|મદદ|मदद)$/i,
+ exit:/^(exit|quit|stop listening|close|goodbye|exit jarvis|jarvis off|hands free off|બહાર|બંધ કરો જાર્વિસ|જાર્વિસ બંધ|बाहर|जार्विस बंद)$/i,
+ on:/(jarvis|hands[ -]?free|જાર્વિસ|હાથ વગર|जार्विस|बिना हाथ)/i
+};
+function caption(kind,text){if(!J.cap)return;const el=J.cap.querySelector(kind==="you"?".pj-you":".pj-say");el.textContent=text||"";
+  if(kind==="say")J.cap.querySelector(".pj-you").textContent=""}
+function jState(s){if(!J.cap)return;J.cap.dataset.s=s;const b=J.cap.querySelector(".pj-st");b.textContent=s==="listen"?"🎙 "+t("listening"):s==="speak"?"🔊":"⏸";}
+function buildCap(){if(J.cap)return;const d=document.createElement("div");d.className="porto-jarvis";d.setAttribute("data-no-books","");d.setAttribute("role","region");d.setAttribute("aria-label",t("j_name"));
+  d.innerHTML=`<div class="pj-top"><b>${IC.porto} ${esc(t("j_name"))}</b><span class="pj-st" aria-live="polite"></span>
+    <span class="pj-keys">${esc(t("j_keys"))}</span><button type="button" class="pj-x" aria-label="${esc(t("close"))}">${IC.close}</button></div>
+   <div class="pj-say" lang="gu"></div><div class="pj-you"></div>`;
+  d.querySelector(".pj-x").addEventListener("click",()=>jarvis(false));document.body.appendChild(d);J.cap=d;document.documentElement.classList.add("porto-j")}
+// a short tone so someone not looking knows PORTO is listening
+let AC=null;function beep(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;g.gain.value=.0001;
+  o.connect(g);g.connect(AC.destination);const n=AC.currentTime;g.gain.exponentialRampToValueAtTime(.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.18);o.start(n);o.stop(n+.2)}catch(e){}}
+
+function sections(){const m=document.querySelector("main")||document.body;
+  const els=[...m.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,dd,figcaption,[role=heading]")].filter(el=>el.offsetParent!==null&&
+    !el.closest(".porto-pan,.porto-bar,.porto-jarvis,.rd-dock,.rd-say,.rd-cmd,.sp-tm,.spg-sheet,.spg-tabs,nav,footer,[aria-hidden='true'],script,style")&&
+    !(el.matches("li")&&el.querySelector("p,li"))&&el.innerText.trim().length>1);
+  const out=[];let cur=null;
+  for(const el of els){const isH=/^H[1-4]$/.test(el.tagName)||el.getAttribute("role")==="heading";const txt=el.innerText.replace(/\s+/g," ").trim();
+    if(isH){cur={title:txt.slice(0,120),el,parts:[]};out.push(cur)}
+    else{if(!cur||cur.parts.length>=40){cur={title:txt.split(/[.।]/)[0].slice(0,80),el,parts:[],auto:true};out.push(cur)}cur.parts.push({el,txt})}}
+  return out.filter(s=>s.parts.length||!s.auto)}
+function secName(s,i){return`${i+1}, ${s.title}`}
+function announce(from){J.secs=sections();const n=J.secs.length;const title=(document.querySelector("h1")||{}).innerText||document.title;
+  if(!n){jSay([title,t("j_sorry")]);return}
+  J.page=from||0;const show=J.secs.slice(J.page,J.page+8);const lines=[];
+  if(!from)lines.push(t("j_page",{t:title.replace(/\s+/g," ").trim(),n}));
+  lines.push(t("j_list")+":");show.forEach((s,k)=>lines.push(secName(s,J.page+k)));
+  const left=n-(J.page+show.length);if(left>0)lines.push(t("j_more",{n:left}));
+  jSay(lines)}
+function readSec(i){if(i<0||i>=J.secs.length){jSay([t("j_last")]);return}J.i=i;const s=J.secs[i];
+  const parts=[s.title].concat(s.parts.map(p=>p.txt));const els=[s.el].concat(s.parts.map(p=>p.el));
+  document.querySelectorAll(".pj-on").forEach(e=>e.classList.remove("pj-on"));
+  s.el.scrollIntoView({behavior:"smooth",block:"center"});
+  const ok=say(parts,{each:src=>{const k=parts.indexOf(src);document.querySelectorAll(".pj-on").forEach(e=>e.classList.remove("pj-on"));
+      const el=els[k];if(el){el.classList.add("pj-on");el.scrollIntoView({behavior:"smooth",block:"center"})}},
+    done:()=>{document.querySelectorAll(".pj-on").forEach(e=>e.classList.remove("pj-on"));jSay([i+1<J.secs.length?t("j_end",{s:s.title}):t("j_last")])}});
+  if(!ok){caption("say",parts.join(" "));jListen()}}
+function jSay(lines){jStop();const ok=say(lines,{done:jListen});if(!ok){caption("say",lines.join(" "));jListen()}}
+function jListen(){if(!J.on)return;if(!SR){jState("pause");caption("say",t("j_noMic"));return}
+  if(J.rec)return;const r=new SR();J.rec=r;r.lang=L()[2];r.interimResults=true;r.continuous=false;r.maxAlternatives=3;let heard="";
+  r.onstart=()=>{jState("listen");beep(880)};
+  r.onresult=e=>{heard="";for(let k=0;k<e.results.length;k++)heard+=e.results[k][0].transcript;caption("you",t("j_heard",{q:heard}))};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){J.noMic=true;caption("say",t("j_noMic"))}};
+  r.onend=()=>{J.rec=null;if(!J.on)return;const q=heard.trim();
+    if(q){jCommand(q)}else if(!TTS.on&&!J.noMic){setTimeout(jListen,250)}else jState("pause")};
+  try{r.start()}catch(e){J.rec=null}}
+function jStop(){if(J.rec){try{J.rec.abort()}catch(e){}J.rec=null}}
+function numberIn(q){const s=digits(q.toLowerCase()).replace(/^(section|number|part|વિભાગ|નંબર|भाग|नंबर|नम्बर)\s*/,"").replace(/[.?!]/g,"").trim();
+  if(/^\d{1,3}$/.test(s))return+s;for(const k in NUMW){const i=NUMW[k].indexOf(s);if(i>0)return i}
+  if(ORD[s]!=null)return ORD[s]===-1?J.secs.length:ORD[s];return 0}
+async function jCommand(q){caption("you",t("j_heard",{q}));const s=q.trim().replace(/[.?!।]+$/,"");
+  if(JRX.exit.test(s))return jarvis(false);
+  if(JRX.pause.test(s)){stopSay(true);jState("pause");caption("say",t("stopped"));return setTimeout(jListen,400)}
+  if(JRX.cont.test(s)){return readSec(Math.max(0,J.i))}
+  if(JRX.next.test(s))return readSec(J.i+1);
+  if(JRX.prev.test(s))return readSec(Math.max(0,J.i-1));
+  if(JRX.again.test(s))return J.i>=0?readSec(J.i):announce(0);
+  if(JRX.list.test(s))return announce(0);
+  if(JRX.more.test(s))return announce(J.page+8<J.secs.length?J.page+8:0);
+  if(JRX.all.test(s))return readAll(0);
+  if(JRX.help.test(s))return jSay([t("j_on"),t("j_keys")]);
+  const n=numberIn(s);if(n>0)return readSec(n-1);
+  // a section by its name
+  const f=fold(s);if(f.length>2){const k=J.secs.findIndex(x=>fold(x.title).includes(f)||f.includes(fold(x.title))&&x.title.length>3);if(k>=0)return readSec(k)}
+  // anything else: an ordinary PORTO request (read a Vachanamrut, find a word, open a page…)
+  const was=LOG?LOG.childElementCount:0;
+  try{if(!PAN)await boot();you(q);await handle(q)}catch(e){}
+  // handle() speaks its own answer; when it is done (or said nothing), listen again
+  const wait=()=>{if(!J.on)return;if(TTS.on)return setTimeout(wait,400);
+    if(LOG&&LOG.childElementCount===was+1){jSay([t("j_sorry")])}else jListen()};
+  setTimeout(wait,600)}
+function readAll(i){if(i>=J.secs.length)return jSay([t("j_last")]);J.i=i;const s=J.secs[i];const parts=[s.title].concat(s.parts.map(p=>p.txt));
+  s.el.scrollIntoView({behavior:"smooth",block:"center"});if(!say(parts,{done:()=>readAll(i+1)}))caption("say",parts.join(" "))}
+function jKeys(e){if(!J.on||e.target.closest&&e.target.closest("input,textarea,select,[contenteditable]"))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;let hit=true;
+  if(/^[1-9]$/.test(k)){stopSay(true);jStop();readSec(+k-1)}else if(k==="n"||k==="N"){stopSay(true);jStop();readSec(J.i+1)}
+  else if(k==="p"||k==="P"){stopSay(true);jStop();readSec(Math.max(0,J.i-1))}else if(k==="r"||k==="R"){stopSay(true);jStop();J.i>=0?readSec(J.i):announce(0)}
+  else if(k==="s"||k==="S"){stopSay(true);jState("pause")}else if(k==="l"||k==="L"){stopSay(true);jStop();announce(0)}
+  else if(k==="Escape"){jarvis(false)}else hit=false;if(hit)e.preventDefault()}
+function jarvis(on){if(on===undefined)on=!J.on;J.on=on;put("porto-jarvis",on?"1":null);
+  if(BAR){const b=$(".porto-hf",BAR);b&&b.setAttribute("aria-pressed",on)}
+  if(!on){jStop();stopSay(true);if(J.cap){J.cap.remove();J.cap=null}document.documentElement.classList.remove("porto-j");document.querySelectorAll(".pj-on").forEach(e=>e.classList.remove("pj-on"));
+    say(t("j_off"));return}
+  if(PAN&&!PAN.hidden)close();buildCap();say([t("j_on")],{done:()=>announce(0)})||(caption("say",t("j_on")),announce(0))}
+// one tap or key on a new page lets the browser speak again
+function jGate(){const g=document.createElement("button");g.type="button";g.className="porto-gate";g.setAttribute("data-no-books","");
+  g.innerHTML=`${IC.porto}<b>${esc(t("j_name"))}</b><span>${esc(t("j_tap"))}</span>`;document.body.appendChild(g);J.gate=g;
+  const go=e=>{if(e&&e.type==="keydown"&&e.key==="Escape"){g.remove();removeEventListener("keydown",go,true);jarvis(false);return}
+    if(e)e.preventDefault();g.remove();removeEventListener("keydown",go,true);jarvis(true)};
+  g.addEventListener("click",go);addEventListener("keydown",go,true);setTimeout(()=>g.focus(),50)}
+
 /* ---------------- clicks inside the panel ---------------- */
 async function onClick(e){const x=e.target.closest("[data-a]");if(!x)return;const a=x.dataset.a;const C=CAT?await CAT:null;
   if(a==="close")close();else if(a==="stop")stopSay();else if(a==="mic")listen();
   else if(a==="chip"){const c=x.dataset.c;
-    if(c==="read")readPage();else if(c==="open")chooseBook();
+    if(c==="jarvis")jarvis(true);else if(c==="read")readPage();else if(c==="open")chooseBook();
     else if(c==="find"){const i=$(".porto-in input",PAN);i.focus();bot(esc(t("ph")))}
     else if(c==="bhajan")findBhajan("");else if(c==="fb"){FB=true;bot(esc(t("fbAsk")),{speak:t("fbAsk")})}else if(c==="tr")translateMenu("")}
   else if(a==="readbook"){const b=(await cat()).books.find(y=>y.id===x.dataset.b);if(b)readBook(b,+x.dataset.p||1)}
@@ -399,7 +518,12 @@ async function boot(){if(PAN)return;try{if(!window.PORTO_WORDS)await loadScript(
 function start(){css();buildBar();
   // load the words now (small), so the Listen label is in the visitor's language
   boot().then(paintBar);
-  addEventListener("keydown",e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="p"||e.key==="P"||e.code==="KeyP")){e.preventDefault();PAN&&!PAN.hidden?close():open()}})}
-Object.assign(window.PORTO,{open,close,ask:q=>open().then(()=>{you(q);return handle(q)}),say,stop:()=>stopSay(true),readPage});
+  addEventListener("keydown",e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="p"||e.key==="P"||e.code==="KeyP")){e.preventDefault();PAN&&!PAN.hidden?close():open()}
+    else if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.code==="KeyJ"||e.key==="j"||e.key==="J")){e.preventDefault();boot().then(()=>jarvis())}});
+  addEventListener("keydown",jKeys);
+  // the hands-free mode carries on from the last page: one tap or key to let the browser speak here
+  if(get("porto-jarvis")==="1")boot().then(()=>setTimeout(jGate,600));
+  if(/[#&?]jarvis\b/.test(location.href))boot().then(()=>setTimeout(jGate,600))}
+Object.assign(window.PORTO,{jarvis:on=>boot().then(()=>jarvis(on)),open,close,ask:q=>open().then(()=>{you(q);return handle(q)}),say,stop:()=>stopSay(true),readPage});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

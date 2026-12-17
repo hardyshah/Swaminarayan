@@ -94,3 +94,25 @@ html[data-rd-dark="1"] .porto-you{color:#1A0F08}
 @media (prefers-reduced-motion:reduce){.porto-bar,.porto-pan,.porto-m{animation:none}.porto-mic.on{animation:none}.porto-wait::after{animation-duration:2s}}
 html[data-rd-motion="paused"] .porto-bar,html[data-rd-motion="paused"] .porto-pan,html[data-rd-motion="paused"] .porto-m{animation:none}
 @media print{.porto-bar,.porto-pan{display:none!important}}
+
+/* Jarvis (hands-free) mode: big live captions at the top, the section being read is marked */
+.porto-hf{padding:0!important;width:44px;justify-content:center}
+.porto-hf[aria-pressed="true"]{background:var(--rd-acc2,#3730A3)!important;color:#fff!important}
+.porto-jarvis{position:fixed;z-index:132;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));width:min(860px,calc(100vw - 20px));
+  border-radius:18px;padding:10px 14px 12px;background:#14100c;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.35);font:500 15px/1.45 var(--f-ui,system-ui,sans-serif)}
+.porto-jarvis .pj-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.porto-jarvis .pj-top b{display:inline-flex;align-items:center;gap:6px;color:#FDBA74}.porto-jarvis .pj-top b svg{width:22px;height:22px}
+.pj-st{font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.12)}
+.porto-jarvis[data-s="listen"] .pj-st{background:#b3261e;animation:portoPulse 1.2s ease-in-out infinite}
+.pj-keys{font-size:12px;opacity:.7;flex:1;min-width:0}
+.pj-x{margin-left:auto;width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center}.pj-x svg{width:20px;height:20px}
+.pj-say{font-size:clamp(20px,2.6vw,28px);line-height:1.4;margin-top:6px;min-height:1.4em;max-height:6.2em;overflow:auto}
+.pj-you{font-size:16px;color:#FDE68A;margin-top:4px;min-height:0}.pj-you:empty{display:none}
+.pj-on{outline:3px solid var(--rd-acc,#C2410C)!important;outline-offset:4px;border-radius:6px;background:color-mix(in srgb,var(--rd-acc,#C2410C) 10%,transparent)!important}
+html.porto-j body{padding-top:var(--pj-h,0)}
+.porto-gate{position:fixed;inset:0;z-index:140;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;
+  background:rgba(20,16,12,.88);color:#fff;font:600 clamp(20px,3vw,30px)/1.35 var(--f-ui,system-ui,sans-serif);text-align:center;padding:24px}
+.porto-gate svg{width:96px;height:96px;color:#FDBA74}.porto-gate span{font-weight:400;font-size:clamp(17px,2.2vw,22px);max-width:560px;opacity:.9}
+@media (max-width:760px){.pj-keys{display:none}.porto-hf{width:44px}}
+@media (prefers-reduced-motion:reduce){.porto-jarvis[data-s="listen"] .pj-st{animation:none}}
+@media print{.porto-jarvis,.porto-gate{display:none!important}}
