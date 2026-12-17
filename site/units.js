@@ -59,6 +59,50 @@ const CSS=`.spu{margin-top:8px;min-width:0}
 .spu details.all>summary{font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--peacock);padding:2px 0}
 .spu .gh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron-strong);margin:10px 0 0}
 @media (max-width:520px){.spu .r{grid-template-columns:minmax(0,1fr) 84px}.spu .v{grid-column:1/-1;order:3}}`;
+// ---- cosmic time drawn the Jyotish way: Brahma's own ghadi clock, the yuga wheel of dharma, and the sankalpa ----
+const pt2=(c,deg,r)=>{const a=(deg-90)*Math.PI/180;return [(c+r*Math.cos(a)).toFixed(2),(c+r*Math.sin(a)).toFixed(2)]};
+const sector=(c,d0,d1,r0,r1)=>{const [a,b]=pt2(c,d0,r1),[e,f]=pt2(c,d1,r1),[g,h]=pt2(c,d1,r0),[i,j]=pt2(c,d0,r0),l=d1-d0>180?1:0;
+  return `M${a} ${b}A${r1} ${r1} 0 ${l} 1 ${e} ${f}L${g} ${h}A${r0} ${r0} 0 ${l} 0 ${i} ${j}Z`};
+const SK_MASA=["ચૈત્ર","વૈશાખ","જ્યેષ્ઠ","આષાઢ","શ્રાવણ","ભાદ્રપદ","આશ્વિન","કાર્તિક","માર્ગશીર્ષ","પૌષ","માઘ","ફાલ્ગુન"];
+const SK_TITHI=["પ્રતિપદાયાં","દ્વિતીયાયાં","તૃતીયાયાં","ચતુર્થ્યાં","પંચમ્યાં","ષષ્ઠ્યાં","સપ્તમ્યાં","અષ્ટમ્યાં","નવમ્યાં","દશમ્યાં","એકાદશ્યાં","દ્વાદશ્યાં","ત્રયોદશ્યાં","ચતુર્દશ્યાં"];
+const SK_VAAR=["રવિ","સોમ","ભૌમ","બુધ","ગુરુ","શુક્ર","શનિ"],SK_RITU=["વસંત","ગ્રીષ્મ","વર્ષા","શરદ","હેમંત","શિશિર"];
+// Brahma's day and night as a 60-ghadi dial, the same face as the Vedic clock on this page; 14 Manus fill the daylight half
+function brahmaDial(){let s=`<circle cx="100" cy="100" r="92" fill="var(--surface)" stroke="var(--line)"/>`+
+  `<path d="${sector(100,180,360,78,90)}" fill="color-mix(in srgb,#364fc7 55%,transparent)"/>`;
+  for(let i=0;i<14;i++){const d0=180*i/14,d1=180*(i+1)/14,[x,y]=pt2(100,(d0+d1)/2,84);
+    s+=`<path class="mv" data-i="${i}" d="${sector(100,d0+.6,d1-.6,77,91)}" fill="var(--saffron)"/><text x="${x}" y="${y}" class="mt">${gu(i+1)}</text>`}
+  for(let g=0;g<60;g+=15){const [x,y]=pt2(100,g*6,64);s+=`<text x="${x}" y="${y}" class="gn b">${gu(g)}</text>`}
+  for(let g=0;g<60;g++){const [a,b]=pt2(100,g*6,74),[c,e]=pt2(100,g*6,g%5?72:69);s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="var(--ink-3)" stroke-width="${g%5?.5:1}"/>`}
+  s+=`<text x="100" y="124" class="cl">બ્રહ્માની ઘડી</text><text x="100" y="135" class="cs">Brahma's clock</text>`;
+  s+=`<text x="100" y="1" class="ed">☀ સૃષ્ટિ · his sunrise</text><text x="100" y="200" class="ed">☾ પ્રલય · his night</text>`;
+  s+=`<g class="hand"><line x1="100" y1="110" x2="100" y2="24" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="24" r="3.5" fill="var(--saffron)"/></g><circle cx="100" cy="100" r="5" fill="var(--saffron)"/>`;return s}
+// the mahayuga as dharma, the bull, standing on 4, 3, 2 and 1 legs (Bhagavat 1.17): yugas in the ratio 4 : 3 : 2 : 1
+const YUGA=[["સત્ય","Satya",4],["ત્રેતા","Treta",3],["દ્વાપર","Dwapar",2],["કળિ","Kali",1]],YC=["#e8a33d","#d9772b","#b5532a","#6b3a2a"];
+function yugaWheel(){let s=`<circle cx="100" cy="100" r="92" fill="var(--surface)" stroke="var(--line)"/>`,a=0;
+  YUGA.forEach((y,i)=>{const d=y[2]*36,m=a+d/2,[x,yy]=pt2(100,m,70),[lx,ly]=pt2(100,m,40);
+    s+=`<path d="${sector(100,a+.4,a+d-.4,54,90)}" fill="${YC[i]}" opacity=".88"/><text x="${x}" y="${yy}" class="yn">${y[0]}</text><text x="${lx}" y="${ly}" class="yl">${"ǀ".repeat(y[2])}</text>`;a+=d});
+  s+=`<text x="100" y="122" class="cl">ચતુર્યુગ</text><text x="100" y="133" class="cs">legs of dharma</text>`;
+  s+=`<g class="hand"><line x1="100" y1="110" x2="100" y2="14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="14" r="3.5" fill="#fff" stroke="var(--ink)"/></g><circle cx="100" cy="100" r="5" fill="var(--ink)"/>`;return s}
+const COSMO_CSS=`.spu .cosmo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:8px 0 4px}
+.spu .cosmo figure{margin:0;text-align:center}.spu .cosmo svg{width:100%;max-width:230px;height:auto;overflow:visible}
+.spu .cosmo figcaption{font-size:12.5px;color:var(--ink-2);line-height:1.45;text-align:left;margin-top:6px}
+.spu .cosmo figcaption b{color:var(--ink)}
+.spu .cosmo .gn{font:600 9px var(--f-ui);fill:var(--ink-3);text-anchor:middle;dominant-baseline:central}.spu .cosmo .gn.b{fill:var(--ink);font-size:11px}
+.spu .cosmo .mt{font:700 7px var(--f-ui);fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.spu .cosmo .cl{font:700 10px var(--f-read);fill:var(--ink);text-anchor:middle}.spu .cosmo .cs{font:9px var(--f-ui);fill:var(--ink-3);text-anchor:middle}
+.spu .cosmo .ed{font:600 8.5px var(--f-ui);fill:var(--ink-2);text-anchor:middle;dominant-baseline:central}
+.spu .cosmo .yn{font:700 10.5px var(--f-ui);fill:#fff;text-anchor:middle;dominant-baseline:central}.spu .cosmo .yl{font:700 12px var(--f-ui);fill:#8a5a2b;text-anchor:middle;dominant-baseline:central;letter-spacing:1px}
+.spu .cosmo .mv{opacity:.22}.spu .cosmo .mv.past{opacity:.6}.spu .cosmo .mv.now{opacity:1;stroke:var(--ink);stroke-width:1.2}
+.spu .cosmo .wide{grid-column:1/-1}
+.spu .sank{background:color-mix(in srgb,var(--saffron) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--saffron) 30%,transparent);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.75;color:var(--ink)}
+.spu .sank span[title]{border-bottom:1px dotted color-mix(in srgb,var(--saffron) 60%,transparent);cursor:help}
+.spu .sank .t{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron-strong);margin-bottom:2px}
+.spu .facts2{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.5}.spu .facts2 b{color:var(--ink)}
+.spu .strip .c.g-cos i{display:none}
+.spu .strip .c.lead{flex-direction:row;align-items:center;gap:6px}.spu .strip .c.lead svg{width:28px;height:28px;flex:none}
+.spu .strip .c.lead>span{display:flex;flex-direction:column}
+@media (max-width:560px){.spu .cosmo{grid-template-columns:minmax(0,1fr)}}`;
+
 // scroll buttons, and a tap on a unit opens the table at its row
 function wire(el,all,cell){const st=el.querySelector(".strip"),L=el.querySelector(".sw .l"),R=el.querySelector(".sw .r");
   const upd=()=>{L.hidden=st.scrollLeft<4;R.hidden=st.scrollLeft+st.clientWidth>=st.scrollWidth-4};
@@ -71,6 +115,7 @@ function wire(el,all,cell){const st=el.querySelector(".strip"),L=el.querySelecto
 function mount(el,getState,root){
   if(!el)return;root=root||"";
   if(!document.getElementById("spu-css")){const st=document.createElement("style");st.id="spu-css";st.textContent=CSS;document.head.appendChild(st)}
+  if(!document.getElementById("spu-cos")){const st=document.createElement("style");st.id="spu-cos";st.textContent=COSMO_CSS;document.head.appendChild(st)}
   let ENDS=null,T0=0;
   fetch(root+"data/home/tithi_ends.json").then(r=>r.json()).then(j=>{const b=Date.parse(j.base);let a=0;ENDS=j.e.map(d=>b+(a+=d)*60000);T0=j.t0}).catch(()=>{});
   const tithiAt=t=>{if(!ENDS||t<ENDS[0]||t>=ENDS[ENDS.length-1])return null;let lo=0,hi=ENDS.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ENDS[m]>t)hi=m;else lo=m+1}
@@ -80,11 +125,17 @@ function mount(el,getState,root){
   el.classList.add("spu");
   const LAB={brahma:["બ્રહ્મા","Life of Brahma"],kalpa:["કલ્પ","Kalpa"],manu:["મન્વંતર","Manvantara"],maha:["મહાયુગ","Mahayuga"],yuga:["યુગ","Yuga"],samvat:["વિ.સં.","Vikram Samvat"],ayana:["અયન","Ayana"],ritu:["ઋતુ","Ritu"],masa:["માસ","Masa"],paksha:["પક્ષ","Paksha"],tithi:["તિથિ","Tithi"],vaar:["વાર","Vaar"],half:["અહોરાત્રનો ભાગ","Day or night"],prahar:["પ્રહર","Prahar"],muhurta:["મુહૂર્ત","Muhurta"],ghadi:["ઘડી","Ghadi"],pal:["પળ","Pal"],vipal:["વિપળ","Vipal"],prati:["પ્રતિવિપળ","Prativipal"]};
   CHAIN.forEach((c,i)=>LAB["c"+i]=[c[0],c[1]]);
-  el.innerHTML=`<div class="sw"><button class="l" type="button" aria-label="Scroll back" hidden>‹</button><div class="strip" aria-label="Every Vedic time unit now">`+G.map(([g])=>`<span class="gt g-${g}">${{cos:"બ્રહ્માંડ",yr:"વર્ષ",day:"દિવસ",gh:"ઘડીમાં"}[g]}</span>`+ROWS[g].map(id=>`<span class="c g-${g}" data-c="${id}" role="button" tabindex="0"><em>${LAB[id][0]}</em><b>…</b><i></i></span>`).join("")).join("")+`</div><button class="r" type="button" aria-label="Scroll on">›</button></div><p class="hint">Swipe the line for smaller units · tap any one to read about it</p>`+
-    `<details class="all"><summary>બધાં માપ સમજૂતી સાથે · All units, explained</summary><p class="sub">From the life of Brahma down to the paramanu. Each bar shows how far through that unit we are.</p>`+
-    G.map(([g,t])=>`<div class="gh">${t}</div><div>${ROWS[g].map(id=>`<div class="r" data-r="${id}"><div class="n"></div><div class="v"></div><div><div class="bar"><i></i></div><div class="k"></div></div></div>`).join("")}${g==="gh"?`<div class="r"><div class="n"><b>ત્રુટિ → પરમાણુ</b><small>Truti to paramanu</small></div><div class="v">${TINY.map(x=>`${x[0]} ${x[1]} = ${hu(x[3])} (${x[2]})`).join("<br>")}<small>Too quick to count on a screen: a screen redraws about every 16 ms, which is ${gu(34)} truti.</small></div><div></div></div>`:""}</div>`).join("")+
+  const COSMO_HTML=`<div class="cosmo" data-r="bclock">
+  <figure><svg viewBox="-4 -8 208 216" data-bd>${brahmaDial()}</svg><figcaption data-bt></figcaption></figure>
+  <figure><svg viewBox="-4 -4 208 208" data-yw>${yugaWheel()}</svg><figcaption data-yt></figcaption></figure>
+  <div class="wide sank" data-sk></div>
+  <ul class="wide facts2" data-fx></ul></div>`
+;
+  el.innerHTML=`<div class="sw"><button class="l" type="button" aria-label="Scroll back" hidden>‹</button><div class="strip" aria-label="Every Vedic time unit now">`+G.map(([g])=>`<span class="gt g-${g}">${{cos:"બ્રહ્માંડ",yr:"વર્ષ",day:"દિવસ",gh:"ઘડીમાં"}[g]}</span>`+(g==="cos"?`<span class="c g-cos lead" data-c="bclock" role="button" tabindex="0"><svg viewBox="-4 -4 208 208">${brahmaDial().replace(/<text[^>]*>[^<]*<\/text>/g,"")}</svg><span><em>બ્રહ્માની ઘડી</em><b>…</b></span></span>`:"")+ROWS[g].map(id=>`<span class="c g-${g}" data-c="${id}" role="button" tabindex="0"><em>${LAB[id][0]}</em><b>…</b><i></i></span>`).join("")).join("")+`</div><button class="r" type="button" aria-label="Scroll on">›</button></div><p class="hint">Swipe the line for smaller units · tap any one to read about it</p>`+
+    `<details class="all"><summary>બધાં માપ સમજૂતી સાથે · All units, explained</summary><p class="sub">From the life of Brahma down to the paramanu. Cosmic time is drawn the way Jyotish counts it; the smaller units show how far through each one we are.</p>`+
+    G.map(([g,t])=>`<div class="gh">${t}</div>${g==="cos"?COSMO_HTML:""}<div${g==="cos"?" hidden":""}>${ROWS[g].map(id=>`<div class="r" data-r="${id}"><div class="n"></div><div class="v"></div><div><div class="bar"><i></i></div><div class="k"></div></div></div>`).join("")}${g==="gh"?`<div class="r"><div class="n"><b>ત્રુટિ → પરમાણુ</b><small>Truti to paramanu</small></div><div class="v">${TINY.map(x=>`${x[0]} ${x[1]} = ${hu(x[3])} (${x[2]})`).join("<br>")}<small>Too quick to count on a screen: a screen redraws about every 16 ms, which is ${gu(34)} truti.</small></div><div></div></div>`:""}</div>`).join("")+
     `<p class="src">Units and ratios: Shrimad Bhagavat 3.11 (2 paramanu = 1 anu … 15 laghu = 1 ghadi, 2 ghadi = 1 muhurta). Yugas, manvantaras and the kalpa: Surya Siddhanta 1 and the Puranas, counting Kali yuga from 18 Feb 3102 BCE. Ayana and ritu follow the sidereal (Lahiri) sun; ghadi, pal and vipal count from sunrise at the place shown.</p></details>`;
-  const cell={},all=el.querySelector("details.all");el.querySelectorAll("[data-r]").forEach(r=>{const id=r.dataset.r,ch=el.querySelector(`[data-c="${id}"]`);
+  const cell={},all=el.querySelector("details.all");el.querySelectorAll("[data-r]").forEach(r=>{const id=r.dataset.r,ch=el.querySelector(`[data-c="${id}"]`);if(id==="bclock")return;
     cell[id]={n:r.querySelector(".n"),v:r.querySelector(".v"),b:r.querySelector(".bar i"),k:r.querySelector(".k"),chip:ch,cb:ch.querySelector("b"),ci:ch.querySelector("i"),open:false,last:{}}});
   all.addEventListener("toggle",()=>{for(const id in cell){cell[id].open=all.open;cell[id].last.n=cell[id].last.v=cell[id].last.w=cell[id].last.k=undefined}});
   wire(el,all,cell);
@@ -119,6 +170,31 @@ function mount(el,getState,root){
       put("paksha",nm("પક્ષ","Paksha · fortnight"),`${sud?"સુદ (શુક્લ)":"વદ (કૃષ્ણ)"}<small>${sud?"Sud, the waxing moon":"Vad, the waning moon"} · day ${d} of 15</small>`,(d-1+tf)/15,`${d} / 15`,`${sud?"સુદ":"વદ"} ${gu(d)}`);
       put("tithi",nm("તિથિ","Tithi · lunar day"),`${sud?"સુદ":"વદ"} ${tname}<small>${ti?`ends ${new Date(ti.end).toLocaleString("en-IN",{weekday:"short",hour:"numeric",minute:"2-digit"})}; it began ${new Date(ti.start).toLocaleString("en-IN",{weekday:"short",hour:"numeric",minute:"2-digit"})}`:"tithi at sunrise"}</small>`,tf,pct(tf),tname)}
     else ["masa","paksha","tithi"].forEach(id=>put(id,"","…",0,"","…"));
+    // Brahma's clock: this kalpa is Brahma's daytime, 30 of his 60 ghadi; one Brahma-ghadi = 14.4 crore years
+    const fK=inKalpa/4.32e9,bg=fK*30,bgi=Math.floor(bg),bp=(bg-bgi)*60,bpi=Math.floor(bp),bv=Math.floor((bp-bpi)*60),mI=Math.floor(fK*14),kc=Math.floor(k/108000)+1;
+    const lead=el.querySelector('[data-c="bclock"]');if(lead){lead.querySelector("b").textContent=`${gu(bgi)}:${gu(pad(bpi))}:${gu(pad(bv))}`;lead.querySelector(".hand").setAttribute("transform",`rotate(${(bg*6).toFixed(3)} 100 100)`);
+      lead.title=`Brahma's clock: ${bgi} ghadi ${bpi} pal ${bv} vipal since the sunrise of his day, the start of this kalpa`}
+    const co=el.querySelector(".cosmo");
+    if(co&&all.open){co.querySelector("[data-bd] .hand").setAttribute("transform",`rotate(${(bg*6).toFixed(3)} 100 100)`);
+      co.querySelectorAll("[data-bd] .mv").forEach(m=>{const i=+m.dataset.i;m.classList.toggle("past",i<mI);m.classList.toggle("now",i===mI)});
+      co.querySelector("[data-yw] .hand").setAttribute("transform",`rotate(${(inMaha/4.32e6*360).toFixed(3)} 100 100)`);
+      co.querySelector("[data-bt]").innerHTML=`On Brahma's own clock it is <b>${gu(bgi)} ઘડી ${gu(pad(bpi))} પળ ${gu(pad(bv))} વિપળ</b> since his sunrise: late morning of his day. That day is this <b>Shveta Varaha kalpa</b>, 30 ghadi of daylight that hold the 14 Manus (numbered on the saffron arc: six are over); we are in the <b>${ORD(mI+1)}, Vaivasvata</b>. At his sunset comes pralay and a night as long as the day. One of his ghadi is 14.4 crore of our years, one pal 24 lakh, one vipal 40,000.`;
+      co.querySelector("[data-yt]").innerHTML=`A mahayuga of 43,20,000 years runs through four yugas in the ratio 4 : 3 : 2 : 1, as dharma, the bull, stands on four legs, then three, two and one (Bhagavat 1.17). We are in <b>Kali yuga, year ${Math.floor(k+1).toLocaleString("en-IN")}</b>, its <b>${ORD(kc)} charan</b> (quarter), in the ${ORD(28)} mahayuga of this manvantara. The Surya Siddhanta starts Kali when the mean Sun, Moon and planets met at 0° Mesha, 18 Feb 3102 BCE; <b>${Math.floor((t-KALI)/864e5).toLocaleString("en-IN")} days</b> have passed since, the Kali ahargana that Siddhanta astronomers count from.`;
+      const sudX=tn&&tn<=15,dX=tn?(tn<=15?tn:tn-15):0,tLoc=!tn?"":tn===15?"પૂર્ણિમાયાં":tn===30?"અમાવાસ્યાયાં":SK_TITHI[dX-1];
+      const W=(g,e)=>`<span title="${e}">${g}</span>`;
+      co.querySelector("[data-sk]").innerHTML=`<span class="t">સંકલ્પ · Where we are, as a puja sankalpa says it</span>`+[
+        W("અદ્ય બ્રહ્મણો","today, in Brahma's life"),W("દ્વિતીયે પરાર્ધે","in the second half of his 100 years: he is in his 51st year"),W("શ્વેતવારાહકલ્પે","in the Shveta Varaha kalpa, his present day"),
+        W("વૈવસ્વતમન્વંતરે","in the 7th manvantara, of Vaivasvata Manu"),W("અષ્ટાવિંશતિતમે યુગે","in the 28th mahayuga"),W(`કલિયુગે ${["પ્રથમ","દ્વિતીય","તૃતીય","ચતુર્થ"][kc-1]}ચરણે`,`in Kali yuga, its ${ORD(kc)} quarter`),
+        W("જંબૂદ્વીપે ભરતખંડે","on Jambudvipa, in Bharata-khanda"),S.vs?W(`વિક્રમ સંવત ${gu(S.vs)}`,`in Vikram Samvat ${S.vs}`):"",
+        W(utt?"ઉત્તરાયણે":"દક્ષિણાયને",utt?"in Uttarayan, the Sun's northward half":"in Dakshinayan, the Sun's southward half"),W(`${SK_RITU[ri]} ઋતૌ`,`in ${RITU[ri][1]} ritu`),
+        P?W(`${SK_MASA[P.m]} માસે`,`in the month of ${MON_EN[P.m]}`):"",tn?W(sudX?"શુક્લપક્ષે":"કૃષ્ણપક્ષે",sudX?"in the bright half (sud)":"in the dark half (vad)"):"",
+        tn?W(`${tLoc} તિથૌ`,`on tithi ${dX} of the ${sudX?"sud":"vad"} half`):"",W(`${SK_VAAR[(S.day||now).getDay()]}વાસરે`,"on this weekday")].filter(Boolean).join(" ")+
+        ` …<br><small style="color:var(--ink-3);font-size:11.5px">These words open every puja's sankalpa: they place this very moment in Brahma's life, his day, the Manu, the yuga, the year, the season, the month and the tithi. Hover or tap a phrase for its meaning.</small>`;
+      co.querySelector("[data-fx]").innerHTML=[
+        `A whole human life of 100 years is <b>1/400 of a Brahma-vipal</b>, far less than the blink of his eye.`,
+        `All recorded history, about 5,000 years, is <b>⅛ of a Brahma-vipal</b>; the whole of Kali yuga is <b>about 11 vipal</b> on his clock.`,
+        `Brahma is in his <b>51st year</b>: the first parardha of 50 years is complete and this is the first day of the second (Bhagavat 3.11). His 100 years are 311.04 trillion of ours.`].map(x=>`<li>${x}</li>`).join("")}
+
     return S}
   let S=null;
   function frame(){const now=new Date(),t=+now;
