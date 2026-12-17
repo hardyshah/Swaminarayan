@@ -77,7 +77,7 @@ body.spc-picking *{cursor:crosshair!important}.spc-pickhov{outline:2px dashed va
 function css(){if(document.getElementById("spcollab-css"))return;const s=document.createElement("style");s.id="spcollab-css";s.textContent=CSS;document.head.appendChild(s)}
 
 async function boot(){
-  try{if(!window.SPC_CONFIG)await load("site/collab/config.js?v=2");if(!window.SPC)await load("site/collab/store.js?v=2");S=window.SPC;await S.whenReady()}catch(e){console.warn("collab layer unavailable",e);return}
+  try{if(!window.SPC_CONFIG)await load("site/collab/config.js?v=2");if(!window.SPC)await load("site/collab/store.js?v=3");S=window.SPC;await S.whenReady()}catch(e){console.warn("collab layer unavailable",e);return}
   css();SETTINGS=await S.getSettings().catch(()=>S.DEFAULT_SETTINGS);SESSION=await S.session().catch(()=>null);
   const page=window.SPC_PAGE||"";
   // members-only gate (soft: hides pages from visitors who are not signed in) and maintenance mode

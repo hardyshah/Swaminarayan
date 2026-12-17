@@ -283,7 +283,8 @@ function Live(){
   return{
     mode:"live",
     async ready(){await loadLib();if(!sb){sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-      sb.auth.onAuthStateChange(async(ev,s)=>{cachedProfile=null;if(ev==="PASSWORD_RECOVERY")emit("recovery",true);emit("auth",s?await this.session():null)})}return this},
+      /* never await Supabase calls inside this callback (supabase-js holds a lock there): defer them */
+      sb.auth.onAuthStateChange((ev,s)=>{cachedProfile=null;if(ev==="PASSWORD_RECOVERY")emit("recovery",true);setTimeout(async()=>{try{emit("auth",s?await this.session():null)}catch(e){}},0)})}return this},
     client(){return sb},
     async session(){const u=await user();if(!u)return null;const p=await profile();
       return{user:{id:u.id,email:u.email,phone:u.phone?"+"+String(u.phone).replace(/^\+/,""):(u.user_metadata&&u.user_metadata.phone)||""},profile:p,verified:{email:!!u.email_confirmed_at,phone:!!u.phone_confirmed_at}}},
