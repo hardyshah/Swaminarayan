@@ -32,6 +32,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             python3 -X faulthandler tools/studio/analyze.py --limit 2 --workers 1
+            rm -f data/audio/music/*.json && git checkout -- data/audio/music
+            python3 -X faulthandler tools/studio/analyze.py --limit 2 --workers 2
           else
             python3 tools/studio/analyze.py --limit "${{ github.event.inputs.limit || '250' }}" --workers 4 --minutes 240
           fi

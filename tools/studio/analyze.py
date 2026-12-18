@@ -391,7 +391,9 @@ def main():
             if a.minutes and time.time() - start > a.minutes * 60:
                 break
         flush(); print(f"done {done} in {time.time() - start:.0f}s"); return
-    with ProcessPoolExecutor(a.workers) as ex:
+    import multiprocessing
+    # spawn, not fork: forked workers crash on GitHub's runners once numba/onnxruntime threads exist
+    with ProcessPoolExecutor(a.workers, mp_context=multiprocessing.get_context("spawn")) as ex:
         it = iter(jobs); futs = set()
         def submit():
             if a.minutes and time.time() - start > a.minutes * 60:
