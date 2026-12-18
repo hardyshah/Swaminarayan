@@ -1,0 +1,50 @@
+name: Bhajan music analysis
+# Listens to the next BhaktiSound tracks that have no music details yet (Sa, raag, taal, instruments, sargam)
+# and commits the numbers to data/audio/music/. About 250 tracks a day until all are done, then only new ones.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Tracks to analyse in this run'
+        default: '250'
+  pull_request:
+    paths:
+      - tools/studio/**
+      - .github/workflows/music.yml
+permissions:
+  contents: write
+concurrency: music-analysis
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: sudo apt-get install -y ffmpeg >/dev/null
+      - run: pip install librosa soundfile onnxruntime huggingface_hub
+      - run: python3 tools/studio/theory.py
+      - name: Analyse
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 tools/studio/analyze.py --limit 2 --workers 2
+          else
+            python3 tools/studio/analyze.py --limit "${{ github.event.inputs.limit || '250' }}" --workers 4 --minutes 240
+          fi
+      - name: Summary
+        run: python3 -c "import json;d=json.load(open('data/audio/music/index.json'));print(f\"**{d['tracks']} tracks analysed** (updated {d['built']})\")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit if anything changed
+        if: github.event_name != 'pull_request'
+        run: |
+          git add data/audio/music data/audio/theory.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add music details for more bhajans"
+          git pull --rebase
+          git push
