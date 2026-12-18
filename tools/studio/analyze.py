@@ -383,6 +383,14 @@ def main():
         save(idx_path, idx)
         pending.clear()
 
+    if a.workers <= 1:  # in-process, one at a time: clearer errors (used by the pull-request check)
+        for j in jobs:
+            aid, fname, rec, secs = do_track(j)
+            pending.setdefault(aid, {})[fname] = rec; done += 1
+            print(f"[{done}/{len(jobs)}] a{aid} {fname[:18]} {secs:.0f}s {rec.get('err') or (rec['sa']['west'], rec['raags'][0][0], rec['bpm'])}", flush=True)
+            if a.minutes and time.time() - start > a.minutes * 60:
+                break
+        flush(); print(f"done {done} in {time.time() - start:.0f}s"); return
     with ProcessPoolExecutor(a.workers) as ex:
         it = iter(jobs); futs = set()
         def submit():

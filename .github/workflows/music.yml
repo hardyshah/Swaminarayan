@@ -31,7 +31,7 @@ jobs:
       - name: Analyse
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python3 tools/studio/analyze.py --limit 2 --workers 2
+            python3 -X faulthandler tools/studio/analyze.py --limit 2 --workers 1
           else
             python3 tools/studio/analyze.py --limit "${{ github.event.inputs.limit || '250' }}" --workers 4 --minutes 240
           fi
