@@ -93,6 +93,29 @@ body.playing main{padding-bottom:140px}
 .hidden{display:none!important}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--ink-3);font-size:13px}footer p{margin:0 0 6px;max-width:80ch}
 body.playing footer{padding-bottom:130px}
+/* the player sits above the floating buttons: lift PORTO, the dock and the Today toast while it shows */
+.player{z-index:99}
+/* on phones the site's bottom tab bar (site/nav.js .spg-tabs) is fixed at the bottom: sit the player just above it */
+body:has(.spg-tabs) .player{bottom:var(--tabh,0px)}
+body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-toast,.rd-say,.sp-sb,.sp-lb){margin-bottom:var(--plh,72px)!important}
+.player .ctl button:disabled{opacity:.4}
+.player .ctl .on{background:var(--saffron-soft);border-color:var(--saffron)}
+/* controls inside the album view */
+.deck{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,var(--saffron-soft),var(--surface) 70%)}
+.deck .now{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.deck .now b{font-size:16px}.deck .now small{color:var(--ink-3)}
+.deck .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.deck .row+.row{margin-top:8px}
+.deck .rb{min-width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:15px;padding:0 10px;color:var(--ink)}
+.deck .rb:hover{background:var(--sunk)}.deck .rb.big{min-width:52px;height:52px;font-size:20px;background:var(--saffron);border-color:var(--saffron);color:#fff}
+.deck .rb[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.deck .seek{flex:1 1 240px;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.deck input[type=range]{accent-color:var(--saffron)}.deck .seek input{flex:1}
+.deck label{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink-2)}
+.deck select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--surface);color:var(--ink)}
+.tr li{grid-template-columns:34px minmax(0,1fr) auto auto}
+.tr .mi{border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:12.5px;padding:2px 9px;cursor:pointer;color:var(--peacock);white-space:nowrap}
+.tr .mi:hover{background:var(--peacock-soft)}.tr .mi.has{border-color:var(--peacock)}
+.mxd{margin-top:14px;border-top:2px solid var(--saffron);padding-top:6px}
 @media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vh .cv{width:96px}.hero .om{font-size:120px}}
 </style>
 </head>
@@ -105,6 +128,7 @@ body.playing footer{padding-bottom:130px}
     <a href="kaal-patrak/">Kaal Patrak</a>
     <a href="vicharan/">Vicharan</a>
     <a class="on" href="audio.html">Audio</a>
+    <a href="studio.html">Studio</a>
     <a href="vachanamrut-concordance/">Vachanamrut</a>
     <a href="vachanamrut-concordance/library.html">Library</a>
     <a href="vachanamrut-concordance/live.html">Live</a>
@@ -141,12 +165,13 @@ body.playing footer{padding-bottom:130px}
 <div class="player hidden" id="player" role="region" aria-label="Player">
   <div class="in">
     <div class="now"><b id="pT"></b><small id="pA"></small></div>
-    <div class="ctl"><button id="prev" aria-label="Previous">⏮</button><button id="pp" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button></div>
+    <div class="ctl"><button id="shuf" aria-label="Shuffle" title="Shuffle">🔀</button><button id="prev" aria-label="Previous">⏮</button><button id="pp" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button><button id="rep" aria-label="Repeat" title="Repeat">🔁</button></div>
     <div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
   </div>
   <audio id="au" preload="none"></audio>
 </div>
 
+<script src="site/studio/music.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -170,13 +195,79 @@ function draw(){
 function open(id,scroll){
   const a=D.albums.find(x=>String(x.id)===String(id));if(!a)return;
   const tot=a.t.reduce((s,t)=>s+(t[1]||0),0);
-  $("view").innerHTML=`<div class="vh">${cover(a,"cv")}<div><div class="eyebrow">Album</div><h2>${esc(a.n)}</h2><p>${a.t.length} tracks${tot?" · "+mmss(tot):""}${a.y?" · "+esc(a.y):""}${a.ar.length?" · "+esc(artistNames(a)):""}</p><button class="btn pri" id="playall">▶ Play album</button> <button class="btn" id="close">Close</button></div></div><ol class="tr" id="tr">${a.t.map((t,i)=>`<li data-i="${i}"><span class="n">${i+1}</span><span>${esc(t[0])}</span><span class="d">${t[1]?mmss(t[1]):""}</span></li>`).join("")}</ol>`;
+  $("view").innerHTML=`<div class="vh">${cover(a,"cv")}<div><div class="eyebrow">Album</div><h2>${esc(a.n)}</h2><p>${a.t.length} tracks${tot?" · "+mmss(tot):""}${a.y?" · "+esc(a.y):""}${a.ar.length?" · "+esc(artistNames(a)):""}</p><button class="btn pri" id="playall">▶ Play album</button> <button class="btn" id="close">Close</button> <a class="btn" href="studio.html#a${a.id}/0">🎛 Music studio</a></div></div>
+  <div class="deck" id="deck" role="group" aria-label="Music controls for this album"></div>
+  <ol class="tr" id="tr">${a.t.map((t,i)=>`<li data-i="${i}"><span class="n">${i+1}</span><span>${esc(t[0])}</span><button class="mi" data-mi="${i}" title="Sur, raag, taal, instruments and notation">♪ Music details</button><span class="d">${t[1]?mmss(t[1]):""}</span></li>`).join("")}</ol><div class="mxd hidden" id="mxd"></div>`;
   $("view").classList.remove("hidden");$("view").dataset.id=a.id;
-  $("playall").onclick=()=>play(a,0);$("close").onclick=()=>{$("view").classList.add("hidden");history.replaceState(null,"",location.pathname)};
-  $("tr").onclick=e=>{const li=e.target.closest("li");if(li)play(a,+li.dataset.i)};
-  mark();history.replaceState(null,"","#a"+a.id);
+  $("playall").onclick=()=>play(a,SHUF?Math.floor(Math.random()*a.t.length):0);$("close").onclick=()=>{$("view").classList.add("hidden");history.replaceState(null,"",location.pathname)};
+  $("tr").onclick=e=>{const mi=e.target.closest(".mi");if(mi){e.stopPropagation();showMusic(a,+mi.dataset.mi,true);return}const li=e.target.closest("li");if(li)play(a,+li.dataset.i)};
+  deck();mark();history.replaceState(null,"","#a"+a.id);
+  if(window.SPMusic)SPMusic.album(a.id).then(m=>{$("tr")&&$("tr").querySelectorAll(".mi").forEach(b=>{const r=(m.t||{})[a.t[+b.dataset.mi][2]];if(r&&!r.err)b.classList.add("has")})});
   if(scroll)$("view").scrollIntoView({behavior:"smooth",block:"start"});
 }
+/* ---- music details panel (site/studio/music.js) ---- */
+let MX=null;
+function showMusic(a,i,scroll){
+  const box=$("mxd");if(!box||!window.SPMusic)return;MX={a,i};
+  box.classList.remove("hidden");box.innerHTML=`<p class="count">Loading music details…</p>`;
+  Promise.all([SPMusic.load(),SPMusic.rec(a.id,a.t[i][2]),SPMusic.index()]).then(([T,r,ix])=>{
+    if(!MX||MX.a!==a||MX.i!==i)return;
+    const prog=ix&&ix.tracks?`So far ${ix.tracks.toLocaleString("en-IN")} of ${D.albums.reduce((s,x)=>s+x.t.length,0).toLocaleString("en-IN")} tracks are done.`:"";
+    box.innerHTML=SPMusic.details(r,{title:`${a.t[i][0]} · ${a.n}`,studioHref:`studio.html#a${a.id}/${i}`,progress:prog});
+    SPMusic.bindScript(box,()=>showMusic(a,i,false));
+    if(scroll)box.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+/* ---- the control deck inside the album view: mirrors the audio element ---- */
+let SHUF=false,REP="all",SLEEP=0,sleepT=null;
+try{const st=JSON.parse(localStorage.getItem("au-deck")||"{}");SHUF=!!st.sh;REP=st.rep||"all";if(st.vol!=null)au.volume=st.vol;if(st.rate)au.defaultPlaybackRate=au.playbackRate=st.rate}catch(e){}
+function saveDeck(){try{localStorage.setItem("au-deck",JSON.stringify({sh:SHUF,rep:REP,vol:au.volume,rate:au.playbackRate}))}catch(e){}}
+function deck(){
+  const el=$("deck");if(!el)return;
+  const viewA=D.albums.find(x=>String(x.id)===$("view").dataset.id);
+  const mine=CUR&&viewA&&CUR.a.id===viewA.id;
+  const t=mine?CUR.a.t[CUR.i]:viewA.t[0];
+  el.innerHTML=`<div class="now"><b id="dkT">${esc(t[0])}</b><small id="dkS">${mine?`Track ${CUR.i+1} of ${CUR.a.t.length}`:"Not playing · press ▶ to start"}</small></div>
+  <div class="row">
+    <button class="rb" id="dkPrev" aria-label="Previous track" title="Previous track">⏮</button>
+    <button class="rb" id="dkBack" aria-label="Back 10 seconds" title="Back 10 seconds">−10s</button>
+    <button class="rb big" id="dkPP" aria-label="Play or pause">${mine&&!au.paused?"⏸":"▶"}</button>
+    <button class="rb" id="dkFwd" aria-label="Forward 10 seconds" title="Forward 10 seconds">+10s</button>
+    <button class="rb" id="dkNext" aria-label="Next track" title="Next track">⏭</button>
+    <div class="seek"><span id="dkCur">${mine?mmss(au.currentTime):"0:00"}</span><input id="dkSeek" type="range" min="0" max="1000" value="${mine&&au.duration?au.currentTime/au.duration*1000:0}" aria-label="Seek"><span id="dkDur">${mmss(mine&&au.duration?au.duration:t[1])}</span></div>
+  </div>
+  <div class="row">
+    <label>🔊 <input id="dkVol" type="range" min="0" max="1" step="0.05" value="${au.muted?0:au.volume}" aria-label="Volume" style="width:110px"></label>
+    <button class="rb" id="dkMute" aria-pressed="${au.muted}" title="Mute">🔇</button>
+    <label>Speed <select id="dkRate" aria-label="Speed">${[0.5,0.75,0.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}"${Math.abs(au.playbackRate-r)<.01?" selected":""}>${r}×</option>`).join("")}</select></label>
+    <button class="rb" id="dkShuf" aria-pressed="${SHUF}" title="Shuffle">🔀 Shuffle</button>
+    <label>Repeat <select id="dkRep" aria-label="Repeat"><option value="off"${REP==="off"?" selected":""}>Off</option><option value="all"${REP==="all"?" selected":""}>Album</option><option value="one"${REP==="one"?" selected":""}>This track</option></select></label>
+    <label>Sleep <select id="dkSleep" aria-label="Sleep timer"><option value="0">Off</option>${[10,20,30,45,60].map(m=>`<option value="${m}"${SLEEP===m?" selected":""}>${m} min</option>`).join("")}</select></label>
+    <button class="rb" id="dkMx" title="Sur, raag, taal, instruments and notation">♪ Music details</button>
+    <a class="rb" id="dkSt" href="studio.html#a${viewA.id}/${mine?CUR.i:0}" style="display:inline-flex;align-items:center;text-decoration:none" title="Sing along, change the music, change the voice">🎛 Studio</a>
+  </div>`;
+  const go=f=>()=>{if(!mine){play(viewA,0);return}f()};
+  $("dkPP").onclick=()=>{if(!mine)play(viewA,0);else au.paused?au.play():au.pause()};
+  $("dkPrev").onclick=go(()=>au.currentTime>5?au.currentTime=0:step(-1));
+  $("dkNext").onclick=go(()=>step(1));
+  $("dkBack").onclick=go(()=>au.currentTime=Math.max(0,au.currentTime-10));
+  $("dkFwd").onclick=go(()=>au.currentTime=Math.min(au.duration||1e9,au.currentTime+10));
+  $("dkSeek").oninput=e=>{if(mine&&au.duration)au.currentTime=e.target.value/1000*au.duration};
+  $("dkVol").oninput=e=>{au.volume=+e.target.value;au.muted=false;saveDeck()};
+  $("dkMute").onclick=e=>{au.muted=!au.muted;e.currentTarget.setAttribute("aria-pressed",au.muted)};
+  $("dkRate").onchange=e=>{au.playbackRate=au.defaultPlaybackRate=+e.target.value;au.preservesPitch=true;saveDeck()};
+  $("dkShuf").onclick=e=>{SHUF=!SHUF;e.currentTarget.setAttribute("aria-pressed",SHUF);saveDeck();syncBar()};
+  $("dkRep").onchange=e=>{REP=e.target.value;saveDeck();syncBar()};
+  $("dkSleep").onchange=e=>{SLEEP=+e.target.value;clearTimeout(sleepT);if(SLEEP)sleepT=setTimeout(()=>{au.pause();SLEEP=0;deck()},SLEEP*60000)};
+  $("dkMx").onclick=()=>showMusic(viewA,mine?CUR.i:0,true);
+}
+function step(d){
+  if(!CUR)return;const n=CUR.a.t.length;
+  if(SHUF&&n>1){let j;do j=Math.floor(Math.random()*n);while(j===CUR.i);play(CUR.a,j);return}
+  let j=CUR.i+d;if(j>=n||j<0){if(REP==="all")j=(j+n)%n;else return}
+  play(CUR.a,j);
+}
+function syncBar(){$("shuf")&&$("shuf").classList.toggle("on",SHUF);$("rep")&&($("rep").textContent=REP==="one"?"🔂":"🔁",$("rep").classList.toggle("on",REP!=="off"),$("rep").title="Repeat: "+({off:"off",all:"album",one:"this track"})[REP])}
 function mark(){const tr=$("tr");if(!tr)return;tr.querySelectorAll("li").forEach(li=>li.classList.toggle("on",!!CUR&&String(CUR.a.id)===$("view").dataset.id&&+li.dataset.i===CUR.i))}
 function play(a,i){
   if(i<0||i>=a.t.length)return;
@@ -185,16 +276,32 @@ function play(a,i){
   $("pT").textContent=t[0];$("pA").textContent=`${a.n} · ${i+1} of ${a.t.length}`;
   $("player").classList.remove("hidden");document.body.classList.add("playing");
   if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t[0],artist:artistNames(a)||"BhaktiSound",album:a.n,artwork:a.img?[{src:a.img}]:[]});
-    navigator.mediaSession.setActionHandler("previoustrack",()=>play(a,i-1));navigator.mediaSession.setActionHandler("nexttrack",()=>play(a,i+1));}
-  mark();
+    navigator.mediaSession.setActionHandler("previoustrack",()=>play(a,i-1));navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+    try{navigator.mediaSession.setActionHandler("seekbackward",()=>au.currentTime=Math.max(0,au.currentTime-10));navigator.mediaSession.setActionHandler("seekforward",()=>au.currentTime+=10)}catch(e){}}
+  au.playbackRate=au.defaultPlaybackRate||1;
+  mark();deck();plh();
+  if(MX&&MX.a===a&&!$("mxd").classList.contains("hidden"))showMusic(a,i,false);
 }
 $("pp").onclick=()=>au.paused?au.play():au.pause();
 $("prev").onclick=()=>CUR&&(au.currentTime>5?au.currentTime=0:play(CUR.a,CUR.i-1));
-$("next").onclick=()=>CUR&&play(CUR.a,CUR.i+1);
-au.onplay=()=>$("pp").textContent="⏸";au.onpause=()=>$("pp").textContent="▶";
-au.onended=()=>CUR&&play(CUR.a,CUR.i+1);
-au.ontimeupdate=()=>{$("cur").textContent=mmss(au.currentTime);if(au.duration){$("dur").textContent=mmss(au.duration);$("seek").value=au.currentTime/au.duration*1000}};
-au.onerror=()=>{if(CUR){$("pA").textContent="This track could not be loaded from BhaktiSound. Skipping…";setTimeout(()=>play(CUR.a,CUR.i+1),1500)}};
+$("next").onclick=()=>step(1);
+$("shuf").onclick=()=>{SHUF=!SHUF;saveDeck();syncBar();$("dkShuf")&&$("dkShuf").setAttribute("aria-pressed",SHUF)};
+$("rep").onclick=()=>{REP={off:"all",all:"one",one:"off"}[REP];saveDeck();syncBar();$("dkRep")&&($("dkRep").value=REP)};
+syncBar();
+au.onplay=()=>{$("pp").textContent="⏸";$("dkPP")&&$("view").dataset.id===String(CUR&&CUR.a.id)&&($("dkPP").textContent="⏸")};
+au.onpause=()=>{$("pp").textContent="▶";$("dkPP")&&($("dkPP").textContent="▶")};
+au.onended=()=>{if(!CUR)return;if(REP==="one"){au.currentTime=0;au.play();return}step(1)};
+au.ontimeupdate=()=>{$("cur").textContent=mmss(au.currentTime);if(au.duration){$("dur").textContent=mmss(au.duration);$("seek").value=au.currentTime/au.duration*1000}
+  if(CUR&&$("dkSeek")&&$("view").dataset.id===String(CUR.a.id)){$("dkCur").textContent=mmss(au.currentTime);if(au.duration){$("dkDur").textContent=mmss(au.duration);$("dkSeek").value=au.currentTime/au.duration*1000}}};
+function plh(){const tb=document.querySelector(".spg-tabs"),th=tb&&getComputedStyle(tb).display!=="none"?tb.offsetHeight:0;
+  document.documentElement.style.setProperty("--tabh",th+"px");document.documentElement.style.setProperty("--plh",($("player").offsetHeight||72)+"px")}
+addEventListener("resize",plh);
+/* keyboard: space play/pause, ← → 10 s, Shift+← → track (not while typing) */
+addEventListener("keydown",e=>{if(!CUR||e.target.closest("input,select,textarea,[contenteditable]")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key===" "){e.preventDefault();au.paused?au.play():au.pause()}
+  else if(e.key==="ArrowRight"){e.preventDefault();e.shiftKey?step(1):au.currentTime+=10}
+  else if(e.key==="ArrowLeft"){e.preventDefault();e.shiftKey?play(CUR.a,CUR.i-1):au.currentTime=Math.max(0,au.currentTime-10)}});
+au.onerror=()=>{if(CUR){$("pA").textContent="This track could not be loaded from BhaktiSound. Skipping…";setTimeout(()=>step(1),1500)}};
 $("seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 $("q").oninput=filter;$("ar").onchange=filter;
 $("more").onclick=()=>{SHOWN+=60;draw()};
@@ -205,7 +312,7 @@ fetch("data/audio/bhaktisound.json").then(r=>{if(!r.ok)throw 0;return r.json()})
   $("ar").innerHTML+=Object.entries(d.artists).sort((x,y)=>x[1].localeCompare(y[1])).map(([id,nm])=>`<option value="${esc(id)}">${esc(nm)}</option>`).join("");
   $("built").textContent=d.built?`List last refreshed ${d.built}.`:"";
   filter();
-  const m=location.hash.match(/^#a(.+)$/);if(m)open(decodeURIComponent(m[1]),true);
+  const m=location.hash.match(/^#a([^/]+)(?:\/(\d+))?$/);if(m){open(decodeURIComponent(m[1]),true);if(m[2]!=null){const a=D.albums.find(x=>String(x.id)===m[1]);if(a)showMusic(a,+m[2],false)}}
 }).catch(()=>{
   $("tools").classList.add("hidden");
   $("grid").innerHTML=`<div class="card empty" style="grid-column:1/-1">The audio list is being built and will appear here shortly. Meanwhile you can listen on <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a>.</div>`;
