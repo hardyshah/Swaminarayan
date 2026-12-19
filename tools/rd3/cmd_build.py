@@ -16,6 +16,7 @@ C = os.path.join(ROOT, "vachanamrut-concordance", "data")
 
 PAGES = [  # (path, English, Gujarati, keywords)
     ("index.html", "Today · home", "આજ", "home tithi ghadi choghadiya history"),
+    ("start.html", "Start here · how to use the site", "શરૂઆત", "guide tutorial help how to use introduction"),
     ("vedic-time.html", "Vedic time", "વૈદિક સમય", "ghadi pal vipal clock yuga"),
     ("panchang.html", "Panchang", "પંચાંગ", "tithi nakshatra yoga karana"),
     ("solar-system.html", "Solar system", "સૂર્યમંડળ", "planets jyotish 3d sky"),
