@@ -141,3 +141,16 @@ Settings live in the `settings` row with key `bhajans` (all optional):
 The free plan stores 1 GB of files in total, so `quotaMB` × members should stay under that or move to a paid plan.
 
 Tests: `python3 supabase/tests/bhajans_rls_test.py` runs 50 permission checks against a plain local PostgreSQL 16.
+
+## PORTO smart answers (optional)
+
+PORTO, the assistant on every page (`site/porto/porto.js`), works without any server: it reads pages aloud,
+opens and reads the books, finds references in the books, kirtans and bhajans, and takes feedback.
+To let it also understand questions in any language and answer in that language, deploy the edge function:
+
+1. `supabase functions deploy porto --no-verify-jwt` (visitors who are not signed in can ask too; the function limits each visitor to 12 questions a minute).
+2. `supabase secrets set ANTHROPIC_API_KEY=<your key> ALLOWED_ORIGIN=https://hardyshah.github.io`
+   (get a key at https://console.anthropic.com; each question costs a fraction of a US cent).
+3. In `site/collab/config.js` set `portoAI: true` (the Supabase URL and anon key must be filled in too).
+
+Questions, the first part of the page text and the book passages PORTO found are sent to the function, and from it to Anthropic's API, to write the answer. Nothing else about the visitor is sent.

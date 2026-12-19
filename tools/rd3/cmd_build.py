@@ -38,6 +38,7 @@ PAGES = [  # (path, English, Gujarati, keywords)
     ("play/", "Satsang Play · games", "સત્સંગ રમત", "quiz games kids"),
     ("news.html", "News and utsavs", "સમાચાર", "news utsav ekadashi events"),
     ("audio.html", "Bhajan and Kirtan audio", "ભજન કીર્તન", "bhajan kirtan dhun audio"),
+    ("studio.html", "Music studio", "સંગીત સ્ટુડિયો", "studio sur raag taal tabla harmonium record voice karaoke notation sargam"),
     ("mindmap.html", "Sampraday mindmap", "સંપ્રદાય", "resources diocese kalupur vadtal"),
     ("login.html", "Sign in", "પ્રવેશ", "login member"),
 ]
