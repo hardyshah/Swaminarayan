@@ -76,6 +76,13 @@ function brahmaDial(){let s=`<circle cx="100" cy="100" r="92" fill="var(--surfac
   s+=`<text x="100" y="124" class="cl">બ્રહ્માની ઘડી</text><text x="100" y="135" class="cs">Brahma's clock</text>`;
   s+=`<text x="100" y="1" class="ed">☀ સૃષ્ટિ · his sunrise</text><text x="100" y="200" class="ed">☾ પ્રલય · his night</text>`;
   s+=`<g class="hand"><line x1="100" y1="110" x2="100" y2="24" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="24" r="3.5" fill="var(--saffron)"/></g><circle cx="100" cy="100" r="5" fill="var(--saffron)"/>`;return s}
+// Brahma's life of 100 years: two parardhas of 50; the needle sits just past the halfway mark
+function lifeDial(){let s=`<circle cx="100" cy="100" r="92" fill="var(--surface)" stroke="var(--line)"/>`+
+  `<path d="${sector(100,.5,179.5,60,90)}" fill="color-mix(in srgb,#7048e8 60%,transparent)"/><path d="${sector(100,180.5,359.5,60,90)}" fill="color-mix(in srgb,#7048e8 14%,transparent)"/>`;
+  for(let y=0;y<100;y+=10){const [a,b]=pt2(100,y*3.6,60),[c,e]=pt2(100,y*3.6,91),[x,yy]=pt2(100,y*3.6,50);s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="var(--surface)" stroke-width="1.2"/><text x="${x}" y="${yy}" class="gn${y%50?"":" b"}">${gu(y)}</text>`}
+  {const [x,y]=pt2(100,90,76),[x2,y2]=pt2(100,270,76);s+=`<text x="${x}" y="${y}" class="yn" style="font-size:9px">પ્રથમ</text><text x="${x2}" y="${y2}" class="yn" style="font-size:9px;fill:var(--ink-2)">દ્વિતીય</text>`}
+  s+=`<text x="100" y="124" class="cl">બ્રહ્માનું આયુષ્ય</text><text x="100" y="135" class="cs">100 years of Brahma</text>`;
+  s+=`<g class="hand"><line x1="100" y1="110" x2="100" y2="14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="14" r="3.5" fill="#7048e8"/></g><circle cx="100" cy="100" r="5" fill="#7048e8"/>`;return s}
 // the mahayuga as dharma, the bull, standing on 4, 3, 2 and 1 legs (Bhagavat 1.17): yugas in the ratio 4 : 3 : 2 : 1
 const YUGA=[["સત્ય","Satya",4],["ત્રેતા","Treta",3],["દ્વાપર","Dwapar",2],["કળિ","Kali",1]],YC=["#e8a33d","#d9772b","#b5532a","#6b3a2a"];
 function yugaWheel(){let s=`<circle cx="100" cy="100" r="92" fill="var(--surface)" stroke="var(--line)"/>`,a=0;
@@ -83,7 +90,7 @@ function yugaWheel(){let s=`<circle cx="100" cy="100" r="92" fill="var(--surface
     s+=`<path d="${sector(100,a+.4,a+d-.4,54,90)}" fill="${YC[i]}" opacity=".88"/><text x="${x}" y="${yy}" class="yn">${y[0]}</text><text x="${lx}" y="${ly}" class="yl">${"ǀ".repeat(y[2])}</text>`;a+=d});
   s+=`<text x="100" y="122" class="cl">ચતુર્યુગ</text><text x="100" y="133" class="cs">legs of dharma</text>`;
   s+=`<g class="hand"><line x1="100" y1="110" x2="100" y2="14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="14" r="3.5" fill="#fff" stroke="var(--ink)"/></g><circle cx="100" cy="100" r="5" fill="var(--ink)"/>`;return s}
-const COSMO_CSS=`.spu .cosmo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:8px 0 4px}
+const COSMO_CSS=`.spu .cosmo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:8px 0 4px}
 .spu .cosmo figure{margin:0;text-align:center}.spu .cosmo svg{width:100%;max-width:230px;height:auto;overflow:visible}
 .spu .cosmo figcaption{font-size:12.5px;color:var(--ink-2);line-height:1.45;text-align:left;margin-top:6px}
 .spu .cosmo figcaption b{color:var(--ink)}
@@ -101,7 +108,7 @@ const COSMO_CSS=`.spu .cosmo{display:grid;grid-template-columns:repeat(2,minmax(
 .spu .strip .c.g-cos i{display:none}
 .spu .strip .c.lead{flex-direction:row;align-items:center;gap:6px}.spu .strip .c.lead svg{width:28px;height:28px;flex:none}
 .spu .strip .c.lead>span{display:flex;flex-direction:column}
-@media (max-width:560px){.spu .cosmo{grid-template-columns:minmax(0,1fr)}}`;
+@media (max-width:900px){.spu .cosmo{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.spu .cosmo{grid-template-columns:minmax(0,1fr)}}`;
 
 // scroll buttons, and a tap on a unit opens the table at its row
 function wire(el,all,cell){const st=el.querySelector(".strip"),L=el.querySelector(".sw .l"),R=el.querySelector(".sw .r");
@@ -126,6 +133,7 @@ function mount(el,getState,root){
   const LAB={brahma:["બ્રહ્મા","Life of Brahma"],kalpa:["કલ્પ","Kalpa"],manu:["મન્વંતર","Manvantara"],maha:["મહાયુગ","Mahayuga"],yuga:["યુગ","Yuga"],samvat:["વિ.સં.","Vikram Samvat"],ayana:["અયન","Ayana"],ritu:["ઋતુ","Ritu"],masa:["માસ","Masa"],paksha:["પક્ષ","Paksha"],tithi:["તિથિ","Tithi"],vaar:["વાર","Vaar"],half:["અહોરાત્રનો ભાગ","Day or night"],prahar:["પ્રહર","Prahar"],muhurta:["મુહૂર્ત","Muhurta"],ghadi:["ઘડી","Ghadi"],pal:["પળ","Pal"],vipal:["વિપળ","Vipal"],prati:["પ્રતિવિપળ","Prativipal"]};
   CHAIN.forEach((c,i)=>LAB["c"+i]=[c[0],c[1]]);
   const COSMO_HTML=`<div class="cosmo" data-r="bclock">
+  <figure><svg viewBox="-4 -4 208 208" data-ld>${lifeDial()}</svg><figcaption data-lt></figcaption></figure>
   <figure><svg viewBox="-4 -8 208 216" data-bd>${brahmaDial()}</svg><figcaption data-bt></figcaption></figure>
   <figure><svg viewBox="-4 -4 208 208" data-yw>${yugaWheel()}</svg><figcaption data-yt></figcaption></figure>
   <div class="wide sank" data-sk></div>
@@ -177,8 +185,11 @@ function mount(el,getState,root){
     const co=el.querySelector(".cosmo");
     if(co&&all.open){co.querySelector("[data-bd] .hand").setAttribute("transform",`rotate(${(bg*6).toFixed(3)} 100 100)`);
       co.querySelectorAll("[data-bd] .mv").forEach(m=>{const i=+m.dataset.i;m.classList.toggle("past",i<mI);m.classList.toggle("now",i===mI)});
+      const lifeF=(50+fK/2/360)/100; // his day and night = 2 kalpas, his year = 360 of them; we are on day 1 of year 51
+      co.querySelector("[data-ld] .hand").setAttribute("transform",`rotate(${(lifeF*360).toFixed(4)} 100 100)`);
+      co.querySelector("[data-lt]").innerHTML=`<b>Brahma's age (calendar).</b> His life is 100 of his years; the first half, the <b>pratham parardha</b>, is complete. He is in his <b>51st year, on its first day</b>, so the needle sits just past the halfway mark, at ${(lifeF*100).toFixed(5)}%. Each of his years is 360 days and nights, and each day is one kalpa.`;
       co.querySelector("[data-yw] .hand").setAttribute("transform",`rotate(${(inMaha/4.32e6*360).toFixed(3)} 100 100)`);
-      co.querySelector("[data-bt]").innerHTML=`On Brahma's own clock it is <b>${gu(bgi)} ઘડી ${gu(pad(bpi))} પળ ${gu(pad(bv))} વિપળ</b> since his sunrise: late morning of his day. That day is this <b>Shveta Varaha kalpa</b>, 30 ghadi of daylight that hold the 14 Manus (numbered on the saffron arc: six are over); we are in the <b>${ORD(mI+1)}, Vaivasvata</b>. At his sunset comes pralay and a night as long as the day. One of his ghadi is 14.4 crore of our years, one pal 24 lakh, one vipal 40,000.`;
+      co.querySelector("[data-bt]").innerHTML=`<b>Brahma's day (clock).</b> That first day of his 51st year is our kalpa. On Brahma's own clock it is <b>${gu(bgi)} ઘડી ${gu(pad(bpi))} પળ ${gu(pad(bv))} વિપળ</b> since his sunrise: late morning of his day. That day is this <b>Shveta Varaha kalpa</b>, 30 ghadi of daylight that hold the 14 Manus (numbered on the saffron arc: six are over); we are in the <b>${ORD(mI+1)}, Vaivasvata</b>. At his sunset comes pralay and a night as long as the day. One of his ghadi is 14.4 crore of our years, one pal 24 lakh, one vipal 40,000.`;
       co.querySelector("[data-yt]").innerHTML=`A mahayuga of 43,20,000 years runs through four yugas in the ratio 4 : 3 : 2 : 1, as dharma, the bull, stands on four legs, then three, two and one (Bhagavat 1.17). We are in <b>Kali yuga, year ${Math.floor(k+1).toLocaleString("en-IN")}</b>, its <b>${ORD(kc)} charan</b> (quarter), in the ${ORD(28)} mahayuga of this manvantara. The Surya Siddhanta starts Kali when the mean Sun, Moon and planets met at 0° Mesha, 18 Feb 3102 BCE; <b>${Math.floor((t-KALI)/864e5).toLocaleString("en-IN")} days</b> have passed since, the Kali ahargana that Siddhanta astronomers count from.`;
       const sudX=tn&&tn<=15,dX=tn?(tn<=15?tn:tn-15):0,tLoc=!tn?"":tn===15?"પૂર્ણિમાયાં":tn===30?"અમાવાસ્યાયાં":SK_TITHI[dX-1];
       const W=(g,e)=>`<span title="${e}">${g}</span>`;
