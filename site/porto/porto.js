@@ -413,12 +413,14 @@ function buildCap(){if(J.cap)return;const d=document.createElement("div");d.clas
 let AC=null;function beep(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;g.gain.value=.0001;
   o.connect(g);g.connect(AC.destination);const n=AC.currentTime;g.gain.exponentialRampToValueAtTime(.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.18);o.start(n);o.stop(n+.2)}catch(e){}}
 
+// text still hidden by the reveal-on-scroll motion has an empty innerText: fall back to textContent
+const txtOf=el=>(el.innerText.trim()?el.innerText:el.textContent).replace(/\s+/g," ").trim();
 function sections(){const m=document.querySelector("main")||document.body;
   const els=[...m.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,dd,figcaption,[role=heading]")].filter(el=>el.offsetParent!==null&&
     !el.closest(".porto-pan,.porto-bar,.porto-jarvis,.rd-dock,.rd-say,.rd-cmd,.sp-tm,.spg-sheet,.spg-tabs,nav,footer,[aria-hidden='true'],script,style")&&
-    !(el.matches("li")&&el.querySelector("p,li"))&&el.innerText.trim().length>1);
+    !(el.matches("li")&&el.querySelector("p,li"))&&txtOf(el).length>1);
   const out=[];let cur=null;
-  for(const el of els){const isH=/^H[1-4]$/.test(el.tagName)||el.getAttribute("role")==="heading";const txt=el.innerText.replace(/\s+/g," ").trim();
+  for(const el of els){const isH=/^H[1-4]$/.test(el.tagName)||el.getAttribute("role")==="heading";const txt=txtOf(el);
     if(isH){cur={title:txt.slice(0,120),el,parts:[]};out.push(cur)}
     else{if(!cur||cur.parts.length>=40){cur={title:txt.split(/[.।]/)[0].slice(0,80),el,parts:[],auto:true};out.push(cur)}cur.parts.push({el,txt})}}
   return out.filter(s=>s.parts.length||!s.auto)}
