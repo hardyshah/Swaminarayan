@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<script src="vachanamrut-concordance/theme.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vedic Time in the Motion of the Universe</title>
+<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Vedic Time in the Motion of the Universe · Shri Swaminarayan"><meta property="og:description" content="The Vedic clock as the motion of the sky, in 3D: prana and ghadi as the earth turns, tithi as the moon gains on the sun, rashi and the devas' day as the earth goes round, the ayanamsha wobble, the mahayuga return of the grahas, and the manvantara and kalpa beside the galaxy and the universe."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/universe-motion.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
+<meta name="description" content="The Vedic clock as the motion of the sky, in 3D: prana and ghadi as the earth turns, tithi as the moon gains on the sun, rashi and the devas' day as the earth goes round, the ayanamsha wobble, the mahayuga return of the grahas, and the manvantara and kalpa beside the galaxy and the universe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600;700&family=Rasa:wght@400;500;600&family=Shrikhand&display=swap">
+<style>
+:root{
+  --paper:#f3f4ee; --surface:#ffffff; --sunk:#e9ebe3; --ink:#15211f; --ink-2:#55625f; --ink-3:#86918d; --line:#d8dcd1;
+  --saffron:#b9560c; --saffron-strong:#9a4507; --saffron-soft:#f8e2cb; --peacock:#0e5a61; --peacock-soft:#d6e7e6;
+  --good:#2f7d32; --bad:#b3261e;
+  --shadow:0 1px 2px rgba(20,33,31,.06),0 8px 24px rgba(20,33,31,.06);
+  --f-read:"Rasa","Noto Serif Gujarati",Georgia,serif;
+  --f-ui:"Anek Gujarati","Noto Sans Gujarati",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Shrikhand","Anek Gujarati",serif;
+  --r:12px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0e1416; --surface:#151e21; --sunk:#1b262a; --ink:#e6e8e1; --ink-2:#a3aeaa; --ink-3:#71807c; --line:#273439;
+  --saffron:#f0974a; --saffron-strong:#ffb06a; --saffron-soft:#3a2615; --peacock:#6cbcbc; --peacock-soft:#18363a;
+  --good:#7fc783; --bad:#f2958c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0e1416; --surface:#151e21; --sunk:#1b262a; --ink:#e6e8e1; --ink-2:#a3aeaa; --ink-3:#71807c; --line:#273439;
+  --saffron:#f0974a; --saffron-strong:#ffb06a; --saffron-soft:#3a2615; --peacock:#6cbcbc; --peacock-soft:#18363a;
+  --good:#7fc783; --bad:#f2958c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.5;margin:0;-webkit-font-smoothing:antialiased}
+a{color:var(--peacock);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--saffron);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;color:var(--ink);white-space:nowrap;margin-right:auto}.brand:hover{text-decoration:none}
+.brand .gu{font-family:var(--f-display);font-size:24px;color:var(--saffron);line-height:1}
+.brand .en{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.nav{display:flex;gap:2px;flex-wrap:wrap}.nav a{color:var(--ink-2);padding:6px 10px;border-radius:999px;font-size:14px;font-weight:500}
+.nav a:hover{text-decoration:none;background:var(--sunk);color:var(--ink)}.nav a.on{background:var(--ink);color:var(--paper)}
+.theme{border:1px solid var(--line);background:none;border-radius:999px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+main{padding-block:22px 64px}
+.jay{text-align:center;font-family:var(--f-read);font-weight:600;color:var(--saffron-strong);font-size:clamp(17px,3.4vw,22px);margin:4px 0 18px;letter-spacing:.02em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+/* live panel */
+.live{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);overflow:hidden}
+.pan{padding:20px 22px;background:linear-gradient(160deg,var(--saffron-soft),transparent 70%)}
+.eng{padding:20px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.vaar{font-family:var(--f-display);color:var(--saffron);font-size:clamp(30px,6vw,44px);line-height:1.1;margin:6px 0 2px}
+.tithi{font-family:var(--f-read);font-size:clamp(22px,4vw,30px);font-weight:600;line-height:1.2}
+.tithi small{font-family:var(--f-ui);font-size:14px;font-weight:500;color:var(--ink-2);display:block;margin-top:2px}
+.samvat{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:14px;color:var(--ink-2)}
+.pill b{color:var(--ink);font-weight:600}
+.clockrow{display:flex;gap:18px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.dial{width:148px;height:148px;flex:none}
+.ghadi .big{font-family:var(--f-read);font-weight:600;font-size:clamp(30px,6vw,40px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ghadi .lab{font-size:13px;color:var(--ink-2);margin-top:4px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;margin-top:12px}
+.facts dt{color:var(--ink-3)} .facts dd{margin:0;color:var(--ink)}
+.chog{font-weight:600} .chog.g{color:var(--good)} .chog.b{color:var(--bad)}
+.loc{margin-top:12px;font-size:13px;color:var(--ink-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lnk{background:none;border:0;padding:0;color:var(--peacock);cursor:pointer;font-size:13px;text-decoration:underline}
+.wd{font-size:15px;color:var(--ink-2);font-weight:500}
+.date{font-family:var(--f-read);font-size:clamp(24px,4.4vw,32px);font-weight:600;line-height:1.15;margin:4px 0 8px}
+.time{font-family:var(--f-read);font-size:clamp(40px,8vw,58px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:var(--peacock)}
+.time span{font-size:.45em;color:var(--ink-3);margin-left:6px}
+.tz{font-size:13px;color:var(--ink-3);margin-top:6px}
+.go{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--sunk);text-decoration:none}
+/* today in history */
+.sech{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:38px 0 6px}
+.sech h2{margin:0;font-family:var(--f-read);font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.15}
+.sech h2 .gu{display:block;font-family:var(--f-display);font-weight:400;color:var(--saffron);font-size:.78em}
+.daynav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.daynav input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--surface);color:var(--ink)}
+.sub{color:var(--ink-2);margin:0 0 16px;max-width:70ch}
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;overflow:hidden;margin-bottom:16px}
+.feature svg{display:block;width:100%;height:auto}
+.feature .txt{padding:18px 20px;align-self:center}
+.feature h3{font-family:var(--f-read);font-size:26px;margin:4px 0 6px;line-height:1.2}
+.feature p{margin:0;color:var(--ink-2)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col{padding:16px 18px}
+.col h3{font-family:var(--f-read);font-size:21px;margin:0;line-height:1.2}
+.col h3 small{display:block;font-family:var(--f-ui);font-size:13px;font-weight:500;color:var(--ink-3);margin-top:2px}
+.list{list-style:none;margin:12px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.yr{font-variant-numeric:tabular-nums;line-height:1.2}
+.yr b{display:block;font-size:15px;color:var(--saffron-strong)} .yr span{font-size:12px;color:var(--ink-3)}
+.ev{font-family:var(--f-read);font-size:17px;line-height:1.5}
+.ev .m{display:block;font-family:var(--f-ui);font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.tag{display:inline-block;font-family:var(--f-ui);font-size:11.5px;font-weight:600;border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:2px}
+.tag.life{background:var(--saffron-soft);color:var(--saffron-strong)} .tag.vach{background:var(--peacock-soft);color:var(--peacock)}
+.more{margin-top:8px}
+.empty{color:var(--ink-3);font-size:14px;padding:10px 0}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.pg{padding:14px 16px;color:var(--ink);display:block}
+.pg:hover{text-decoration:none;border-color:var(--saffron)}
+.pg b{display:block;font-family:var(--f-read);font-size:19px} .pg span{font-size:13.5px;color:var(--ink-2)}
+.pg .g{font-family:var(--f-display);color:var(--saffron);font-size:15px}
+.ttl{font-family:var(--f-read);font-size:clamp(28px,5.4vw,40px);font-weight:600;line-height:1.15;margin:6px 0 10px}
+.ttl .gu,.h2 .gu{display:block;font-family:var(--f-display);font-weight:400;color:var(--saffron);font-size:.78em}
+.h2{font-family:var(--f-read);font-size:clamp(24px,4.6vw,30px);font-weight:600;line-height:1.15;margin:38px 0 6px}
+.vt{margin-top:16px;overflow:hidden}
+.clkcard{margin-top:16px;padding:20px 18px}
+.rbcard{padding:16px 16px 12px}
+.vh,.vr{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr) minmax(0,1fr)}
+.vh{background:var(--sunk);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.vh div{padding:10px 14px} .vh div:first-child{grid-column:2;color:var(--saffron-strong)} .vh div:last-child{color:var(--peacock)}
+.vr{border-top:1px solid var(--line)} .vr>div{padding:10px 14px}
+.vk{color:var(--ink-2);font-size:14px;font-weight:500}
+.vv{background:color-mix(in srgb,var(--saffron-soft) 45%,transparent);font-family:var(--f-read);font-size:18px;font-weight:600}
+.vs{font-family:var(--f-read);font-size:18px;font-weight:600;color:var(--peacock);font-variant-numeric:tabular-nums}
+.vv small,.vs small{display:block;font-family:var(--f-ui);font-size:12.5px;font-weight:400;color:var(--ink-3);margin-top:2px}
+.vr .big{font-size:22px}
+.tbl{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink-3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.08em;background:var(--sunk)}
+tbody tr:last-child td{border-bottom:0}
+td .en{display:block;font-size:12.5px;color:var(--ink-3)} td b{font-family:var(--f-read);font-size:16px}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+tr.now td{background:var(--saffron-soft)} tr.now td.t{color:var(--ink);font-weight:600}
+.kind{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.kind.fx{background:var(--peacock-soft);color:var(--peacock)} .kind.sn{background:var(--saffron-soft);color:var(--saffron-strong)}
+.sched{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.note{margin-top:28px}
+@media (max-width:640px){.vh{display:none}.vr{grid-template-columns:1fr 1fr}.vk{grid-column:1/-1;padding-bottom:0!important;font-size:13px}.sched{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--ink-3);font-size:13px}
+footer p{margin:0 0 6px;max-width:80ch}
+@media (max-width:760px){.live{grid-template-columns:1fr}.eng{border-left:0;border-top:1px solid var(--line)}.feature,.cols{grid-template-columns:1fr}}
+@media (max-width:420px){.dial{width:120px;height:120px}.pan,.eng{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* panchang page */
+.cite{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;border:1px solid color-mix(in srgb,var(--saffron) 40%,var(--line));background:color-mix(in srgb,var(--saffron-soft) 60%,transparent);color:var(--saffron-strong);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cite:hover{text-decoration:none;border-color:var(--saffron)}
+.cite.tx{background:var(--peacock-soft);color:var(--peacock);border-color:color-mix(in srgb,var(--peacock) 35%,var(--line))}
+.cites{margin:6px 0 12px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.limb{padding:14px 14px 12px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.limb .k{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.limb .g{font-family:var(--f-display);color:var(--saffron);font-size:15px;line-height:1.1}
+.limb .v{font-family:var(--f-read);font-size:21px;font-weight:600;line-height:1.2;margin-top:6px}
+.limb .e{font-size:12.5px;color:var(--ink-2)}
+.limb .f{font-size:12px;color:var(--ink-3);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.limb .bar{height:4px;border-radius:2px;background:var(--sunk);margin:8px 0 4px;overflow:hidden}.limb .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--saffron),var(--peacock))}
+.sky{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;overflow:hidden;margin-top:16px}
+.sky .w{padding:14px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--peacock-soft) 70%,transparent),transparent 70%)}
+.sky svg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+.sky .r{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.sky .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sky input[type=range]{flex:1;min-width:140px;accent-color:var(--saffron)}
+.sky .when{font-family:var(--f-read);font-size:18px;font-weight:600}
+.rd2{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.rd2 dt{color:var(--ink-3)}.rd2 dd{margin:0}.rd2 b{font-family:var(--f-read);font-size:16px}
+.wl .nk{fill:var(--ink-2);font-size:8.6px;font-family:var(--f-ui);text-anchor:middle;dominant-baseline:central}
+.wl .rs{fill:var(--saffron-strong);font-size:10px;font-family:var(--f-ui);text-anchor:middle;dominant-baseline:central;font-weight:600}
+.wl .ln{stroke:var(--line)} .wl .ring{fill:none;stroke:var(--line)}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.exc{padding:18px 20px}
+.exc h3{font-family:var(--f-read);font-size:23px;margin:0 0 2px;line-height:1.2}.exc h3 .gu{font-family:var(--f-display);font-weight:400;color:var(--saffron);font-size:.8em;margin-right:8px}
+.exc .fx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--sunk);border-radius:8px;padding:8px 10px;margin:10px 0;overflow-x:auto}
+.exc p{margin:8px 0;color:var(--ink-2)} .exc p b{color:var(--ink)}
+.names{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.names span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--surface)}
+.names span.on{background:var(--saffron);border-color:var(--saffron);color:#fff}
+.names span small{color:var(--ink-3);margin-left:4px}.names span.on small{color:#fff;opacity:.85}
+.wide{grid-column:1/-1}
+.hep{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center}
+.hep svg{width:100%;height:auto}
+.hep .pl{fill:var(--ink);font-family:var(--f-ui);font-size:12px;text-anchor:middle;dominant-baseline:central;font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.st{padding:14px 16px}.st b{display:block;font-family:var(--f-read);font-size:26px;line-height:1.1;color:var(--saffron-strong)}.st span{font-size:13px;color:var(--ink-2)}
+.yrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.yrs span{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--saffron-soft);color:var(--saffron-strong);font-weight:600}
+.yrs span.past{background:var(--sunk);color:var(--ink-3);font-weight:500}
+.ny{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ny .card{padding:16px 18px}.ny h3{font-family:var(--f-read);margin:0;font-size:21px}.ny .d{font-family:var(--f-read);font-size:24px;font-weight:600;color:var(--peacock);margin:6px 0 2px}
+td.ok{color:var(--good);font-weight:600;white-space:nowrap}
+.srcs{padding:6px 18px 12px}.srcs h3{font-family:var(--f-read);font-size:19px;margin:14px 0 4px}
+.srcs ol{margin:0;padding-left:20px}.srcs li{margin:6px 0;font-size:14.5px;line-height:1.45}.srcs li small{display:block;color:var(--ink-3);font-size:12.5px}
+.honest{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+@media (max-width:900px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}.five .limb:first-child{grid-column:1/-1}}
+@media (max-width:760px){.sky,.ex,.ny{grid-template-columns:minmax(0,1fr)}.sky .r{border-left:0;border-top:1px solid var(--line)}.hep{grid-template-columns:minmax(0,1fr)}.hep svg{max-width:240px;margin:0 auto}.stat{grid-template-columns:minmax(0,1fr)}}
+/* ---- solar-system page ---- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h2,.subh,section{scroll-margin-top:130px}
+.hero{padding:22px 22px 18px;background:linear-gradient(160deg,var(--saffron-soft),transparent 72%)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.honest{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13.5px;cursor:pointer;color:var(--ink-2)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+/* model */
+.model{overflow:hidden}
+.stage{position:relative;height:min(68vh,640px);min-height:380px;background:#060a14;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%}
+.lbls{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:11.5px;line-height:1.15;color:#e9edf5;text-shadow:0 0 3px #000,0 0 6px #000;will-change:transform}
+.lb.pl{font-weight:600;font-size:12.5px}
+.lb.pl small{font-weight:400;opacity:.8;margin-left:4px}
+@media (max-width:520px){.lb.pl small{display:none}}
+.lb.rs{color:#ffc58a;font-size:12px;font-weight:600;text-align:center;transform-origin:0 0}
+.lb.nk{color:#9fd7d2;font-size:10px}
+.lb.st{color:#b9c4dc;font-size:10.5px}
+.lb.ar{color:#ffe08a;font-size:11.5px;font-weight:600}
+.hud{position:absolute;left:10px;top:10px;color:#e9edf5;font-size:13px;line-height:1.35;text-shadow:0 0 4px #000;pointer-events:none;max-width:70%}
+.hud b{font-family:var(--f-read);font-size:19px;display:block;font-variant-numeric:tabular-nums}
+.hud .live{display:inline-block;background:#c8321e;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 8px;margin-right:6px;letter-spacing:.04em}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,16,30,.7);color:#fff;font-size:18px;cursor:pointer}
+.zoom button:hover{background:rgba(40,60,100,.8)}
+.hint{position:absolute;right:10px;bottom:8px;color:#9aa6bf;font-size:11.5px;pointer-events:none;text-shadow:0 0 3px #000}
+.ctl{display:grid;gap:10px;padding:12px 14px;border-top:1px solid var(--line);background:var(--sunk)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>label:not(.chk),.row .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;min-width:64px}
+.row input[type=range]{flex:1;min-width:140px;max-width:340px;accent-color:var(--saffron)}
+.row select,.row input[type=datetime-local]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--surface);color:var(--ink);max-width:100%}
+.row .val{font-family:var(--f-read);font-weight:600;font-size:16px;min-width:110px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--surface);cursor:pointer}
+.chk input{accent-color:var(--saffron)}
+.btn.on{background:var(--saffron);border-color:var(--saffron);color:#fff}
+.nowgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:14px;margin-top:14px;align-items:start}
+.limbs{padding:14px 16px}
+.limbs dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:8px 0 0;font-size:14.5px}
+.limbs dt{color:var(--ink-3)}.limbs dd{margin:0}.limbs dd b{font-family:var(--f-read);font-size:17px}
+.bar2{height:5px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:3px;max-width:180px}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--saffron),var(--peacock))}
+.gt td,.gt th{padding:6px 10px;font-size:14px}
+.gt td b{font-family:var(--f-read);font-size:15.5px}
+.vk{font-size:11.5px;font-weight:700;border-radius:999px;padding:0 7px;background:var(--saffron-soft);color:var(--saffron-strong);margin-left:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.views .card{padding:14px 16px;font-size:14.5px;color:var(--ink-2)}
+.views h3{margin:0 0 4px;font-family:var(--f-read);font-size:19px;color:var(--ink)}
+.views .gu{font-family:var(--f-display);color:var(--saffron);font-size:15px;display:block}
+/* dhruva + galaxy */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.pn{padding:16px 18px}
+.pn h3{margin:0 0 4px;font-family:var(--f-read);font-size:21px}
+.pn p{font-size:14.5px;color:var(--ink-2);margin:6px 0}
+.pn svg{display:block;width:100%;height:auto;max-width:440px;margin:6px auto;background:#060a14;border-radius:10px}
+.pn .read{font-family:var(--f-read);font-size:17px;font-weight:600;margin:6px 0}
+.pn input[type=range]{width:100%;accent-color:var(--saffron)}
+.pn ul{margin:6px 0;padding-left:18px;font-size:14.5px;color:var(--ink-2)}
+.pn li{margin:4px 0}
+@keyframes gal{to{transform:rotate(-360deg)}}
+.galsun{animation:gal 46s linear infinite;transform-origin:200px 200px}
+/* classes */
+.today{padding:16px 18px;margin-top:12px;border-left:4px solid var(--saffron)}
+.today h3{margin:2px 0 6px;font-family:var(--f-read);font-size:24px;line-height:1.2}
+.today h3 .gu{display:block;font-family:var(--f-display);font-weight:400;color:var(--saffron);font-size:.72em}
+.lesson p{margin:6px 0;font-size:15.5px;color:var(--ink);font-family:var(--f-read);line-height:1.55}
+.tasks{display:grid;gap:8px;margin:10px 0 4px}
+.task{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;background:var(--sunk);border-radius:10px;padding:9px 12px;font-size:14.5px}
+.task input{width:19px;height:19px;margin-top:2px;accent-color:var(--saffron)}
+.task.done{opacity:.65}.task.done .q{text-decoration:line-through}
+.task details{margin-top:4px;font-size:13.5px;color:var(--ink-2)}.task summary{cursor:pointer;color:var(--peacock);font-size:13px}
+.task .tg{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron-strong);display:block}
+.prog{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:14px;color:var(--ink-2)}
+.prog .bar2{flex:1;max-width:320px;height:8px}
+.weeks{display:grid;gap:10px;margin-top:12px}
+.wk{padding:4px 16px 10px}
+.wk>h3{font-family:var(--f-read);font-size:19px;margin:12px 0 4px}
+.wk details{border-top:1px solid var(--line);padding:8px 0}
+.wk summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;font-size:15px;list-style:none}
+.wk summary::-webkit-details-marker{display:none}
+.wk summary .n{font-variant-numeric:tabular-nums;color:var(--saffron-strong);font-weight:700;min-width:48px;font-size:13px}
+.wk summary .ok{margin-left:auto;font-size:12px;color:var(--good);white-space:nowrap}
+.wk summary small{color:var(--ink-3);margin-left:6px}
+.wk details[open] summary{font-weight:600}
+.tier{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tier.t1{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.tier.t3{background:var(--saffron-soft);color:var(--saffron-strong)}
+/* rules */
+.rules{padding:6px 18px 14px}
+.rules h3{font-family:var(--f-read);font-size:20px;margin:16px 0 4px;color:var(--saffron-strong)}
+.rules ol{margin:0;padding-left:22px}
+.rules li{margin:5px 0;font-size:15px;line-height:1.5}
+.rules li b{font-family:var(--f-read);font-size:16px}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.subh{font-family:var(--f-read);font-size:22px;margin:30px 0 2px}
+@media (max-width:860px){.nowgrid,.two,.views{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.stage{height:62vh}.row>label:not(.chk),.row .k{min-width:0;width:100%}.hud{font-size:12px}.hud b{font-size:16px}}
+@media print{.top,.sp-lb,.sp-sb,.sp-tb,.sp-aura,footer,.jay,main>*:not(#rulesWrap){display:none!important}body{background:#fff!important}#rulesWrap .dl{display:none}.rules{box-shadow:none;border:0}}
+.hidden{display:none!important}
+/* ---- universe-motion page ---- */
+.tg{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;vertical-align:1px}
+.tg.sh{background:var(--saffron-soft);color:var(--saffron-strong)}
+.tg.ga{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.tg.sci{background:var(--peacock-soft);color:var(--peacock)}
+.tg.co{background:var(--sunk);color:var(--ink-2);border:1px solid var(--line)}
+.lvls{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--sunk);scrollbar-width:thin}
+.lvls button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 11px;cursor:pointer;text-align:left;line-height:1.2;color:var(--ink-2)}
+.lvls button b{display:block;font-family:var(--f-read);font-size:15px;color:var(--ink)}
+.lvls button small{font-size:11.5px}
+.lvls button i{font-style:normal;font-size:11px;font-weight:700;color:var(--saffron);margin-right:4px}
+.lvls button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}.lvls button.on b{color:var(--paper)}.lvls button.on i{color:#ffb06a}
+.stage{height:min(70vh,660px)}
+.hud{max-width:62%}
+.hud #hudLvl{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffc58a;font-weight:700}
+.hud b{font-size:21px}
+.hud #hudSub{display:block;font-size:12.5px;color:#cdd5e6}
+.tline{position:absolute;left:12px;right:64px;top:86px;height:64px;pointer-events:none;font-size:10.5px;color:#cdd5e6;text-shadow:0 0 3px #000}
+.tline .ax{position:absolute;left:0;right:0;top:30px;height:2px;background:rgba(255,255,255,.35)}
+.tline .bk{position:absolute;height:9px;border-radius:5px;opacity:.85}
+.tline .bk span{position:absolute;left:0;top:-14px;white-space:nowrap}
+.tline .mk{position:absolute;top:24px;width:2px;height:14px;background:#fff}
+.tline .mk span{position:absolute;top:16px;left:-2px;white-space:nowrap}
+.tline .mk.r span{left:auto;right:-2px}
+.tline .now{background:#ffd27a;width:3px}
+.lb.gh{color:#ffd9a8;font-size:10.5px;font-weight:600}
+.lb.ti{color:#ffe7b0;font-size:10px}
+.lb.big{font-size:12.5px;font-weight:700;color:#ffe08a}
+.lb.you{font-weight:700;color:#fff;background:rgba(185,86,12,.85);border-radius:6px;padding:1px 6px;text-shadow:none}
+.lb.gx{color:#c9d3ff;font-size:11px}
+.ctl .row .row{gap:6px}
+.ctl .val{min-width:0}
+.rel{padding:14px 18px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 22px}
+.rel h3{margin:0;font-family:var(--f-read);font-size:21px;grid-column:1/-1}
+.rel h3 .gu{font-family:var(--f-display);color:var(--saffron);font-size:16px;display:block;font-weight:400}
+.rel p{margin:4px 0;font-size:14.5px;color:var(--ink-2)}
+.rel dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:2px 0;font-size:14px;align-content:start}
+.rel dt{color:var(--ink-3)}.rel dd{margin:0}.rel dd b{font-family:var(--f-read);font-size:16px;color:var(--ink)}
+.rel .eq{font-family:var(--f-read);font-size:16px;background:var(--sunk);border-radius:10px;padding:8px 12px;margin:6px 0;color:var(--ink)}
+@media (max-width:760px){.rel{grid-template-columns:1fr}.hud{max-width:78%}.hud b{font-size:18px}}
+.tbl{overflow:hidden}.scroll{overflow-x:auto}
+.tbl table td,.tbl table th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+.tbl table th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);background:var(--sunk);white-space:nowrap}
+.tbl td b{font-family:var(--f-read);font-size:15.5px}
+.tbl td .gu{font-family:var(--f-display);color:var(--saffron);display:block;font-size:14px;font-weight:400}
+.lad tr[data-l]{cursor:pointer}.lad tr[data-l]:hover td{background:var(--sunk)}
+.lad td:first-child{font-family:var(--f-read);font-weight:700;color:var(--saffron);font-size:18px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.since{padding:12px 16px;font-size:14.5px;color:var(--ink-2);border-bottom:1px solid var(--line);background:linear-gradient(160deg,var(--saffron-soft),transparent 70%)}
+.since b{font-family:var(--f-read);font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ok{color:var(--good);font-weight:700}
+.pad{padding:0 16px 12px}
+.pn2{padding:6px 18px}.pn2 li{margin:10px 0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}.pn2 ul{padding-left:18px}
+.note{margin-top:18px;font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;padding:16px 0 40px}
+</style>
+</head>
+<body data-spm-no3d>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="gu">શ્રી સ્વામિનારાયણ</span><span class="en">Home</span></a>
+  <nav class="nav" aria-label="Pages">
+    <a href="./">Today</a>
+    <a href="play/">Play</a>
+    <a href="news.html">News</a>
+    <a href="vedic-time.html">Vedic time</a>
+    <a href="panchang.html">Panchang</a>
+    <a href="solar-system.html">Solar system</a>
+    <a class="on" href="universe-motion.html">Universe motion</a>
+    <a href="vedas.html">Vedas</a>
+    <a href="kaal-patrak/">Kaal Patrak</a>
+    <a href="vicharan/">Vicharan</a>
+    <a href="vachanamrut-concordance/">Vachanamrut</a>
+    <a href="vachanamrut-concordance/library.html">Library</a>
+  </nav>
+  <button class="theme" id="theme" aria-label="Switch theme"></button>
+</div></header>
+
+<main class="wrap">
+  <p class="jay">॥ શ્રી સ્વામિનારાયણો વિજયતેતરામ્ ॥</p>
+
+  <section class="card hero">
+    <div class="eyebrow">વૈદિક ઘડિયાળ અને બ્રહ્માંડની ગતિ · The Vedic clock and the motion of the universe</div>
+    <h1 class="ttl"><span class="gu">સમય એટલે ગતિ</span>Vedic time is the motion of the sky, in 3D</h1>
+    <p class="sub">Every unit on the Vedic clock is a measure of something that turns. A <b>prana</b> is one arc-minute of the earth's turn, a <b>ghadi</b> is six degrees of it, a <b>tithi</b> is twelve degrees that the moon gains on the sun, a <b>rashi</b> month is thirty degrees of the sun's path, and the <b>mahayuga</b> is the span in which, by the Surya Siddhanta, every graha completes whole rounds. Step up the seven levels below, from the earth's spin to the expanding universe, and watch each unit happen.</p>
+    <div class="jump"><a class="btn" href="#model">🌌 3D model</a><a class="btn" href="#ladder">🪜 The relation, level by level</a><a class="btn" href="#travel">🚀 How far you travel in a ghadi</a><a class="btn" href="#bhagana">🔢 Surya Siddhanta vs NASA</a><a class="btn" href="#sources">Sources</a></div>
+    <p class="honest"><span class="tg sh">Shastra</span> what the texts say · <span class="tg ga">✓ Ganita</span> numbers you can check against modern measurement · <span class="tg sci">Science</span> modern astronomy, not in the old texts · <span class="tg co">Comparison</span> a likeness of scale only, not a claim that the texts knew it.</p>
+  </section>
+
+  <h2 class="h2" id="model"><span class="gu">જીવંત નમૂનો</span>The universe in motion</h2>
+  <section class="card model">
+    <div class="lvls" id="lvls" role="tablist" aria-label="Level"></div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D model of Vedic time in the motion of the earth, moon, sun, galaxy and universe"></canvas>
+      <div class="lbls" id="lbls"></div>
+      <div class="hud"><span class="live hidden" id="liveB">● LIVE</span><span id="hudLvl"></span><b id="hudBig"></b><span id="hudSub"></span></div>
+      <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="ztop" aria-label="View from above" title="From above">⤓</button><button id="zside" aria-label="View from the side" title="From the side">⇥</button></div>
+      <div class="tline hidden" id="tline"></div>
+      <div class="hint">drag to turn · scroll or pinch to zoom</div>
+    </div>
+    <div class="ctl">
+      <div class="row"><span class="k">Time · સમય</span>
+        <button class="btn" id="play" type="button">⏸ Pause</button>
+        <button class="btn" id="back" type="button" title="Run time backwards">⏪</button>
+        <select id="spd" aria-label="Speed"></select>
+        <button class="btn" id="now" type="button">● Now</button>
+        <span id="jumps" class="row"></span>
+        <span class="val" id="tval"></span>
+      </div>
+      <div class="row"><span class="k">Place · સ્થળ</span><span id="locname">Ahmedabad (Kalupur)</span><button class="btn" id="useloc" type="button">📍 Use my location</button>
+        <button class="btn" id="tour" type="button">▶ Tour all seven levels</button></div>
+    </div>
+    <div class="rel" id="rel" aria-live="polite"></div>
+  </section>
+
+  <h2 class="h2" id="ladder"><span class="gu">સંબંધ, પગથિયે પગથિયે</span>The relation, level by level</h2>
+  <p class="sub">The Surya Siddhanta (1.10–1.11) calls time that starts with the prana <b>murta</b>, measurable, and time too small to measure <b>amurta</b>. Each row is one motion. Tap a row to see it in the model.</p>
+  <section class="card tbl"><div class="scroll"><table class="lad" id="lad"></table></div></section>
+
+  <h2 class="h2" id="travel"><span class="gu">એક ઘડીમાં તમે કેટલું ફરો છો?</span>How far you travel in one Vedic unit</h2>
+  <p class="sub">Sitting still, you ride on four motions at once. These are modern measurements <span class="tg sci">Science</span>, set beside the Vedic units of the clock.</p>
+  <section class="card tbl"><div class="since" id="since"></div><div class="scroll"><table class="trv" id="trv"></table></div></section>
+
+  <h2 class="h2" id="bhagana"><span class="gu">ભગણ: મહાયુગમાં ફેરા</span>Surya Siddhanta's rounds in a mahayuga, checked</h2>
+  <p class="sub">The Surya Siddhanta (1.29–1.44) gives each graha a whole number of rounds (<b>bhagana</b>) in a mahayuga of 43,20,000 years. Divide the days in a mahayuga by the rounds and you get its period. The table sets that beside today's measured values <span class="tg ga">✓ Ganita</span>. By the same numbers, all the mean grahas stood together at the start of Mesha when Kali yuga began (Surya Siddhanta 1.57); in level 5 of the model you can run time back to see them line up.</p>
+  <section class="card tbl"><div class="scroll"><table class="bh" id="bh"></table></div>
+    <p class="honest pad">Mercury's and Venus's rounds are the text's <i>shighrocca</i>, which is their orbit round the sun in modern terms. The earth's turns are counted as risings of the stars (sidereal days). The lineup at Kali yuga's start is a result of the text's own numbers; modern back-calculation finds the real planets spread across the sky on 18 February 3102 BCE, a point made by Laplace against Bailly in the 18th century.</p>
+  </section>
+
+  <h2 class="h2" id="honest"><span class="gu">સાચું શું, તુલના શું</span>What is measured, and what is only a comparison</h2>
+  <section class="card pn2">
+    <ul>
+      <li><span class="tg ga">✓ Ganita</span> The small units are true units of angle. 21,600 pranas make one turn of the stars and there are 21,600 arc-minutes in a circle, so a prana is one arc-minute of the earth's turn, a pala six, a ghadi six degrees. The clock on the home page counts ghadis from sunrise, so its 60 ghadis are the solar day (about 4 minutes longer than one turn against the stars).</li>
+      <li><span class="tg ga">✓ Ganita</span> Tithi, nakshatra, rashi and year come straight from the angles of the moon and sun, and the Surya Siddhanta's periods agree with NASA's to within minutes per year or better.</li>
+      <li><span class="tg sh">Shastra</span> A human year is one day and night of the devas, a mahayuga is 12,000 years of the devas, a kalpa is a day of Brahma. These are counts, built by multiplying, not measured motions.</li>
+      <li><span class="tg co">Comparison</span> A kalpa (4.32 billion years) is close to the age of the earth (4.54 billion), and a manvantara (30.67 crore years) is of the same order as the sun's lap round the galaxy (about 22.5 crore years). The texts do not speak of galaxies or of the big bang; the likeness is of scale. Carl Sagan made the same point in <i>Cosmos</i> (1980): Hindu cosmology is the one tradition whose time scales are as large as those of modern cosmology.</li>
+      <li><span class="tg sci">Science</span> In the traditional count this kalpa began about 1.97 billion years ago, but the earth is 4.54 billion years old and the universe 13.8 billion. Fifty years of Brahma, 155.5 trillion years, is over 11,000 times the age of the universe. So the counts are not a timeline of the big bang; the model shows both side by side.</li>
+    </ul>
+  </section>
+
+  <h2 class="h2" id="sources"><span class="gu">સંદર્ભ</span>Sources</h2>
+  <section class="card srcs">
+    <h3>Vedic time</h3>
+    <ol>
+      <li>Surya Siddhanta, chapter 1 (units 1.10–1.14, mahayuga 1.15–1.17, rounds 1.29–1.44, lineup 1.57–1.58); E. Burgess's 1860 translation on <a href="https://archive.org/search?query=Surya+Siddhanta+Burgess" target="_blank" rel="noopener">archive.org</a>; chapter 1 text with notes at <a href="https://www.swaveda.com/texts/surya-siddhanta/1/" target="_blank" rel="noopener">swaveda.com</a>; overview: <a href="https://en.wikipedia.org/wiki/Surya_Siddhanta" target="_blank" rel="noopener">Surya Siddhanta</a>.</li>
+      <li>Precession in the Surya Siddhanta (3.9–3.10) and the ayanamsha: <a href="https://en.wikipedia.org/wiki/Ayanamsa" target="_blank" rel="noopener">Ayanamsa</a>; Lahiri, Calendar Reform Committee, Government of India, 1955.</li>
+      <li>Day and night of the devas: Manusmriti 1.67 (the northern course is their day); yugas, manvantaras and kalpas: Manusmriti 1.68–1.73, Vishnu Purana 1.3, Shrimad Bhagavat 3.11. Overviews: <a href="https://en.wikipedia.org/wiki/Yuga_cycle" target="_blank" rel="noopener">Yuga cycle</a>, <a href="https://en.wikipedia.org/wiki/Kalpa_(time)" target="_blank" rel="noopener">Kalpa</a>, <a href="https://en.wikipedia.org/wiki/Manvantara" target="_blank" rel="noopener">Manvantara</a>, <a href="https://en.wikipedia.org/wiki/Kali_Yuga" target="_blank" rel="noopener">Kali Yuga</a> (start 3102 BCE), <a href="https://en.wikipedia.org/wiki/Hindu_units_of_time" target="_blank" rel="noopener">Hindu units of time</a>.</li>
+      <li>Laplace and Bailly on the Kali yuga conjunction: <a href="https://en.wikipedia.org/wiki/Jean_Sylvain_Bailly" target="_blank" rel="noopener">Jean Sylvain Bailly</a>; see also Burgess's notes to Surya Siddhanta 1.57.</li>
+      <li>Carl Sagan, <i>Cosmos</i>, episode 10 "The Edge of Forever" (1980), and the book <i>Cosmos</i> (1980), chapter 10.</li>
+      <li>This site: <a href="vedic-time.html">Vedic time</a> (the full ladder of units and the live Kali and kalpa counters, which this page uses), <a href="panchang.html">Panchang and its science</a>, <a href="solar-system.html">Solar system live</a>.</li>
+    </ol>
+    <h3>Modern astronomy</h3>
+    <ol>
+      <li>Sun and moon positions: the same code as <a href="solar-system.html">Solar system live</a>: NASA JPL, <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">Approximate Positions of the Planets</a>; moon from <a href="https://aa.usno.navy.mil/publications/asa" target="_blank" rel="noopener">The Astronomical Almanac</a>'s short formula.</li>
+      <li>Periods of the moon and planets: NASA <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">Planetary Fact Sheets</a>; <a href="https://en.wikipedia.org/wiki/Sidereal_time" target="_blank" rel="noopener">Sidereal time</a> (sidereal day 23 h 56 m 4.1 s, earth's turn rate); <a href="https://en.wikipedia.org/wiki/Lunar_node" target="_blank" rel="noopener">Lunar node</a> (18.6 years).</li>
+      <li>Precession of the earth's axis (about 25,772 years) and the pole stars: <a href="https://en.wikipedia.org/wiki/Axial_precession" target="_blank" rel="noopener">Axial precession</a>, <a href="https://en.wikipedia.org/wiki/Pole_star" target="_blank" rel="noopener">Pole star</a>.</li>
+      <li>Earth's speeds: <a href="https://en.wikipedia.org/wiki/Earth%27s_rotation" target="_blank" rel="noopener">Earth's rotation</a> (465 m/s at the equator), <a href="https://en.wikipedia.org/wiki/Earth%27s_orbit" target="_blank" rel="noopener">Earth's orbit</a> (29.78 km/s).</li>
+      <li>The sun's lap round the galaxy: <a href="https://en.wikipedia.org/wiki/Galactic_year" target="_blank" rel="noopener">Galactic year</a> (about 225 million years at about 230 km/s); <a href="https://www.livescience.com/space/cosmology/how-many-times-has-the-sun-traveled-around-the-milky-way" target="_blank" rel="noopener">How many times has the sun travelled round the Milky Way?</a> (Live Science).</li>
+      <li>Our motion against the cosmic microwave background (sun about 370 km/s): <a href="https://arxiv.org/abs/1807.06205" target="_blank" rel="noopener">Planck 2018 results I</a>; <a href="https://en.wikipedia.org/wiki/Cosmic_microwave_background#CMBR_dipole_anisotropy" target="_blank" rel="noopener">CMB dipole</a>.</li>
+      <li>Age and expansion of the universe (13.8 billion years; H₀ = 67.4 km/s/Mpc, Ωm = 0.315, ΩΛ = 0.685, used for the expansion curve in level 7): <a href="https://arxiv.org/abs/1807.06209" target="_blank" rel="noopener">Planck 2018 results VI</a>; <a href="https://en.wikipedia.org/wiki/Age_of_the_universe" target="_blank" rel="noopener">Age of the universe</a>; <a href="https://en.wikipedia.org/wiki/Age_of_Earth" target="_blank" rel="noopener">Age of the earth</a> (4.54 billion years).</li>
+      <li>3D drawing: <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> (MIT licence).</li>
+    </ol>
+  </section>
+  <p class="note"><a href="./">← Home and the Vedic clock</a> · <a href="vedic-time.html">Vedic time</a> · <a href="solar-system.html">Solar system</a></p>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Model.</b> Sizes and distances are not to scale. The earth's spin, the moon, the sun's path and the wobble use real positions for the time shown. Level 5 uses the Surya Siddhanta's mean motions; levels 6 and 7 are drawings of modern estimates. Continents on the globe are rough outlines.</p>
+</div></footer>
+<script>
+/* Sky maths for solar-system.html: positions of the sun, moon and planets for any date, and the panchang limbs.
+   Planets: JPL "Keplerian elements for approximate positions of the major planets" (E. M. Standish), valid 1800-2050,
+   J2000 ecliptic. Moon: low-precision series of the Astronomical Almanac (about 0.3 deg). Sidereal zero: Lahiri. */
+const SKY=(function(){
+const D2R=Math.PI/180,R2D=180/Math.PI,norm=a=>((a%360)+360)%360;
+//            a(AU)       e          I(deg)      L(deg)        peri(deg)     node(deg)   + rates per Julian century
+const EL={
+ mercury:[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593, 0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081],
+ venus:[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255, 0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418],
+ earth:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0, 0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0],
+ mars:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891, 0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343],
+ jupiter:[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909, -0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106],
+ saturn:[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448, -0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794],
+ uranus:[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503, -0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589],
+ neptune:[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574, 0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664]};
+const jd=ms=>ms/864e5+2440587.5, T=ms=>(jd(ms)-2451545)/36525;
+/* heliocentric position, J2000 ecliptic, AU: [x,y,z] */
+function helio(name,ms){const e=EL[name],t=T(ms),a=e[0]+e[6]*t,ec=e[1]+e[7]*t,I=(e[2]+e[8]*t)*D2R,L=e[3]+e[9]*t,wb=e[4]+e[10]*t,Om=e[5]+e[11]*t;
+  const w=(wb-Om)*D2R,O=Om*D2R;let M=norm(L-wb);if(M>180)M-=360;M*=D2R;let E=M+ec*Math.sin(M);
+  for(let i=0;i<8;i++)E-=(E-ec*Math.sin(E)-M)/(1-ec*Math.cos(E));
+  const xp=a*(Math.cos(E)-ec),yp=a*Math.sqrt(1-ec*ec)*Math.sin(E),cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
+  return [(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,sw*sI*xp+cw*sI*yp]}
+/* points along one orbit (for drawing) */
+function orbit(name,ms,n){const e=EL[name],t=T(ms),a=e[0]+e[6]*t,ec=e[1]+e[7]*t,I=(e[2]+e[8]*t)*D2R,wb=e[4]+e[10]*t,Om=e[5]+e[11]*t,w=(wb-Om)*D2R,O=Om*D2R,out=[];
+  const cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
+  for(let i=0;i<=n;i++){const E=i/n*2*Math.PI,xp=a*(Math.cos(E)-ec),yp=a*Math.sqrt(1-ec*ec)*Math.sin(E);
+    out.push([(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,sw*sI*xp+cw*sI*yp])}return out}
+const PREC=1.396971; // general precession in longitude, degrees per Julian century
+/* moon: geocentric ecliptic longitude/latitude (J2000 frame, deg) and distance (earth radii) */
+function moon(ms){const t=T(ms),s=x=>Math.sin(x*D2R),c=x=>Math.cos(x*D2R);
+  const lon=218.32+481267.881*t+6.29*s(135.0+477198.87*t)-1.27*s(259.3-413335.36*t)+0.66*s(235.7+890534.22*t)+0.21*s(269.9+954397.74*t)-0.19*s(357.5+35999.05*t)-0.11*s(186.5+966404.03*t);
+  const lat=5.13*s(93.3+483202.02*t)+0.28*s(228.2+960400.89*t)-0.28*s(318.3+6003.15*t)-0.17*s(217.6-407332.21*t);
+  const par=0.9508+0.0518*c(135.0+477198.87*t)+0.0095*c(259.3-413335.36*t)+0.0078*c(235.7+890534.22*t)+0.0028*c(269.9+954397.74*t);
+  return {lon:norm(lon-PREC*t),lat,dist:1/Math.sin(par*D2R)}}
+const lonlat=v=>({lon:norm(Math.atan2(v[1],v[0])*R2D),lat:Math.atan2(v[2],Math.hypot(v[0],v[1]))*R2D,r:Math.hypot(v[0],v[1],v[2])});
+/* geocentric vector of a planet or the sun, AU, J2000 ecliptic */
+function geo(name,ms){const e=helio("earth",ms);if(name==="sun")return [-e[0],-e[1],-e[2]];const p=helio(name,ms);return [p[0]-e[0],p[1]-e[1],p[2]-e[2]]}
+const AYAN0=23.85306; // Lahiri ayanamsa at J2000.0; the J2000 frame is fixed to the stars, so sidereal = J2000 longitude - AYAN0
+const ayanamsa=ms=>AYAN0+PREC*T(ms);
+const rahu=ms=>norm(125.04452-1934.136261*T(ms)-PREC*T(ms)); // mean ascending node of the moon, J2000 frame
+/* sidereal (nirayana) geocentric longitude of a graha, degrees */
+function sid(name,ms){let l;if(name==="moon")l=moon(ms).lon;else if(name==="rahu")l=rahu(ms);else if(name==="ketu")l=rahu(ms)+180;else l=lonlat(geo(name,ms)).lon;return norm(l-AYAN0)}
+const retro=(name,ms)=>{if(name==="sun"||name==="moon")return false;if(name==="rahu"||name==="ketu")return true;let d=sid(name,ms+36e5)-sid(name,ms-36e5);if(d>180)d-=360;if(d<-180)d+=360;return d<0};
+const RASHI=[["મેષ","Mesha","Aries"],["વૃષભ","Vrishabha","Taurus"],["મિથુન","Mithuna","Gemini"],["કર્ક","Karka","Cancer"],["સિંહ","Simha","Leo"],["કન્યા","Kanya","Virgo"],["તુલા","Tula","Libra"],["વૃશ્ચિક","Vrishchika","Scorpio"],["ધન","Dhanu","Sagittarius"],["મકર","Makara","Capricorn"],["કુંભ","Kumbha","Aquarius"],["મીન","Meena","Pisces"]];
+const NAK=[["અશ્વિની","Ashwini"],["ભરણી","Bharani"],["કૃત્તિકા","Krittika"],["રોહિણી","Rohini"],["મૃગશીર્ષ","Mrigashirsha"],["આર્દ્રા","Ardra"],["પુનર્વસુ","Punarvasu"],["પુષ્ય","Pushya"],["આશ્લેષા","Ashlesha"],["મઘા","Magha"],["પૂર્વા ફાલ્ગુની","Purva Phalguni"],["ઉત્તરા ફાલ્ગુની","Uttara Phalguni"],["હસ્ત","Hasta"],["ચિત્રા","Chitra"],["સ્વાતિ","Swati"],["વિશાખા","Vishakha"],["અનુરાધા","Anuradha"],["જ્યેષ્ઠા","Jyeshtha"],["મૂળ","Mula"],["પૂર્વાષાઢા","Purva Ashadha"],["ઉત્તરાષાઢા","Uttara Ashadha"],["શ્રવણ","Shravana"],["ધનિષ્ઠા","Dhanishtha"],["શતભિષા","Shatabhisha"],["પૂર્વા ભાદ્રપદ","Purva Bhadrapada"],["ઉત્તરા ભાદ્રપદ","Uttara Bhadrapada"],["રેવતી","Revati"]];
+const TITHI=[["એકમ","Ekam"],["બીજ","Bij"],["ત્રીજ","Trij"],["ચોથ","Choth"],["પાંચમ","Pancham"],["છઠ","Chhath"],["સાતમ","Satam"],["આઠમ","Atham"],["નોમ","Nom"],["દશમ","Dasham"],["અગિયારસ","Agiyaras"],["બારસ","Baras"],["તેરસ","Teras"],["ચૌદસ","Chaudas"]];
+const YOGA=["Vishkambha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyan","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"];
+const KARANA=["Bava","Balava","Kaulava","Taitila","Gara","Vanija","Vishti (Bhadra)"];
+const MONTH=["ચૈત્ર · Chaitra","વૈશાખ · Vaishakh","જેઠ · Jeth","અષાઢ · Ashadh","શ્રાવણ · Shravan","ભાદરવો · Bhadarvo","આસો · Aso","કારતક · Kartak","માગશર · Magshar","પોષ · Posh","મહા · Maha","ફાગણ · Fagan"];
+/* the five limbs for an instant (not for the sunrise of a place; see panchang.html for that) */
+function panchang(ms){const s=sid("sun",ms),m=sid("moon",ms),el=norm(m-s),ti=Math.floor(el/12),half=Math.floor(el/6),nk=Math.floor(m/(360/27)),ch=Math.floor((m%(360/27))/(360/108))+1,yg=Math.floor(norm(s+m)/(360/27));
+  const paksha=ti<15?"sud":"vad",n=ti%15,tname=n<14?TITHI[n]:(ti===14?["પૂનમ","Punam"]:["અમાસ","Amas"]);
+  const kar=half===0?"Kimstughna":half>=57?["Shakuni","Chatushpada","Naga"][half-57]:KARANA[(half-1)%7];
+  return {sun:s,moon:m,elong:el,tithi:ti+1,tname,paksha,tfrac:(el%12)/12,nak:nk,nakName:NAK[nk],charan:ch,yoga:YOGA[yg],karana:kar,sunRashi:Math.floor(s/30),moonRashi:Math.floor(m/30)}}
+const place=l=>{const r=Math.floor(l/30),n=Math.floor(l/(360/27));return {rashi:r,rashiName:RASHI[r],deg:l%30,nak:n,nakName:NAK[n],charan:Math.floor((l%(360/27))/(360/108))+1}};
+return {EL,helio,orbit,moon,geo,lonlat,sid,retro,rahu,ayanamsa,panchang,place,RASHI,NAK,MONTH,AYAN0,PREC,norm,D2R,R2D,T,jd};
+})();
+window.SKY=SKY;
+</script>
+<script type="module">
+import * as THREE from "./murti-3d/lib/three.module.min.js";
+/* universe-motion.html: Vedic time units shown as the motions they measure, in seven levels.
+   Uses window.SKY (same astronomy as solar-system.html). */
+const $=id=>document.getElementById(id),S=window.SKY,D2R=Math.PI/180,R2D=180/Math.PI;
+const norm=a=>((a%360)+360)%360,sgn180=a=>{a=norm(a);return a>180?a-360:a};
+const GD="૦૧૨૩૪૫૬૭૮૯",gu=n=>String(n).replace(/\d/g,d=>GD[d]),pad=n=>String(n).padStart(2,"0");
+const fmt=(x,d=0)=>x.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const DAY=864e5,TYR=365.2425*DAY;
+const KALI=(588465.5-2440587.5)*DAY;            // 18 Feb 3102 BCE (Julian), start of Kali yuga, Ujjain midnight
+const SS={C:1577917828,sid:1582237828,sun:4320000,moon:57753336,mercury:17937060,venus:7022376,mars:2296832,jupiter:364220,saturn:146568,apogee:488203,node:232238};
+const SSY=1577917828/4320000*864e5;          // Surya Siddhanta year in ms
+const KALPA_GONE=1972944000;                    // years of this kalpa gone at Kali start + Kali elapsed (as on vedic-time.html)
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- place and sunrise (same NOAA formula as the home page clock) ---------- */
+let LOC={lat:23.0225,lon:72.5714,name:"Ahmedabad (Kalupur)"};
+try{const s=JSON.parse(localStorage.getItem("sp-um-loc")||"null");if(s&&isFinite(s.lat))LOC=s}catch(e){}
+function sunTimes(date,lat,lon){const R=Math.PI/180,y=date.getFullYear(),m=date.getMonth(),d=date.getDate();
+  const J=Date.UTC(y,m,d,12)/864e5+2440587.5-lon/360,n=Math.round(J-2451545.0009);
+  const Js=2451545.0009-lon/360+n,M=(357.5291+0.98560028*(Js-2451545))%360;
+  const C=1.9148*Math.sin(M*R)+0.02*Math.sin(2*M*R)+0.0003*Math.sin(3*M*R);
+  const L=(M+C+180+102.9372)%360,Jt=Js+0.0053*Math.sin(M*R)-0.0069*Math.sin(2*L*R);
+  const dec=Math.asin(Math.sin(L*R)*Math.sin(23.4397*R));
+  const cw=(Math.sin(-0.833*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec));
+  const w=Math.acos(Math.max(-1,Math.min(1,cw)))/R/360,toD=j=>new Date((j-2440587.5)*864e5);
+  return [toD(Jt-w),toD(Jt+w)]}
+function hinduDay(now){let day=new Date(now.getFullYear(),now.getMonth(),now.getDate());let [r,s]=sunTimes(day,LOC.lat,LOC.lon);
+  if(now<r){day=new Date(day.getFullYear(),day.getMonth(),day.getDate()-1);[r,s]=sunTimes(day,LOC.lat,LOC.lon)}
+  const r2=sunTimes(new Date(day.getFullYear(),day.getMonth(),day.getDate()+1),LOC.lat,LOC.lon)[0];return {day,rise:r,set:s,next:r2}}
+function ghadi(ms){const H=hinduDay(new Date(ms)),el=(ms-H.rise)/1000;return {H,el,g:Math.floor(el/1440),p:Math.floor((el%1440)/24),v:Math.floor((el%24)/0.4)}}
+/* sun's tropical longitude, declination, right ascension; hour angle at the place */
+function sunEq(ms){const lam=norm(S.sid("sun",ms)+S.ayanamsa(ms))*D2R,e=23.4393*D2R;
+  return {lam:lam*R2D,dec:Math.asin(Math.sin(e)*Math.sin(lam))*R2D,ra:norm(Math.atan2(Math.cos(e)*Math.sin(lam),Math.cos(lam))*R2D)}}
+const gmst=ms=>norm(280.46061837+360.98564736629*(ms/DAY+2440587.5-2451545));
+
+/* ---------- renderer ---------- */
+const cv=$("cv"),stage=$("stage");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setClearColor(0x050912);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.05,5000);
+const AMB=new THREE.AmbientLight(0xffffff,.32);scene.add(AMB);
+const dirLL=(lon,lat,r=1)=>{const l=lon*D2R,b=lat*D2R;return new THREE.Vector3(r*Math.cos(b)*Math.cos(l),r*Math.sin(b),-r*Math.cos(b)*Math.sin(l))};
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const labels=[];
+function label(group,cls,html,p){const d=document.createElement("div");d.className="lb "+cls;d.innerHTML=html;$("lbls").appendChild(d);const o={el:d,g:group,p:p||new THREE.Vector3(),on:true,dx:6,dy:-8};labels.push(o);return o}
+const lineMat=(c,op=1)=>new THREE.LineBasicMaterial({color:c,transparent:op<1,opacity:op});
+function mkLine(group,c,n,op=1,loop=false){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3));const l=new (loop?THREE.LineLoop:THREE.Line)(g,lineMat(c,op));l.frustumCulled=false;group.add(l);return l}
+function setPts(l,arr){const a=l.geometry.attributes.position;for(let i=0;i<arr.length;i++){a.array[i*3]=arr[i].x;a.array[i*3+1]=arr[i].y;a.array[i*3+2]=arr[i].z}l.geometry.setDrawRange(0,arr.length);a.needsUpdate=true}
+const circle=(r,n=128,y=0)=>{const p=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;p.push(new THREE.Vector3(r*Math.cos(a),y,-r*Math.sin(a)))}return p};
+const arcLL=(r,a0,a1,n=90,lat=0)=>{const p=[];for(let i=0;i<=n;i++)p.push(dirLL(a0+(a1-a0)*i/n,lat,r));return p};
+function addLine(group,pts,c,op=1){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat(c,op));group.add(l);return l}
+function ticks(group,list,c,op=1){const g=new THREE.BufferGeometry().setFromPoints(list);const l=new THREE.LineSegments(g,lineMat(c,op));group.add(l);return l}
+const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,"rgba(255,240,200,1)");g.addColorStop(.18,"rgba(255,200,90,.8)");g.addColorStop(.45,"rgba(255,150,40,.22)");g.addColorStop(1,"rgba(255,140,30,0)");x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const dotTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.35,"rgba(255,255,255,.55)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function sunSprite(group,scale){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,depthWrite:false,transparent:true}));s.scale.set(scale,scale,1);group.add(s);return s}
+/* earth texture: ocean, rough continents, grid */
+const earthTex=(()=>{const W=1024,H=512,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#dfe9f2");g.addColorStop(.08,"#1f4f8a");g.addColorStop(.5,"#1a5fa8");g.addColorStop(.92,"#1f4f8a");g.addColorStop(1,"#e8eef4");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const P=(lo,la)=>[(lo+180)/360*W,(90-la)/180*H];
+  const LAND=[
+   [[-17,21],[-10,35],[10,37],[32,31],[43,12],[51,11],[40,-15],[35,-25],[20,-35],[12,-17],[9,4],[-8,4],[-17,14]],
+   [[-10,36],[-9,43],[-2,48],[5,52],[10,57],[5,62],[20,70],[40,68],[70,73],[100,77],[140,72],[170,68],[180,65],[160,58],[140,52],[130,42],[122,30],[110,20],[105,10],[100,2],[95,15],[90,22],[80,15],[77,8],[72,20],[67,25],[57,25],[50,30],[48,29],[56,26],[58,22],[52,16],[43,13],[35,30],[28,37],[26,40],[15,38],[10,44],[3,43],[-5,36]],
+   [[-168,66],[-140,70],[-95,72],[-80,63],[-62,58],[-55,50],[-70,43],[-75,35],[-81,25],[-90,30],[-97,26],[-97,18],[-88,15],[-83,9],[-79,8],[-92,15],[-105,20],[-112,30],[-117,33],[-124,40],[-124,48],[-135,58],[-150,60],[-165,60]],
+   [[-79,8],[-72,12],[-60,10],[-50,0],[-35,-6],[-39,-15],[-48,-26],[-58,-35],[-65,-42],[-68,-55],[-74,-50],[-71,-30],[-70,-18],[-81,-5],[-78,2]],
+   [[114,-22],[122,-18],[131,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[140,-38],[131,-31],[115,-34]],
+   [[-50,60],[-42,60],[-20,70],[-20,82],[-60,82],[-70,76],[-55,68]],[[44,-25],[50,-15],[49,-12],[44,-17]],[[-5,50],[1,51],[-2,57],[-6,58],[-5,54]],
+   [[95,5],[105,-6],[115,-8],[120,-2],[118,5],[108,2]],[[130,31],[135,34],[141,38],[142,43],[140,41],[133,34]]];
+  x.fillStyle="#5f8f4e";for(const poly of LAND){x.beginPath();poly.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fill()}
+  x.fillStyle="#c9b27a";x.beginPath();[[-15,28],[30,30],[48,27],[55,20],[40,18],[15,15],[-15,18]].forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.globalAlpha=.6;x.fill();x.globalAlpha=1;
+  x.fillStyle="#eef3f7";x.fillRect(0,H*0.91,W,H*0.09);
+  x.strokeStyle="rgba(255,255,255,.18)";x.lineWidth=1;for(let lo=-180;lo<=180;lo+=15){const [a]=P(lo,0);x.beginPath();x.moveTo(a,0);x.lineTo(a,H);x.stroke()}
+  for(let la=-75;la<=75;la+=15){const [,b]=P(0,la);x.beginPath();x.moveTo(0,b);x.lineTo(W,b);x.stroke()}
+  x.strokeStyle="rgba(255,210,120,.5)";const [,eq]=P(0,0);x.beginPath();x.moveTo(0,eq);x.lineTo(W,eq);x.stroke();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const earthMesh=r=>new THREE.Mesh(new THREE.SphereGeometry(r,64,40),new THREE.MeshLambertMaterial({map:earthTex}));
+// starfield shared by levels 1-6
+const stars=(()=>{const n=2200,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rnd()*2-1,t=rnd()*2*Math.PI,q=Math.sqrt(1-u*u);p[i*3]=1500*q*Math.cos(t);p[i*3+1]=1500*u;p[i*3+2]=1500*q*Math.sin(t)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xaab4cc,size:1.5,sizeAttenuation:false}));scene.add(m);return m})();
+
+/* ---------- levels ---------- */
+const RASHI=S.RASHI,NAK=S.NAK;
+const yearOf=ms=>1970+ms/TYR;
+const fmtYear=y=>{const Y=Math.floor(y);return Y>0?`${fmt(Y)} CE`:`${fmt(1-Y)} BCE`};
+const TZ=()=>LOC.name==="your location"?undefined:"Asia/Kolkata",TZS=()=>TZ()?" IST":"";
+const fmtDT=ms=>new Date(ms).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:TZ()})+TZS();
+const SEC=1000,HR=36e5,MIN_=6e4;
+const L=[];
+
+/* ===== 1. the earth turns: prana, pala, ghadi, ahoratra ===== */
+{const g=new THREE.Group(),lv={k:1,gu:"અહોરાત્ર",en:"The earth turns",unit:"ms",g,
+  speeds:[["Real time",SEC],["1 pal / sec",24*SEC],["1 ghadi / sec",1440*SEC],["1 prahar / sec",3*HR],["1 day / sec",DAY]],sp:2,
+  cam:{d:17,el:26,az:-75,min:7,max:60},amb:.1};
+ const E=earthMesh(5);g.add(E);
+ const sunD=new THREE.DirectionalLight(0xffffff,2.6);g.add(sunD);g.add(sunD.target);
+ const sun=sunSprite(g,16);
+ addLine(g,[new THREE.Vector3(0,-7.5,0),new THREE.Vector3(0,7.5,0)],0xffe08a,.8);
+ label(g,"ar","↑ ધ્રુવ · axis to the pole star").p.set(0,7.6,0);
+ const pin=new THREE.Mesh(new THREE.SphereGeometry(.17,16,10),new THREE.MeshBasicMaterial({color:0xff9b3d}));E.add(pin);
+ const ring=new THREE.Group();g.add(ring);
+ const dayArc=mkLine(g,0xffc860,200,.9),nightArc=mkLine(g,0x6b7fd6,200,.8),elapsed=mkLine(g,0xff7a1a,400,1);
+ const ghL=[];for(let k=0;k<60;k+=5)ghL.push(label(g,"gh",gu(k)));
+ const riseL=label(g,"big","ઉદય · sunrise = ghadi ૦"),setL=label(g,"big","અસ્ત · sunset"),youL=label(g,"you","તમે · you"),sunL=label(g,"big","☀ સૂર્ય · Sun");
+ [...ghL,riseL,setL,youL].forEach(o=>o.occ=5);
+ let ringKey="",tickObj=null;const RR=5.35;
+ const latPt=(a,r=RR)=>{const f=LOC.lat*D2R;return new THREE.Vector3(r*Math.cos(f)*Math.cos(a*D2R),r*Math.sin(f),-r*Math.cos(f)*Math.sin(a*D2R))};
+ function buildRing(){if(tickObj){ring.remove(tickObj);tickObj.geometry.dispose()}const pts=[];
+   for(let k=0;k<60;k++){const big=k%15===0?.55:k%5===0?.38:.2;pts.push(latPt(6*k,RR),latPt(6*k,RR+big))}
+   tickObj=ticks(ring,pts,0xffe2b0,.9);const c=[];for(let i=0;i<=180;i++)c.push(latPt(i*2,RR));if(!ring.userData.c){ring.userData.c=mkLine(ring,0xffe2b0,181,.5)}setPts(ring.userData.c,c);
+   pin.position.copy(dirLL(LOC.lon,LOC.lat,5.02))}
+ lv.update=ms=>{if(ringKey!==LOC.lat+","+LOC.lon){ringKey=LOC.lat+","+LOC.lon;buildRing()}
+   const s=sunEq(ms),H=sgn180(gmst(ms)+LOC.lon-s.ra),f=LOC.lat*D2R,d=s.dec*D2R;
+   const cw=(Math.sin(-0.833*D2R)-Math.sin(f)*Math.sin(d))/(Math.cos(f)*Math.cos(d)),w0=Math.acos(Math.max(-1,Math.min(1,cw)))*R2D;
+   const sd=new THREE.Vector3(Math.cos(d),Math.sin(d),0);sunD.position.copy(sd).multiplyScalar(50);sun.position.copy(sd).multiplyScalar(70);sunL.p.copy(sun.position);
+   E.rotation.y=(H-LOC.lon)*D2R;                      // the place sits at hour angle H from the sun
+   ring.rotation.y=-w0*D2R;                           // ghadi 0 at the sunrise point of this latitude
+   setPts(dayArc,Array.from({length:200},(_,i)=>latPt(-w0+2*w0*i/199,RR-.04)));setPts(nightArc,Array.from({length:200},(_,i)=>latPt(w0+(360-2*w0)*i/199,RR-.04)));
+   let el=H+w0;if(el<0)el+=360;lv._el=el;
+   setPts(elapsed,Array.from({length:400},(_,i)=>latPt(-w0+el*i/399,RR+.12)));
+   ghL.forEach((o,i)=>o.p.copy(latPt(-w0+30*i,RR+.95)));riseL.p.copy(latPt(-w0,RR+1.5));setL.p.copy(latPt(w0,RR+1.5));
+   youL.p.copy(latPt(H,RR+.5));lv._w0=w0;lv._H=H};
+ lv.hud=ms=>{const G=ghadi(ms);lv._G=G;return [`${gu(pad(G.g))} : ${gu(pad(G.p))} : ${gu(pad(G.v))}`,`ghadi : pal : vipal since sunrise · the earth has turned ${fmt(lv._el,1)}° since your sunrise`]};
+ lv.rel=`<h3><span class="gu">પ્રાણ, પળ, ઘડી, અહોરાત્ર</span>Level 1 · The earth's turn is the clock</h3>
+  <div><div class="eq">1 prana (4 s) = 1′ of the turn · 6 prana = 1 pal (24 s) = 6′ · 60 pal = 1 ghadi (24 min) = 6° · 60 ghadi = 360°</div>
+  <p><span class="tg sh">Shastra</span> Surya Siddhanta 1.11: six pranas make a pal (vinadi), sixty pals a ghadi (nadi), sixty ghadis a day of the stars. <span class="tg ga">✓ Ganita</span> The earth turns once against the stars in 86,164 seconds. Divide by 21,600 (the arc-minutes in a circle) and a prana comes out at 3.99 seconds: the ancient unit of time is an arc-minute of the earth's turn.</p>
+  <p>The saffron arc is the time gone since your sunrise, the gold arc is the day, the blue arc the night. The Vedic clock on the home page counts these ghadis from sunrise, sunrise to sunrise (about four minutes longer than one turn against the stars, because the earth has also moved round the sun).</p></div><dl id="rdl"></dl>`;
+ lv.dl=ms=>{const G=lv._G||ghadi(ms),tf=d=>d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:TZ()})+TZS();
+   return [["Ghadi since sunrise",`<b>${fmt(G.el/1440,3)}</b> ghadi`],["Earth's turn since sunrise",`<b>${fmt(lv._el,2)}°</b> = ${fmt(lv._el*60)} prana (arc-minutes)`],["Sunrise · sunset",`${tf(G.H.rise)} · ${tf(G.H.set)}`],["Day · night",`${fmt((G.H.set-G.H.rise)/1440e3,1)} ghadi · ${fmt((G.H.next-G.H.set)/1440e3,1)} ghadi`],["One vipal (0.4 s)","the turn moves your place "+fmt(465.1*Math.cos(LOC.lat*D2R)*0.4)+" m"]]};
+ L.push(lv);scene.add(g)}
+
+/* ===== 2. the moon: tithi, paksha, maas ===== */
+{const g=new THREE.Group(),lv={k:2,gu:"તિથિ",en:"The moon and the tithi",unit:"ms",g,
+  speeds:[["Real time",SEC],["1 ghadi / sec",1440*SEC],["6 hours / sec",6*HR],["1 day / sec",DAY],["3 days / sec",3*DAY]],sp:3,
+  cam:{d:38,el:52,az:-60,min:10,max:120},amb:.14};
+ const E=earthMesh(1.6);g.add(E);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(.6,40,24),new THREE.MeshLambertMaterial({color:0xe6e6e0}));g.add(moon);
+ const sunD=new THREE.DirectionalLight(0xffffff,2.8);g.add(sunD);g.add(sunD.target);const sun=sunSprite(g,22);
+ const tg=new THREE.Group();g.add(tg);
+ {const p=[];for(let k=0;k<30;k++){const a=12*k,b=k%15===0?1.4:.6;p.push(dirLL(a,0,12-b/2),dirLL(a,0,12+b/2))}ticks(tg,p,0xffd27a,.9);
+  addLine(tg,arcLL(12,0,180,120),0xffd27a,.85);addLine(tg,arcLL(12,180,360,120),0x7d8fe0,.75)}
+ const tiL=[];for(let k=0;k<30;k++){const n=k%15+1;tiL.push(label(g,"ti",k===14?"પૂનમ":k===29?"અમાસ":gu(n)))}
+ const sudL=label(g,"big","સુદ · bright half"),vadL=label(g,"big","વદ · dark half");
+ {const p=[];for(let k=0;k<27;k++){const a=k*360/27;p.push(dirLL(a,0,18.6),dirLL(a,0,19.4))}ticks(g,p,0x6cbcbc,.8);addLine(g,circle(19),0x6cbcbc,.4);
+  for(let k=0;k<27;k++)label(g,"nk",NAK[k][0]).p.copy(dirLL(k*360/27+360/54,0,20.6))}
+ label(g,"nk","૨૭ નક્ષત્ર · 27 nakshatras (fixed to the stars)").p.copy(dirLL(0,8,20));
+ const toSun=mkLine(g,0xffc83d,2,.7),toMoon=mkLine(g,0xffffff,2,.6),elA=mkLine(g,0xff7a1a,100,1);
+ const sunL=label(g,"big","☀ સૂર્ય · to the Sun"),moonL=label(g,"big","ચંદ્ર · Moon");moonL.occ=1.6;
+ lv.update=ms=>{const P=S.panchang(ms);lv._P=P;const s=P.sun,m=P.moon;
+   const sd=dirLL(s,0,1);sunD.position.copy(sd).multiplyScalar(80);sun.position.copy(sd).multiplyScalar(26);sunL.p.copy(sd).multiplyScalar(24);
+   moon.position.copy(dirLL(m,0,12));moonL.p.copy(moon.position);tg.rotation.y=s*D2R;E.rotation.y=gmst(ms)*D2R;
+   for(let k=0;k<30;k++)tiL[k].p.copy(dirLL(s+12*k+6,0,13.6));sudL.p.copy(dirLL(s+90,0,15));vadL.p.copy(dirLL(s+270,0,15));
+   setPts(toSun,[new THREE.Vector3(),dirLL(s,0,22)]);setPts(toMoon,[new THREE.Vector3(),moon.position]);
+   const e=P.elong;setPts(elA,Array.from({length:100},(_,i)=>dirLL(s+e*i/99,0,5)))};
+ lv.hud=ms=>{const P=lv._P||S.panchang(ms);return [`${P.paksha==="sud"?"સુદ":"વદ"} ${P.tname[0]} · ${P.paksha} ${P.tname[1]}`,`the moon is ${fmt(P.elong,1)}° ahead of the sun = ${P.tithi-1} × 12° + ${fmt(P.elong%12,1)}° · tithi ${P.tithi} of 30`]};
+ lv.rel=`<h3><span class="gu">તિથિ, પક્ષ, માસ</span>Level 2 · A tithi is 12° that the moon gains on the sun</h3>
+  <div><div class="eq">1 tithi = moon − sun grows by 12° · 15 tithis = 1 paksha (180°) · 30 tithis = 1 lunar month (360°) = 29.53 days</div>
+  <p><span class="tg ga">✓ Ganita</span> The ring of 30 tithis turns with the sun's direction. Amas is when the moon lines up with the sun, Punam when it stands opposite. The moon goes round in 27.32 days against the stars (the 27 nakshatras, one per day), but needs 29.53 days to catch the sun again, because the sun has moved on. The Surya Siddhanta's lunar month, 29.530588 days, differs from today's measured 29.530589 days by about a tenth of a second.</p></div><dl id="rdl"></dl>`;
+ lv.dl=ms=>{const P=lv._P||S.panchang(ms);return [["Tithi",`<b>${P.paksha==="sud"?"સુદ":"વદ"} ${P.tname[0]}</b> (${P.tithi} of 30), ${Math.round(P.tfrac*100)}% done`],["Moon ahead of sun",`<b>${fmt(P.elong,2)}°</b>`],["Moon's nakshatra",`${P.nakName[0]} · ${P.nakName[1]}, pada ${P.charan}`],["Moon lit",`${Math.round((1-Math.cos(P.elong*D2R))/2*100)}%`],["Time shown",fmtDT(ms)]]};
+ L.push(lv);scene.add(g)}
+
+/* ===== 3. the earth round the sun: rashi, ayana, year = day of the devas ===== */
+{const g=new THREE.Group(),lv={k:3,gu:"રાશિ અને વર્ષ",en:"The year: a day of the devas",unit:"ms",g,
+  speeds:[["1 day / sec",DAY],["1 week / sec",7*DAY],["1 month / sec",30.44*DAY],["3 months / sec",91.3*DAY]],sp:2,
+  cam:{d:56,el:40,az:-50,min:14,max:160}};
+ const sun=new THREE.Mesh(new THREE.SphereGeometry(2.2,40,24),new THREE.MeshBasicMaterial({color:0xffc83d}));g.add(sun);sunSprite(g,12);
+ const pl=new THREE.PointLight(0xffffff,3,0,0);g.add(pl);
+ const E=earthMesh(1);g.add(E);const ax=mkLine(g,0xffe08a,2,.9);
+ addLine(g,circle(16,180),0x8fa3c8,.35);
+ const dayA=mkLine(g,0xffc860,120,.95),nightA=mkLine(g,0x6b7fd6,120,.9);
+ {const p=[];for(let k=0;k<12;k++)p.push(dirLL(30*k,0,25),dirLL(30*k,0,28));ticks(g,p,0xffc58a,.8);addLine(g,circle(26.5,180),0xffc58a,.35);
+  for(let k=0;k<12;k++)label(g,"rs",`${RASHI[k][0]}<br><small>${RASHI[k][1]}</small>`).p.copy(dirLL(30*k+15,0,26.5))}
+ const toSun=mkLine(g,0xffc83d,2,.6),earthL=label(g,"big","પૃથ્વી · Earth");
+ const cardL=[["વસંત સંપાત · equinox, about 20 March",0],["દક્ષિણાયન begins · solstice, about 21 June",90],["શરદ સંપાત · equinox, about 23 Sept",180],["ઉત્તરાયણ begins · solstice, about 21 Dec",270]].map(c=>({o:label(g,"ar",c[0]),t:c[1]}));
+ const makL=label(g,"ar","મકર સંક્રાંતિ · sun enters Makara, about 14 Jan");
+ lv.update=ms=>{const s=S.sid("sun",ms),ay=S.ayanamsa(ms);lv._s=s;lv._ay=ay;
+   const ep=dirLL(s+180,0,16);E.position.copy(ep);earthL.p.copy(ep);
+   const axd=dirLL(90-ay,66.56);E.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axd);E.rotateY(gmst(ms)*D2R);
+   setPts(ax,[ep.clone().addScaledVector(axd,-2.2),ep.clone().addScaledVector(axd,2.8)]);setPts(toSun,[new THREE.Vector3(),ep]);
+   // earth's place when the sun is at tropical λ is sidereal λ - ayanamsha + 180
+   setPts(dayA,arcLL(16.4,180-ay,360-ay,119));setPts(nightA,arcLL(16.4,-ay,180-ay,119));
+   cardL.forEach(c=>c.o.p.copy(dirLL(c.t-ay+180,0,18.3)));makL.p.copy(dirLL(90,0,13.6))};
+ lv.hud=ms=>{const s=lv._s,ay=lv._ay,tr=norm(s+ay),r=Math.floor(s/30),north=tr<180,utt=tr>=270||tr<90;
+   return [`☀ in ${RASHI[r][0]} ${fmt(s%30,1)}° · ${RASHI[r][1]}`,`${north?"devas' day (sun north of the equator)":"devas' night (sun south of the equator)"} · ${utt?"uttarayan":"dakshinayan"} · ${new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:TZ()})}`]};
+ lv.rel=`<h3><span class="gu">સૌર માસ, અયન, દેવોનો દિવસ</span>Level 3 · A rashi is 30° of the sun's path; a year is one day of the devas</h3>
+  <div><div class="eq">1 saur month = the sun moves 30° (one rashi) · 6 rashis = 1 ayana · 12 = 1 year = 1 day and night of the devas · 360 such = 1 divine year</div>
+  <p><span class="tg sh">Shastra</span> Surya Siddhanta 1.13–1.14: twelve months make a year, and that is a day of the devas; Manusmriti 1.67: their day is the sun's northward course, their night the southward. Seen from the north pole, where the devas' Meru is placed, the sun stays up for the half year it is north of the equator (gold arc) and is down for the other half (blue arc).</p>
+  <p><span class="tg ga">✓ Ganita</span> The Surya Siddhanta's year (365.2588 days, star to star) is 3.4 minutes longer than the measured 365.2564. Because the axis slowly wobbles (level 4), the solstice now comes about 24 days before Makar Sankranti: astronomers' uttarayan starts near 21 December, the festival's on 14 January.</p></div><dl id="rdl"></dl>`;
+ lv.dl=ms=>{const s=lv._s,ay=lv._ay,tr=norm(s+ay),r=Math.floor(s/30);
+   return [["Sun's rashi (saur month)",`<b>${RASHI[r][0]}</b> ${RASHI[r][1]}, ${fmt(s%30,2)}° of 30°`],["Devas' time",tr<180?"<b>day</b> (sun north of equator)":"<b>night</b> (sun south of equator)"],["Ayana",`${tr>=270||tr<90?"uttarayan":"dakshinayan"} by the solstice; ${s>=270||s<90?"uttarayan":"dakshinayan"} by Makar Sankranti`],["Ayanamsha",`${fmt(ay,2)}°`],["Time shown",fmtDT(ms)]]};
+ L.push(lv);scene.add(g)}
+
+/* ===== 4. the slow wobble: ayana-chalana ===== */
+const PRATE=50.29/3600; // degrees a year
+const POLE_STARS=[["ધ્રુવ · Polaris",88.57,66.10],["Thuban (α Draconis)",157.46,66.36],["અભિજિત · Vega",285.31,61.73],["Deneb",335.33,59.91],["Alderamin (α Cephei)",12.79,68.93],["Kochab (β UMi)",130.48,72.98]];
+{const g=new THREE.Group(),lv={k:4,gu:"અયનચલન",en:"The axis wobbles",unit:"ms",g,lo:Date.UTC(2000,0,1)-14000*TYR,hi:Date.UTC(2000,0,1)+14000*TYR,
+  speeds:[["10 years / sec",10*TYR],["100 years / sec",100*TYR],["500 years / sec",500*TYR],["2,000 years / sec",2000*TYR]],sp:2,
+  cam:{d:24,el:0,az:-120,min:9,max:140,ty:34}};
+ const E=earthMesh(3);g.add(E);const sunD=new THREE.DirectionalLight(0xffffff,2.2);sunD.position.set(40,10,20);g.add(sunD);
+ const DR=60;addLine(g,arcLL(DR,0,360,240,66.56),0xffe08a,.55);
+ {const pts=[];POLE_STARS.forEach(s=>{const v=dirLL(s[1],s[2],DR);pts.push(v);label(g,"st",s[0]).p.copy(v)});
+  g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:0xffffff,size:6,sizeAttenuation:false})));
+  const SAPT=[[135.2,49.68],[139.43,45.13],[150.48,47.14],[151.06,51.66],[158.93,54.32],[165.7,56.38],[176.93,54.39]];
+  addLine(g,[0,1,2,3,0,3,4,5,6].map(i=>dirLL(SAPT[i][0],SAPT[i][1],DR)),0x8794b5,.8);label(g,"st","સપ્તર્ષિ · Saptarshi").p.copy(dirLL(150,44,DR));
+  const p=[];for(let k=0;k<12;k++)p.push(dirLL(30*k+S.AYAN0,0,DR-1.5),dirLL(30*k+S.AYAN0,0,DR+1.5));ticks(g,p,0xffc58a,.8);addLine(g,circle(DR,240),0xffc58a,.3);
+  for(let k=0;k<12;k++)label(g,"rs",RASHI[k][0]).p.copy(dirLL(30*k+15+S.AYAN0,0,DR))}
+ label(g,"ar","the pole's 25,772-year circle").p.copy(dirLL(200,70,DR));
+ const ax=mkLine(g,0xffe08a,2,.9),poleM=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xff9b3d,depthWrite:false}));poleM.scale.set(4,4,1);g.add(poleM);
+ const poleL=label(g,"you","ધ્રુવ બિંદુ · the pole now"),eqL=label(g,"you","♈ વસંત સંપાત · equinox point"),eqA=mkLine(g,0xff7a1a,60,1);
+ const trail=mkLine(g,0xff7a1a,200,.9);
+ lv.update=ms=>{const y=yearOf(ms),pl=90-(y-2000)*PRATE,pd=dirLL(pl,66.56);lv._y=y;
+   E.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pd);setPts(ax,[pd.clone().multiplyScalar(-6),pd.clone().multiplyScalar(DR)]);
+   poleM.position.copy(pd).multiplyScalar(DR);poleL.p.copy(poleM.position);
+   const ql=-(y-2000)*PRATE;eqL.p.copy(dirLL(ql,-3,DR));setPts(eqA,Array.from({length:60},(_,i)=>dirLL(ql,-1+2*i/59,DR)));
+   setPts(trail,Array.from({length:200},(_,i)=>dirLL(pl+i/199*PRATE*2000,66.56,DR)));
+   let best=null;POLE_STARS.forEach(s=>{const a=Math.acos(Math.max(-1,Math.min(1,dirLL(s[1],s[2]).dot(pd))))*R2D;if(!best||a<best[1])best=[s[0],a]});lv._best=best};
+ lv.hud=ms=>{const y=lv._y,ay=S.AYAN0+(y-2000)*PRATE;return [fmtYear(y),`pole nearest ${lv._best[0]} (${fmt(lv._best[1],1)}° away) · ayanamsha ${fmt(ay,2)}°`]};
+ lv.rel=`<h3><span class="gu">અયનાંશ</span>Level 4 · The wobble of the axis: why tropical and sidereal dates drift</h3>
+  <div><div class="eq">50.3″ a year · 1° in about 72 years · one rashi in about 2,150 years · a full circle in about 25,772 years</div>
+  <p><span class="tg sci">Science</span> The earth's axis traces a slow circle among the stars. Today it points close to Dhruva (Polaris); about 4,800 years ago it pointed near Thuban, and in about 12,000 years it will point near Abhijit (Vega). The equinox point slides back through the rashis, which is the <b>ayanamsha</b> that sidereal panchangs add.</p>
+  <p><span class="tg sh">Shastra</span> <span class="tg ga">✓ Ganita</span> Surya Siddhanta 3.9–3.10 describes the equinox swinging 27° to each side, 600 times in a mahayuga: 54″ a year, close to the measured 50.3″. Modern astronomy finds a full circle, not a swing.</p></div><dl id="rdl"></dl>`;
+ lv.dl=ms=>{const y=lv._y,ay=S.AYAN0+(y-2000)*PRATE,eq=norm(-ay),r=Math.floor(eq/30);
+   return [["Year shown",`<b>${fmtYear(y)}</b>`],["Ayanamsha",`<b>${fmt(ay,2)}°</b> ${Math.abs(ay)<0.5?"(about zero: tropical and sidereal agree)":""}`],["Equinox point lies in",`${RASHI[r][0]} ${RASHI[r][1]}, ${fmt(eq%30,1)}°`],["Pole nearest",`${lv._best[0]}, ${fmt(lv._best[1],1)}° away`]]};
+ L.push(lv);scene.add(g)}
+
+/* ===== 5. the mahayuga: every graha makes whole rounds ===== */
+const PL5=[["sun","પૃથ્વી","Earth",8,0x3d8bff,.55],["mercury","બુધ","Budh · Mercury",3.6,0x9fa3a8,.32],["venus","શુક્ર","Shukra · Venus",5.6,0xf1d59a,.45],["mars","મંગળ","Mangal · Mars",10.8,0xe0623a,.42],["jupiter","ગુરુ","Guru · Jupiter",15,0xd9b48a,.9],["saturn","શનિ","Shani · Saturn",19.5,0xe3cf9a,.8]];
+function ssMean(key,ms){ // mean longitude by the Surya Siddhanta's rounds, counted from Kali yuga's start
+  const d=(ms-KALI)/DAY,D=Math.floor(d),f=d-D,R=SS[key],C=SS.C;
+  const whole=((BigInt(R)*BigInt(D))%BigInt(C)+BigInt(C))%BigInt(C);
+  const fr=(Number(whole)+R*f)/C;return {lon:norm(fr*360),rev:Math.floor(R*d/C)}}
+{const g=new THREE.Group(),lv={k:5,gu:"મહાયુગ",en:"The mahayuga: all grahas return",unit:"ms",g,lo:KALI-2160000*SSY,hi:KALI+432000*SSY,
+  speeds:[["1 year / sec",TYR],["10 years / sec",10*TYR],["100 years / sec",100*TYR],["1,000 years / sec",1000*TYR],["10,000 years / sec",1e4*TYR],["1,00,000 years / sec",1e5*TYR]],sp:0,
+  cam:{d:52,el:58,az:-70,min:12,max:150},
+  jumps:[["Kali yuga starts",KALI],["Krita yuga ends",KALI-2160000*SSY],["Now",null],["Kali yuga ends",KALI+432000*SSY-DAY]]};
+ const sun=new THREE.Mesh(new THREE.SphereGeometry(1.4,32,20),new THREE.MeshBasicMaterial({color:0xffc83d}));g.add(sun);sunSprite(g,8);
+ g.add(new THREE.PointLight(0xffffff,3,0,0));
+ {const p=[];for(let k=0;k<12;k++)p.push(dirLL(30*k,0,22),dirLL(30*k,0,23.5));ticks(g,p,0xffc58a,.6);for(let k=0;k<12;k++)label(g,"rs",RASHI[k][0]).p.copy(dirLL(30*k+15,0,23))}
+ addLine(g,[new THREE.Vector3(),dirLL(0,0,24)],0xff7a1a,.9);label(g,"ar","મેષ ૦° · start of Mesha").p.copy(dirLL(0,0,24.5));
+ const P={};PL5.forEach(q=>{addLine(g,circle(q[3],160),q[4],.35);const m=q[0]==="sun"?earthMesh(q[5]):new THREE.Mesh(new THREE.SphereGeometry(q[5],28,18),new THREE.MeshLambertMaterial({color:q[4]}));g.add(m);
+   P[q[0]]={m,l:label(g,"big",`${q[1]} <small>${q[2]}</small>`),r:q[3],ray:mkLine(g,q[4],2,.45)}});
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(.2,16,10),new THREE.MeshLambertMaterial({color:0xe6e6e0}));g.add(moon);const moonL=label(g,"ti","ચંદ્ર");
+ lv.update=ms=>{const M={};["sun","moon","mercury","venus","mars","jupiter","saturn"].forEach(k=>M[k]=ssMean(k,ms));lv._M=M;
+   PL5.forEach(q=>{const lon=q[0]==="sun"?M.sun.lon+180:M[q[0]].lon,o=P[q[0]];o.m.position.copy(dirLL(lon,0,o.r));o.l.p.copy(o.m.position);setPts(o.ray,[new THREE.Vector3(),o.m.position])});
+   moon.position.copy(P.sun.m.position).add(dirLL(M.moon.lon,0,1.4));moonL.p.copy(moon.position);
+   // spread: the smallest arc that holds every mean graha (sun, moon, five planets, geocentric means)
+   const a=["sun","moon","mercury","venus","mars","jupiter","saturn"].map(k=>M[k].lon).sort((x,y)=>x-y);let gap=0;for(let i=0;i<a.length;i++){const d=(i?a[i]-a[i-1]:a[0]+360-a[a.length-1]);if(d>gap)gap=d}lv._spread=360-gap};
+ const kaliY=ms=>(ms-KALI)/DAY/(SS.C/SS.sun);
+ lv.hud=ms=>{const k=kaliY(ms);return [k>=0?`Kali yuga, year ${fmt(k,1)}`:`${fmt(-k)} years before Kali yuga`,`${fmtYear(yearOf(ms))} · the mean grahas span ${fmt(lv._spread,1)}° of the sky${lv._spread<1?" · all together at Mesha 0°":""}`]};
+ lv.rel=`<h3><span class="gu">ભગણ અને મહાયુગ</span>Level 5 · A mahayuga is the time in which every graha makes whole rounds</h3>
+  <div><div class="eq">1 mahayuga = 43,20,000 years = 1,57,79,17,828 days · Sun 43,20,000 rounds · Moon 5,77,53,336 · Mangal 22,96,832 · Budh 1,79,37,060 · Guru 3,64,220 · Shukra 70,22,376 · Shani 1,46,568</div>
+  <p><span class="tg sh">Shastra</span> The Surya Siddhanta gives every graha a whole number of rounds in a mahayuga, so at its start and end (and, since every count is even, at the half-way point too) all the mean grahas meet at the start of Mesha. Krita yuga ended at such a meeting, and Treta and Dvapara together are half a mahayuga, so the text has them meet again at the start of Kali yuga (1.57). Press <b>Kali yuga starts</b> to see it. This model uses the text's own mean motions, drawn round the sun (Budh's and Shukra's rounds are their shighrocca).</p>
+  <p><span class="tg ga">✓ Ganita</span> The periods hidden in these big numbers agree with modern ones (table below), so the mahayuga is a common multiple of real motions. <span class="tg sci">Science</span> The real planets were not all together in 3102 BCE.</p></div><dl id="rdl"></dl>`;
+ lv.dl=ms=>{const k=kaliY(ms),M=lv._M;return [["Since Kali yuga began",`<b>${fmt(k,2)}</b> years: ${fmt(k/4320,3)}% of Kali yuga's 4,32,000`],["Rounds since Kali began",`Sun ${fmt(M.sun.rev)}, Moon ${fmt(M.moon.rev)}, Guru ${fmt(M.jupiter.rev)}, Shani ${fmt(M.saturn.rev)}`],["Spread of the mean grahas",`<b>${fmt(lv._spread,2)}°</b>`],["Year shown",fmtYear(yearOf(ms))]]};
+ L.push(lv);scene.add(g)}
+
+/* ===== 6. the sun round the galaxy: manvantara (comparison) ===== */
+const GY=225; // million years per lap (Wikipedia, Galactic year)
+{const g=new THREE.Group(),lv={k:6,gu:"મન્વંતર",en:"The sun round the galaxy",unit:"myr",g,lo:-4600,hi:1000,t:0,
+  speeds:[["1 million years / sec",1],["5 million years / sec",5],["20 million years / sec",20],["50 million years / sec",50]],sp:2,
+  cam:{d:95,el:48,az:-90,min:12,max:260},jumps:[["Earth forms",-4540],["One manvantara ago",-306.72],["Now",0]]};
+ const disc=new THREE.Group();g.add(disc);
+ {const N=9000,p=new Float32Array(N*3),c=new Float32Array(N*3),pitch=12*D2R;
+  for(let i=0;i<N;i++){let x,y,z,r,cl;
+    if(i<1800){r=Math.abs((rnd()+rnd()+rnd()-1.5))*7;const t=rnd()*2*Math.PI;x=r*Math.cos(t);z=-r*Math.sin(t);y=(rnd()-.5)*3*Math.exp(-r/5);cl=[1,.86,.6]}
+    else{const arm=i%2;r=4+Math.pow(rnd(),.8)*48;const th=arm*Math.PI+Math.log(r/4)/Math.tan(pitch)+(rnd()-.5)*(.5+6/r);x=r*Math.cos(th);z=-r*Math.sin(th);y=(rnd()-.5)*1.2;const w=rnd();cl=w<.3?[1,.8,.7]:[.72,.8,1]}
+    p.set([x,y,z],i*3);c.set(cl,i*3)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(p,3));geo.setAttribute("color",new THREE.BufferAttribute(c,3));
+  disc.add(new THREE.Points(geo,new THREE.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.75,depthWrite:false})))}
+ const core=sunSprite(g,16);core.material.opacity=.6;label(g,"gx","આકાશગંગાનું કેન્દ્ર · galactic centre").p.set(0,3,0);
+ addLine(g,circle(26,200),0xffffff,.25);
+ const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xffd27a,depthWrite:false}));sunS.scale.set(3.4,3.4,1);g.add(sunS);
+ const sunL=label(g,"you","☀ સૂર્ય · the sun (we are here)"),trail=mkLine(g,0xff7a1a,300,1);
+ const ang=t=>(120-360*t/GY)*D2R,spos=t=>new THREE.Vector3(26*Math.cos(ang(t)),.25*Math.sin(2*Math.PI*t/70),-26*Math.sin(ang(t)));
+ label(g,"gx","one lap ≈ 22.5 crore years").p.copy(dirLL(300,0,27));
+ lv.update=t=>{disc.rotation.y=-2*Math.PI*t/(2*GY);sunS.position.copy(spos(t));sunL.p.copy(sunS.position);
+   setPts(trail,Array.from({length:300},(_,i)=>spos(t-306.72*(1-i/299))))};
+ const when=t=>Math.abs(t)<.5?"now":t<0?`${fmt(-t,1)} million years ago`:`${fmt(t,1)} million years from now`;
+ lv.hud=t=>[when(t),`laps round the galaxy since the earth formed: ${fmt((t+4540)/GY,2)} · the saffron trail is the last manvantara`];
+ lv.rel=`<h3><span class="gu">મન્વંતર અને આકાશગંગા</span>Level 6 · A manvantara and the sun's lap round the galaxy</h3>
+  <div><div class="eq">1 manvantara = 71 mahayugas = 30,67,20,000 years · one lap of the sun round the Milky Way ≈ 22,50,00,000 years · 1 manvantara ≈ 1.36 laps · 1 kalpa ≈ 19.2 laps</div>
+  <p><span class="tg sci">Science</span> The sun carries the earth round the centre of the Milky Way at about 230 km/s, one lap in about 225 million years, bobbing up and down through the disc as it goes. <span class="tg co">Comparison</span> The texts count manvantaras (each ruled by a Manu; we are in the seventh, Vaivasvata), not laps of a galaxy. The likeness is that both are in hundreds of millions of years, a scale no other ancient calendar reached.</p></div><dl id="rdl"></dl>`;
+ lv.dl=t=>[["Sun's speed round the galaxy","about <b>230 km/s</b>: 3,31,200 km in one ghadi"],["Laps in one manvantara",`<b>${fmt(306.72/GY,2)}</b>`],["Laps in one kalpa (4.32 billion years)",`<b>${fmt(4320/GY,1)}</b>`],["Laps since the earth formed (4.54 billion years)",`<b>${fmt(4540/GY,1)}</b>`],["Shown",when(t)]];
+ L.push(lv);scene.add(g)}
+
+/* ===== 7. the expanding universe: kalpa and Brahma (comparison) ===== */
+const OM=.315,OL=.685,H0=67.4/977.8; // per billion years
+const aOf=t=>Math.pow(OM/OL,1/3)*Math.pow(Math.sinh(1.5*Math.sqrt(OL)*H0*t),2/3);
+const T0=Math.asinh(Math.pow(OL/OM,.5))/(1.5*Math.sqrt(OL)*H0); // age today (a=1), about 13.79
+{const g=new THREE.Group(),lv={k:7,gu:"કલ્પ અને બ્રહ્મા",en:"Kalpa and the universe",unit:"gyr",g,lo:.02,hi:24,t:.05,
+  speeds:[["50 million years / sec",.05],["200 million years / sec",.2],["500 million years / sec",.5],["1 billion years / sec",1]],sp:1,
+  cam:{d:70,el:20,az:-40,min:8,max:300},jumps:[["Big bang",.02],["Earth forms",T0-4.54],["This kalpa began (traditional count)",T0-KALPA_GONE/1e9],["Now",T0]]};
+ const N=700,base=new Float32Array(N*3),pos=new Float32Array(N*3),col=new Float32Array(N*3);
+ for(let i=0;i<N;i++){let x,y,z;do{x=rnd()*2-1;y=rnd()*2-1;z=rnd()*2-1}while(x*x+y*y+z*z>1||x*x+y*y+z*z<.004);base.set([x,y,z],i*3);const w=rnd();col.set(w<.35?[1,.85,.65]:w<.7?[.75,.82,1]:[1,1,1],i*3)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+ const pm=new THREE.PointsMaterial({size:4.5,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,map:dotTex});const pts=new THREE.Points(geo,pm);pts.frustumCulled=false;g.add(pts);
+ const mw=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xffd27a,depthWrite:false}));mw.scale.set(3,3,1);g.add(mw);label(g,"you","આકાશગંગા · Milky Way (we are here)");labels[labels.length-1].p.set(0,0,0);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({color:0xff8a3d,transparent:true,opacity:0,side:THREE.BackSide,depthWrite:false}));g.add(glow);
+ lv.update=t=>{const a=aOf(t),k=40*a;for(let i=0;i<N*3;i++)pos[i]=base[i]*k;geo.attributes.position.needsUpdate=true;
+   pm.opacity=Math.min(1,Math.max(.15,(t-.2)/1.2));glow.scale.setScalar(Math.max(k*1.2,2));glow.material.opacity=Math.max(0,.5-t*.8)};
+ const TL=20;const tl=$("tline");const X=v=>(Math.max(0,Math.min(TL,v))/TL*100).toFixed(2)+"%";
+ const kStart=T0-KALPA_GONE/1e9;
+ tl.innerHTML=`<div class="ax"></div>
+  <div class="bk" style="left:0;width:${X(T0)};top:4px;background:#6cbcbc"><span>universe so far · 13.8 bn yr</span></div>
+  <div class="bk" style="left:${X(T0-4.54)};width:calc(${X(T0)} - ${X(T0-4.54)});top:16px;background:#5f8f4e"><span style="top:12px">earth · 4.54 bn</span></div>
+  <div class="bk" style="left:${X(kStart)};width:calc(${X(kStart+4.32)} - ${X(kStart)});top:40px;background:#f0974a"><span style="top:11px">this kalpa = Brahma's day, 4.32 bn yr (traditional count)</span></div>
+  <div class="bk" style="left:${X(kStart+4.32)};width:calc(${X(kStart+8.64)} - ${X(kStart+4.32)});top:40px;background:#4b5bb0"><span style="top:11px;left:auto;right:0">night</span></div>
+  <div class="mk now" style="left:${X(T0)}"></div><div class="mk" id="tlCur" style="left:0"><span>▲ shown</span></div>
+  <div class="mk" style="left:0;top:34px;height:0"></div>`;
+ lv.update0=lv.update;let prev=lv.t;lv.update=t=>{if(prev<T0&&t>=T0&&st.play&&st.dir>0){t=lv.t=T0;st.play=false}prev=t;lv.update0(t);$("tlCur").style.left=X(t)};
+ lv.hud=t=>[`${fmt(t,2)} billion years after the big bang`,`space is ${fmt(aOf(t)/aOf(1),1)}× as stretched as at 1 billion years · ${t<T0-.01?fmt(T0-t,2)+" billion years before today":t>T0+.01?fmt(t-T0,2)+" billion years after today":"today"}`];
+ lv.rel=`<h3><span class="gu">કલ્પ, બ્રહ્માનો દિવસ, અને બ્રહ્માંડ</span>Level 7 · A kalpa beside the age of the earth and the universe</h3>
+  <div><div class="eq">1 kalpa = 1,000 mahayugas = 4.32 billion years = a day of Brahma · his night as long · 100 years of Brahma = 311.04 trillion years</div>
+  <p><span class="tg sci">Science</span> Every galaxy is moving away from every other as space stretches; the universe is 13.8 billion years old, the earth 4.54 billion. Our galaxy and its neighbours also move at about 600 km/s against the afterglow of the big bang. <span class="tg co">Comparison</span> A day of Brahma is close to the age of the earth, and his day and night (8.64 billion years) to the age of the sun's galaxy-neighbourhood, but the traditional count says this kalpa began only about 1.97 billion years ago, and fifty years of Brahma are over 11,000 times the universe's age. The timeline at the bottom shows both, honestly side by side.</p></div><dl id="rdl"></dl>`;
+ lv.dl=t=>[["Age of the universe","<b>13.8 billion years</b> (Planck 2018)"],["This kalpa so far (traditional)",`<b>${fmt(KALPA_GONE/1e9,2)} billion years</b>, ${fmt(KALPA_GONE/4.32e7,1)}% of Brahma's day`],["Brahma's age (traditional)","50 years gone = 155.52 trillion years = "+fmt(155.52e12/13.8e9)+" × the universe's age"],["Our speed against the big bang's afterglow","sun ≈ 370 km/s; Local Group ≈ 620 km/s"]];
+ L.push(lv);scene.add(g)}
+
+/* ---------- state, camera, UI ---------- */
+const st={lv:0,play:!reduced,dir:1,live:true,tour:null};
+L.forEach(l=>{if(l.unit==="ms"&&l.t==null)l.t=Date.now();l.C={...l.cam}});
+const lv=()=>L[st.lv];
+function clampT(l){if(l.lo!=null&&l.t<l.lo){l.t=l.lo;if(l.unit!=="ms")st.dir=1}if(l.hi!=null&&l.t>l.hi)l.t=l.hi}
+$("lvls").innerHTML=L.map((l,i)=>`<button type="button" role="tab" data-i="${i}"><i>${i+1}</i><b>${l.gu}</b><small>${l.en}</small></button>`).join("");
+$("lvls").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stopTour();setLevel(+b.dataset.i,true)}});
+function setLevel(i,scroll){st.lv=i;AMB.intensity=L[i].amb??.32;L.forEach((l,j)=>l.g.visible=j===i);stars.visible=i<6;
+  document.querySelectorAll("#lvls button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.setAttribute("aria-selected",j===i)});
+  const l=lv();$("spd").innerHTML=l.speeds.map((s,j)=>`<option value="${j}"${j===l.sp?" selected":""}>${s[0]}</option>`).join("");
+  $("jumps").innerHTML=(l.jumps||[]).filter(j=>j[1]!==null).map((j,k)=>`<button class="btn" type="button" data-k="${k}">${j[0]}</button>`).join("");
+  $("tline").classList.toggle("hidden",l.k!==7);$("rel").innerHTML=l.rel;st.dir=1;
+  if(l.unit==="ms"&&!(l.lo!=null)){st.live=true}
+  history.replaceState(null,"","#l"+(i+1));
+  const b=document.querySelector("#lvls button.on");if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center"});
+  if(scroll)$("model").scrollIntoView({behavior:"smooth"});lastDl=0;syncBtns()}
+$("jumps").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=lv(),j=l.jumps.filter(j=>j[1]!==null)[+b.dataset.k];l.t=j[1];st.live=false;if(l.k!==7)st.play=false;clampT(l)});
+$("spd").addEventListener("change",e=>{lv().sp=+e.target.value;st.live=false});
+$("play").addEventListener("click",()=>{st.play=!st.play;syncBtns()});
+$("back").addEventListener("click",()=>{st.dir=-st.dir;st.live=false;syncBtns()});
+$("now").addEventListener("click",()=>{const l=lv();if(l.unit==="ms"){l.t=Date.now();st.live=l.k<=3;if(st.live)l.sp=0;}else l.t=l.k===7?T0:0;st.dir=1;st.play=true;setLevel(st.lv)});
+function syncBtns(){$("play").textContent=st.play?"⏸ Pause":"▶ Play";$("back").classList.toggle("on",st.dir<0);$("liveB").classList.toggle("hidden",!(st.live&&lv().unit==="ms"&&lv().speeds[lv().sp][1]===SEC&&st.play&&st.dir>0))}
+$("useloc").addEventListener("click",()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{LOC={lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4),name:"your location"};try{localStorage.setItem("sp-um-loc",JSON.stringify(LOC))}catch(e){}$("locname").textContent=`Your location (${LOC.lat.toFixed(2)}°, ${LOC.lon.toFixed(2)}°)`;travel()},()=>{$("locname").textContent="Location not allowed; using Ahmedabad (Kalupur)"})});
+if(LOC.name==="your location")$("locname").textContent=`Your location (${LOC.lat.toFixed(2)}°, ${LOC.lon.toFixed(2)}°)`;
+function stopTour(){if(st.tour){clearInterval(st.tour);st.tour=null;$("tour").textContent="▶ Tour all seven levels"}}
+$("tour").addEventListener("click",()=>{if(st.tour){stopTour();return}$("tour").textContent="■ Stop tour";setLevel(0,true);st.play=true;syncBtns();st.tour=setInterval(()=>{if(st.lv>=L.length-1){stopTour();return}setLevel(st.lv+1)},14000)});
+// camera
+const P=new Map();let pd=0;
+const clampD=()=>{const c=lv().C;c.d=Math.max(c.cam?0:c.min,Math.min(c.max,c.d))};
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;stage.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);stopTour();if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+stage.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),c=lv().C;
+  if(P.size===1){c.az-=(e.clientX-o[0])*.35;c.el=Math.max(-85,Math.min(88,c.el+(e.clientY-o[1])*.3))}
+  P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const a=[...P.values()],nd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd){c.d*=pd/nd;clampD()}pd=nd}});
+const up=e=>{P.delete(e.pointerId);pd=0};stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+stage.addEventListener("wheel",e=>{e.preventDefault();lv().C.d*=Math.exp(e.deltaY*.0012);clampD()},{passive:false});
+$("zin").onclick=()=>{lv().C.d/=1.3;clampD()};$("zout").onclick=()=>{lv().C.d*=1.3;clampD()};$("ztop").onclick=()=>{lv().C.el=88};$("zside").onclick=()=>{lv().C.el=4};
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener("resize",fit);
+const camNow={d:20,el:30,az:0};
+function placeCam(dt){const c=lv().C,k=1-Math.exp(-dt*5);camNow.d+=(c.d-camNow.d)*k;camNow.el+=(c.el-camNow.el)*k;let da=c.az-camNow.az;camNow.az+=da*k;
+  const e=camNow.el*D2R,a=camNow.az*D2R,D=camNow.d*Math.max(1,1/cam.aspect);cam.position.set(D*Math.cos(e)*Math.cos(a),D*Math.sin(e),-D*Math.cos(e)*Math.sin(a));cam.lookAt(0,c.ty||0,0)}
+// labels
+const tmp=new THREE.Vector3();
+function drawLabels(){const W=stage.clientWidth,H=stage.clientHeight,cur=lv().g;
+  for(const l of labels){if(l.g!==cur||!l.on){if(l.vis!==false){l.el.style.display="none";l.vis=false}continue}
+    if(l.occ){const c=cam.position,dx=l.p.x-c.x,dy=l.p.y-c.y,dz=l.p.z-c.z,dd=dx*dx+dy*dy+dz*dz,t=-(c.x*dx+c.y*dy+c.z*dz)/dd;if(t>0&&t<1){const qx=c.x+t*dx,qy=c.y+t*dy,qz=c.z+t*dz;if(qx*qx+qy*qy+qz*qz<l.occ*l.occ){if(l.vis!==false){l.el.style.display="none";l.vis=false}continue}}}
+    tmp.copy(l.p).applyMatrix4(l.g.matrixWorld).project(cam);
+    if(tmp.z>1||tmp.x<-1.1||tmp.x>1.1||tmp.y<-1.1||tmp.y>1.1){if(l.vis!==false){l.el.style.display="none";l.vis=false}continue}
+    l.el.style.display="";l.vis=true;l.el.style.transform=`translate(${((tmp.x+1)/2*W+l.dx).toFixed(1)}px,${((1-tmp.y)/2*H+l.dy).toFixed(1)}px)`}}
+// readouts
+let lastDl=0;
+function readouts(now){const l=lv(),h=l.hud(l.t);$("hudLvl").textContent=`Level ${l.k} · ${l.en}`;$("hudBig").innerHTML=h[0];$("hudSub").textContent=h[1];
+  $("tval").textContent=l.unit==="ms"?(l.k<=3?fmtDT(l.t):fmtYear(yearOf(l.t))):"";
+  if(now-lastDl>400){lastDl=now;const d=$("rdl");if(d)d.innerHTML=l.dl(l.t).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}}
+let last=performance.now(),vis=true;
+new IntersectionObserver(es=>{vis=es[0].isIntersecting},{rootMargin:"100px"}).observe(stage);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;if(!vis&&!st.force)return;
+  const l=lv();
+  if(st.play){if(l.unit==="ms"&&st.live&&l.sp===0&&st.dir>0&&l.speeds[0][1]===SEC)l.t=Date.now();else l.t+=st.dir*l.speeds[l.sp][1]*dt;clampT(l)}
+  l.update(l.t);placeCam(dt);R.render(scene,cam);drawLabels();readouts(now);syncBtns()}
+window.UMOTION={L,st,setLevel,render(){const l=lv();l.update(l.t);placeCam(10);R.render(scene,cam);drawLabels();readouts(1e12)},set(i,t){L[i].t=t;st.live=false}};
+
+/* ---------- tables below the model ---------- */
+const LAD=[
+ [1,"પ્રાણ · પળ · ઘડી · અહોરાત્ર","Prana, pal, ghadi, day","The earth turning","1 prana = 4 s = 1′ of the turn; 60 ghadi = one turn (Surya Siddhanta 1.11)","Sidereal day 86,164 s ÷ 21,600 = 3.99 s per arc-minute","ga"],
+ [2,"તિથિ · પક્ષ · માસ","Tithi, paksha, month","The moon going round, measured against the sun","1 tithi = the moon gains 12° on the sun; 30 tithis a month","Month 29.530588 days (text) vs 29.530589 (measured)","ga"],
+ [3,"સૌર માસ · અયન · વર્ષ","Rashi month, ayana, year","The earth going round the sun","The sun moves 30° in a saur month; a year is one day of the devas (Surya Siddhanta 1.13, Manusmriti 1.67)","Year 365.2588 days (text) vs 365.2564 (measured, star to star)","ga sh"],
+ [4,"અયનાંશ","Ayana-chalana, ayanamsha","The slow wobble of the earth's axis","The equinox swings 27° each way, 54″ a year (Surya Siddhanta 3.9–3.10)","A full circle at 50.3″ a year, in about 25,772 years; ayanamsha 24.2° now","ga sci"],
+ [5,"મહાયુગ","Mahayuga, 43,20,000 years","Every graha completing whole rounds","Whole numbers of rounds for every graha; all mean grahas at Mesha 0° when Kali yuga began (Surya Siddhanta 1.29–1.57)","Periods agree closely (table below); the real planets were not together in 3102 BCE","sh ga"],
+ [6,"મન્વંતર","Manvantara, 30.67 crore years","The sun's lap round the galaxy","71 mahayugas, one Manu","One galactic lap is about 22.5 crore years: same scale, not the same thing","co"],
+ [7,"કલ્પ · બ્રહ્મા","Kalpa, 4.32 billion years; Brahma's life, 311 trillion","The expanding universe","1,000 mahayugas a day of Brahma; 100 of his years his life","Earth 4.54 billion years, universe 13.8 billion: same scale, different timeline","co"]];
+const TAGS={sh:'<span class="tg sh">Shastra</span>',ga:'<span class="tg ga">✓ Ganita</span>',sci:'<span class="tg sci">Science</span>',co:'<span class="tg co">Comparison</span>'};
+$("lad").innerHTML=`<thead><tr><th>#</th><th>Vedic unit</th><th>Motion</th><th>What the texts say</th><th>Checked against today</th><th></th></tr></thead><tbody>`+
+ LAD.map(r=>`<tr data-l="${r[0]-1}" tabindex="0"><td>${r[0]}</td><td><span class="gu">${r[1]}</span><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6].split(" ").map(t=>TAGS[t]).join(" ")}</td></tr>`).join("")+"</tbody>";
+$("lad").addEventListener("click",e=>{const r=e.target.closest("tr[data-l]");if(r){stopTour();setLevel(+r.dataset.l,true)}});
+$("lad").addEventListener("keydown",e=>{const r=e.target.closest("tr[data-l]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setLevel(+r.dataset.l,true)}});
+// Surya Siddhanta periods vs modern
+{const C=SS.C,rows=[["પૃથ્વીનું ભ્રમણ","Earth's turn against the stars (sidereal day)",C/SS.sid,0.99726958,"d"],["સૂર્ય","Sun, year against the stars",C/SS.sun,365.25636,"d"],
+  ["ચંદ્ર","Moon against the stars",C/SS.moon,27.321662,"d"],["ચાંદ્ર માસ","Lunar month (new moon to new moon)",C/(SS.moon-SS.sun),29.530589,"d"],
+  ["બુધ","Budh · Mercury round the sun",C/SS.mercury,87.9691,"d"],["શુક્ર","Shukra · Venus round the sun",C/SS.venus,224.701,"d"],["મંગળ","Mangal · Mars",C/SS.mars,686.980,"d"],
+  ["ગુરુ","Guru · Jupiter",C/SS.jupiter,4332.589,"d"],["શનિ","Shani · Saturn",C/SS.saturn,10759.22,"d"],["ચંદ્રોચ્ચ","Moon's apogee (apsides)",C/SS.apogee,3232.6054,"d"],["રાહુ","Rahu, the moon's node (backwards)",C/SS.node,6798.38,"d"]];
+ const diff=d=>{const s=Math.abs(d)*86400,sg=d>=0?"+":"−";return s<1?`${sg}${fmt(s*1000,1)} ms`:s<60?`${sg}${fmt(s,1)} s`:s<3600?`${sg}${fmt(s/60,1)} min`:s<86400?`${sg}${fmt(s/3600,1)} h`:`${sg}${fmt(s/86400,1)} days`};
+ $("bh").innerHTML=`<thead><tr><th>Graha</th><th>Rounds in a mahayuga</th><th>Period, Surya Siddhanta</th><th>Period, measured today</th><th>Difference per round</th></tr></thead><tbody>`+
+  rows.map((r,i)=>{const R=[SS.sid,SS.sun,SS.moon,SS.moon-SS.sun,SS.mercury,SS.venus,SS.mars,SS.jupiter,SS.saturn,SS.apogee,SS.node][i];const pct=Math.abs(r[2]-r[3])/r[3]*100;
+   return `<tr><td><span class="gu">${r[0]}</span>${r[1]}</td><td class="num">${fmt(R)}</td><td class="num"><b>${fmt(r[2],r[2]<2?8:r[2]<100?6:r[2]<1000?4:3)}</b> days</td><td class="num">${fmt(r[3],r[3]<2?8:r[3]<100?6:r[3]<1000?4:3)} days</td><td class="num">${diff(r[2]-r[3])} <small>(${pct<.01?"<0.01":fmt(pct,2)}%)</small></td></tr>`}).join("")+
+  `</tbody><tfoot><tr><td colspan="5" class="honest">Days in a mahayuga (sunrise to sunrise): ${fmt(C)}. Each period = days ÷ rounds. The earth's turns count the stars rising: ${fmt(SS.sid)} = ${fmt(C)} days + ${fmt(SS.sun)} solar years. Modern values: NASA planetary fact sheets (sidereal periods).</td></tr></tfoot>`}
+// how far you travel
+const V=[["spin","Earth's spin at your place",()=>.4651*Math.cos(LOC.lat*D2R)],["orbit","Earth round the sun",()=>29.78],["gal","Sun round the galaxy",()=>230],["cmb","Sun against the big bang's afterglow",()=>369.8]];
+const U=[["વિપળ","vipal",.4],["પળ","pal",24],["ઘડી","ghadi",1440],["મુહૂર્ત","muhurta",2880],["પ્રહર","prahar (average)",10800],["અહોરાત્ર","day and night",86400]];
+const km=x=>x<1?`${fmt(x*1000)} m`:x<100?`${fmt(x,1)} km`:`${fmt(x)} km`;
+function travel(){$("trv").innerHTML=`<thead><tr><th>Vedic unit</th>${V.map(v=>`<th>${v[1]}<br><small>${v[2]()<1?fmt(v[2]()*1000)+" m/s":fmt(v[2](),2)+" km/s"}</small></th>`).join("")}</tr></thead><tbody>`+
+  U.map(u=>`<tr><td><span class="gu">${u[0]}</span>${u[1]} <small>(${u[2]<60?u[2]+" s":fmt(u[2]/60)+" min"})</small></td>${V.map(v=>`<td class="num">${km(v[2]()*u[2])}</td>`).join("")}</tr>`).join("")+"</tbody>"}
+travel();
+function since(){const G=ghadi(Date.now()),s=G.el;$("since").innerHTML=`Since sunrise today (<b>${gu(pad(G.g))}:${gu(pad(G.p))}:${gu(pad(G.v))}</b> ghadi:pal:vipal) you have been carried <b>${km(.4651*Math.cos(LOC.lat*D2R)*s)}</b> by the earth's spin, <b>${km(29.78*s)}</b> round the sun and <b>${km(230*s)}</b> round the galaxy.`}
+since();setInterval(since,400);
+
+/* ---------- start ---------- */
+const h=/#l([1-7])/.exec(location.hash);
+fit();setLevel(h?+h[1]-1:0,false);
+Object.assign(camNow,lv().C);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
