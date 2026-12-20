@@ -68,12 +68,17 @@ const css=`
 .aaj-up span.e{background:var(--sunk);color:var(--ink-2)}
 .aaj-ft{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 22px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
 .aaj-ft a{font-weight:600}
+.aaj-new{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px 10px 22px;background:var(--peacock-soft);color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}
+.aaj-new a{font-weight:600;margin-right:auto}
+.aaj-new button{border:0;background:none;cursor:pointer;color:var(--ink-2);font-size:18px;line-height:1;padding:4px 8px;border-radius:8px}
 @media (max-width:760px){.aaj-grid{grid-template-columns:1fr}.aaj-side{border-left:0;border-top:1px solid var(--line)}.aaj-hd,.aaj-vod,.aaj-side,.aaj-ft{padding-left:16px;padding-right:16px}.aaj-streak{margin-left:0}}
 `;
 const st=document.createElement("style");st.id="aaj-css";st.textContent=css;document.head.appendChild(st);
 
 const dayNo=Math.floor(Date.now()/864e5);
+let NEW=false;try{NEW=!localStorage.getItem("sp-start-seen")}catch(e){}
 root.innerHTML=`<div class="aaj" aria-labelledby="aaj-h">
+ ${NEW?`<p class="aaj-new" id="aaj-new"><span aria-hidden="true">👋</span><a href="start.html">New here? Take the 10-minute tour · નવા છો? અહીંથી શરૂ કરો →</a><button type="button" aria-label="Hide this note">×</button></p>`:""}
  <div class="aaj-hd"><h2 id="aaj-h"><span class="gu">આજનો સત્સંગ</span>Today's satsang</h2>
   <p class="sub">Five minutes: darshan, one Vachanamrut, today in Shriji Maharaj's life, and your niyam.</p>
   <span class="aaj-streak" id="aaj-streak" hidden></span></div>
@@ -86,8 +91,9 @@ root.innerHTML=`<div class="aaj" aria-labelledby="aaj-h">
    <div id="aaj-upw" hidden><p class="aaj-step"><i>૫</i>Coming up · આવનારા દિવસો</p><div class="aaj-up" id="aaj-up"></div></div>
   </div>
  </div>
- <div class="aaj-ft"><span id="aaj-save">Ticks are saved on this device, no account needed.</span><a href="me.html">My Satsang: streak, goals, year →</a></div>
+ <div class="aaj-ft"><span id="aaj-save">Ticks are saved on this device, no account needed.</span><a href="me.html">My Satsang: streak, goals, year →</a><a href="start.html">How to use the site →</a></div>
 </div>`;
+{const nb=document.querySelector("#aaj-new button");if(nb)nb.onclick=()=>{try{localStorage.setItem("sp-start-seen","1")}catch(e){}document.getElementById("aaj-new").remove()}}
 
 /* ---------- My Satsang store (account if signed in, else this device) ---------- */
 let STORE=null,ACTS=[];

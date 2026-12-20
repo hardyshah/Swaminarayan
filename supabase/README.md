@@ -16,8 +16,20 @@ Going live takes about 10 minutes and the free Supabase plan is enough.
 
 In **Authentication → Sign In / Providers → Email**:
 
-- Keep **Email** on. Keep **Confirm email** on (members click a link in an email before their first sign-in).
-- Leave **Allow new users to sign up** on. Nobody can actually join without a valid invite code: the database refuses any sign-up that does not carry one.
+- Keep **Email** on. Keep **Confirm email** on (new members confirm their email with a 6-digit code or the link before their first sign-in).
+- Leave **Allow new users to sign up** on. Who may join is decided by the database, not by this switch:
+  with an invite code the person is let in at once; without one they can only *ask* to join (while
+  **Admin → Site controls → Anyone can ask to join** is on) and wait as *pending* until an admin or moderator approves them.
+
+### Sign-in codes by email (needed for "Email code" and the join form)
+
+Members can sign in with a 6-digit code instead of a password. Supabase sends the code only if the email
+templates contain `{{ .Token }}`. In **Authentication → Emails → Templates**:
+
+- **Confirm signup**: add a line such as `Your code: <b>{{ .Token }}</b>` (keep the link as well).
+- **Magic Link**: add the same line. This is the email used for "Email code" sign-in.
+
+Under **Authentication → Sign In / Providers → Email**, an **Email OTP expiration** of 600 seconds matches the page.
 
 In **Authentication → URL Configuration**:
 
@@ -38,11 +50,31 @@ In **Authentication → Sign In / Providers → Phone**:
   Please check the provider's current India page before choosing, as the rules change.
 - Each SMS costs money (roughly ₹0.5–₹5 depending on provider and country); the provider bills you directly.
 - Keep **Enable phone confirmations** on. OTP expiry of 600 seconds (10 minutes) matches the sign-in page.
+- The same SMS provider sends the **Mobile code** sign-in: a member types their verified mobile number and gets a code.
+  Only numbers already verified by a member can receive a sign-in code; nobody can create an account this way.
 
 The first admin (you) also verifies a mobile number, so set up the SMS provider before step 4.
 
 The free plan sends only a few emails per hour from Supabase's own address. For more, add your own SMTP
 (for example a Gmail app password or Resend) under **Authentication → Emails → SMTP settings**.
+
+### Ten tester logins (optional)
+
+Run [`testers.sql`](testers.sql) in the SQL Editor after `schema.sql`. It makes **admin001 … admin010** with passwords
+**pass001 … pass010**. They type just `admin001` on **Sign in → Password**. They are members (My Satsang, tracker,
+layout, comments, edit suggestions, uploads for review), not admins, and need no email or mobile check because they
+come in through the pass `PASS-TESTERS`. Switch that pass off in **Admin → Demo pass links** to shut all ten out at
+once. The passwords are easy to guess, so do that when testing is over. Their comments arrive in **Admin → Comment
+resolution** and their edits and uploads in **Review queue**.
+
+### Demo pass links (optional)
+
+**Admin → Demo pass links** makes one link (`login.html?pass=PASS-XXXX-XXXX`) you can send to several people.
+They type their name and are in at once: no sign-up, email, mobile code or approval. Each person gets their own
+guest account through Supabase *anonymous sign-in*, so turn on **Authentication → Sign In / Providers →
+Allow anonymous sign-ins**. The database refuses any anonymous sign-in that does not carry a valid pass, so the
+switch does not open the site to anyone else. Each pass can end after a number of days or people, and
+**Switch off** cuts off everyone who came in with it at once.
 
 ## 3. Connect the site
 
@@ -61,16 +93,25 @@ The anon key is meant to be public. The row-level security rules in `schema.sql`
 
 ## 4. Become admin and invite people
 
-1. Open `login.html` → **Join with invite**, enter the admin invite code from step 1, your name, email, mobile number and a password.
-2. Confirm your email, sign in, enter the SMS code sent to your mobile, and open **Admin → Invites** to create a code for each person.
-   Copy the invite link and send it yourself (WhatsApp, email). Each code works once and can be locked to one email.
+1. Open `login.html` → **Ask to join**, enter your name, email, mobile number and the admin invite code from step 1.
+2. Type the code from the email, then the SMS code sent to your mobile. With the admin code you are let in straight away.
+3. From then on people can either:
+   - **Ask to join** without a code: they confirm email and mobile by code, then appear in **Admin → Join requests**,
+     where an admin or moderator approves them (an admin can also pick their role) or turns them down with a note they will see; or
+   - join with an **invite code** from **Admin → Invites** (copy the link and send it on WhatsApp or email), which skips the wait.
+   Turn **Anyone can ask to join** off in Site controls to go back to invite only.
+
+Nothing is emailed to a person when they are approved; tell them yourself, or they see it next time they sign in.
 
 ## What the database enforces
 
 | Rule | Where |
 | --- | --- |
 | Nothing works until both email and mobile number are verified (copied from Supabase Auth; members cannot set it themselves) | `sync_verification`, `is_active()` |
-| No account without a valid, unused, unexpired invite code (and the right email if the invite names one) | `check_invite` trigger on `auth.users` |
+| A sign-up with an invite code needs a valid, unused, unexpired code (and the right email if the invite names one); without a code it is allowed only while join requests are open | `check_invite` trigger on `auth.users` |
+| Without an invite the account starts as *pending*; pending and turned-down accounts can read only their own profile and cannot comment, upload or log activity | `handle_new_user`, `is_active()` |
+| Anonymous sign-in works only with a demo pass that is on, not expired and not full; its guests are members while the pass is on, and lose access the moment it is switched off | `check_invite`, `handle_new_user`, `pass_ok()` in `is_active()` |
+| Admins and moderators approve or turn down join requests; only an admin can give a role above member; who decided and when is stamped | `guard_profile`, `p_staff_decide` |
 | Role comes from the invite; members cannot change their own role or status | `handle_new_user`, `guard_profile` |
 | Members see their own items in any status and other members' items only once approved | `c_read` policy |
 | New items always start as *pending*; editing your own item sends it back for review; approved items are locked | `guard_contribution` |
@@ -79,7 +120,7 @@ The anon key is meant to be public. The row-level security rules in `schema.sql`
 | Tracker entries are private to the member; staff can read them for the leaderboard | `a_own`, `a_staff` |
 | At most 20 unresolved comments per member; comments are acknowledged before they can be resolved (deleted); overdue comments first | `guard_contribution`, `guard_comment_delete`, `overdue_guard` |
 | Paused members cannot sign in, send items or log activity | `is_active()` in policies |
-| Every sign-up, invite, review, role change and setting change is logged | `audit` table |
+| Every sign-up, join request, approval, invite, review, role change and setting change is logged | `audit` table |
 
 ## Comments and the 24-hour rule
 
@@ -100,6 +141,47 @@ The anon key is meant to be public. The row-level security rules in `schema.sql`
 GitHub Pages serves the page files publicly, so **Admin → Site controls → Members-only site** sends visitors
 who are not signed in to the sign-in page, but anyone who knows how can still fetch the files directly.
 Everything members add (comments, uploads, tracker, scores) is protected by the database and is never public.
+
+## My bhajans (record, upload and link on the Audio page)
+
+Members can record a bhajan in the browser, upload an audio or video file, or save a link to a video or audio,
+from the **My bhajans** panel on `audio.html`. To turn it on for the live site, run
+[`bhajans.sql`](bhajans.sql) in the SQL Editor **after** `schema.sql`. It adds the `bhajans` and `bhajan_reports`
+tables, their row-level security, and a private storage bucket called `bhajans`. Until Supabase is connected the
+panel runs in demo mode in the visitor's browser.
+
+**Sing along.** In the Record tab a member can pick a bhajan from their space (or one shared with them) and
+record themselves singing over the same music. The music plays in their headphones and is mixed with their voice
+into one file as they sing, with music volume, voice volume and a timing fix. A BhaktiSound track playing on the
+page can also be used, but that site does not allow the browser to mix its audio, so the recording holds either
+the voice alone (headphones) or whatever the microphone hears (speakers). The result is saved as a private recording.
+
+**Privacy.** Every item starts as *Only me*. Its owner chooses who else may see it: *People I choose* (members'
+sign-in emails), *All members*, or *Everyone*. Items for everyone wait for a moderator (Approve / Hide on the
+same page) while `reviewPublic` is on. Admins and moderators cannot see private items, and see items shared with
+named people only after members report them. Files are opened through one-hour signed links.
+
+**Safety.** Before anything is sent, the browser checks: audio/video types only (MP3, M4A, AAC, WAV, OGG, OPUS,
+FLAC, WEBM, MP4, MOV); the file's real signature matches its name; no hidden program or script code inside; no
+double names like `song.exe.mp3` or hidden characters; it must actually play; size and length limits; MP3 tags
+are removed. Links must be https and from the safe list, with no short links, IP addresses, look-alike names,
+passwords or ports, redirects, downloads, or login/payment/prize pages. The database repeats what it can:
+own folder only, audio/video MIME types and 50 MB in the bucket, link rules, text limits, rate limits and quotas,
+and three reports hide an item until a moderator checks it.
+
+These checks stop disguised and unsafe files but are not an antivirus scan of the stored file. A Supabase Edge
+Function with a scanner (for example ClamAV) could be added later for that.
+
+Settings live in the `settings` row with key `bhajans` (all optional):
+
+```json
+{"enabled": true, "maxMB": 50, "maxMinutes": 30, "perHour": 10, "perDay": 40, "maxItems": 200, "quotaMB": 500,
+ "reviewPublic": true, "reportsToHide": 3, "linkHosts": ["youtube.com", "youtu.be", "vimeo.com", "..."]}
+```
+
+The free plan stores 1 GB of files in total, so `quotaMB` × members should stay under that or move to a paid plan.
+
+Tests: `python3 supabase/tests/bhajans_rls_test.py` runs 50 permission checks against a plain local PostgreSQL 16.
 
 ## PORTO smart answers (optional)
 

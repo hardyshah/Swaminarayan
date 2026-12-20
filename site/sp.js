@@ -184,7 +184,7 @@ function sparks(){if(RM.matches)return;if(!document.getElementById("hero2")&&!do
   const s=document.createElement("i");s.className="sp-spark";const sz=3+Math.random()*5;
   s.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;--dx:${(Math.random()*16-8).toFixed(1)}vw;animation-duration:${14+Math.random()*12}s`;
   document.body.appendChild(s);s.addEventListener("animationend",()=>s.remove())}
-function collab(){if(window.__spcWidget||!SP_SRC)return;const c=document.createElement("script");c.src=SP_SRC.replace(/sp\.js(\?.*)?$/,"collab/collab.js?v=1");c.defer=true;document.head.appendChild(c)}
+function collab(){if(window.__spcWidget||!SP_SRC)return;const c=document.createElement("script");c.src=SP_SRC.replace(/sp\.js(\?.*)?$/,"collab/collab.js?v=2");c.defer=true;document.head.appendChild(c)}
 function start(){ctrlCss();collab();document.body.appendChild(SB);document.body.appendChild(LB);paintSnd();paintLang();
   if(L.mode!=="both")applyLang(document.body);langObserve();
   if(window.SP_LITE)return; // Kaal Patrak and Vicharan keep their own look: sound, language and theme only
@@ -205,5 +205,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPNav)return;var s=document.createElement("script");s.src=new URL("nav.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* Visit counts without cookies (site/stats.js; off until its GoatCounter code is set). */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPStats)return;var s=document.createElement("script");s.src=new URL("stats.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* First-visit guided tour: hovering cards that point at each button (site/tour.js; replay with SPTour.start()). */
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPTour)return;var s=document.createElement("script");s.src=new URL("tour.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* PORTO, the satsang assistant, and its always-visible Listen button on every page (site/porto/porto.js). */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.PORTO||window.SP_NO_PORTO)return;var s=document.createElement("script");s.src=new URL("porto/porto.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();

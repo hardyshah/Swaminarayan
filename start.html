@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<script src="vachanamrut-concordance/theme.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Start here · શરૂઆત</title>
+<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Start here · શરૂઆત · Shri Swaminarayan"><meta property="og:description" content="A short guide to the site: your five minutes of satsang a day, finding your way, My Satsang, the Vachanamrut, Shriji&#x27;s life, darshan, learning, the tool buttons and PORTO."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/start.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
+<meta name="description" content="A short guide to the site: your five minutes of satsang a day, finding your way, My Satsang, the Vachanamrut, Shriji's life, darshan, learning, the tool buttons and PORTO.">
+<style>
+/* Start here: a bilingual guide to the whole site. Hero with progress, then numbered lessons; each lesson has
+   screenshots (desktop and phone), short steps, "Try it" links that open the real page, and a "Got it" tick saved
+   on this device (localStorage sp-start-v1). Gujarati and English sit side by side in [lang] blocks, and the
+   site's language switch (data-sp-lang on <html>) hides one side. Screenshots: img/start/, taken 19 Dec 2026. */
+:root{
+  --paper:#f3f4ee; --surface:#ffffff; --sunk:#e9ebe3; --ink:#15211f; --ink-2:#55625f; --ink-3:#86918d; --line:#d8dcd1;
+  --saffron:#b9560c; --saffron-strong:#9a4507; --saffron-soft:#f8e2cb; --peacock:#0e5a61; --peacock-soft:#d6e7e6;
+  --good:#2f7d32;
+  --shadow:0 1px 2px rgba(20,33,31,.06),0 8px 24px rgba(20,33,31,.06);
+  --f-read:"Rasa","Noto Serif Gujarati",Georgia,serif;
+  --f-ui:"Anek Gujarati","Noto Sans Gujarati",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Shrikhand","Anek Gujarati",serif;
+  --r:14px; color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.55;margin:0;-webkit-font-smoothing:antialiased}
+a{color:var(--peacock);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--saffron);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;color:var(--ink);white-space:nowrap;margin-right:auto}.brand:hover{text-decoration:none}
+.brand .gu{font-family:var(--f-display);font-size:24px;color:var(--saffron);line-height:1}
+.brand .en{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.nav{display:flex;gap:2px;flex-wrap:wrap}.nav a{color:var(--ink-2);padding:6px 10px;border-radius:999px;font-size:14px;font-weight:500}
+.nav a:hover{text-decoration:none;background:var(--sunk);color:var(--ink)}.nav a.on{background:var(--ink);color:var(--paper)}
+main{padding-block:22px 90px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink)}
+.btn:hover{border-color:var(--saffron);text-decoration:none}
+.btn.pri{background:var(--saffron);border-color:var(--saffron);color:#fff}
+.btn.pri:hover{background:var(--saffron-strong)}
+[lang="gu"].t,.t [lang="gu"]{font-family:var(--f-read);font-weight:500}
+html[data-sp-lang="gu"] .bi>[lang="en"],html[data-sp-lang="en"] .bi>[lang="gu"]{display:none}
+/* hero */
+.hero2{padding:34px 26px 26px;overflow:hidden;position:relative}
+.hero2 h1{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,8vw,64px);line-height:1.05;margin:4px 0 6px;color:var(--saffron)}
+.hero2 h1 span{font-family:var(--f-ui);font-size:.36em;font-weight:600;letter-spacing:.02em;display:block;margin-top:6px;color:var(--ink-2)}
+.lead{max-width:640px;color:var(--ink-2);font-size:17px;margin:6px 0 4px}
+.lead[lang="gu"]{font-size:18px}
+.prog{display:flex;align-items:center;gap:12px;margin:18px 0 16px;flex-wrap:wrap}
+.bar{flex:1 1 220px;max-width:360px;height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--saffron),#e39a3c);border-radius:99px;transition:width .4s ease}
+.prog b{font-weight:600}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.toc a{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;color:var(--ink);font-weight:500;line-height:1.25}
+.toc a:hover{text-decoration:none;border-color:var(--saffron)}
+.toc a small{display:block;color:var(--ink-3);font-size:12.5px;font-weight:500}
+.toc .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--saffron-soft);color:var(--saffron-strong);font-size:14px;font-weight:700}
+.toc a.done .n{background:var(--good);color:#fff}
+/* lessons */
+.lesson{margin-top:18px;padding:24px 26px;scroll-margin-top:84px}
+.lh{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.lh .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--saffron);color:#fff;font-weight:700;font-size:18px;margin-top:2px}
+.lh h2{margin:0;font-family:var(--f-read);font-size:clamp(24px,4vw,30px);line-height:1.15;font-weight:600}
+.lh h2 small{display:block;font-family:var(--f-ui);font-size:15px;font-weight:600;color:var(--ink-2);letter-spacing:.01em;margin-top:3px}
+.why{color:var(--ink-2);margin:6px 0 14px;max-width:760px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.cols.one{grid-template-columns:1fr}
+.steps{counter-reset:s}
+.steps>.st{counter-increment:s;position:relative;padding:0 0 12px 40px}
+.steps>.st::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--saffron);color:var(--saffron-strong);display:grid;place-items:center;font-size:13px;font-weight:700}
+.steps p{margin:0}
+.steps p+p{margin-top:2px;color:var(--ink-2);font-size:15px}
+.steps b{font-weight:600}
+.shots{display:flex;gap:12px;align-items:flex-start}
+.shots figure{margin:0;flex:1 1 auto;min-width:0}
+.shots figure.ph{flex:0 0 34%}
+.shots img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(20,33,31,.08);background:var(--sunk);cursor:zoom-in}
+.shots figure.ph img{border-radius:18px}
+figcaption{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.4}
+.try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.try .got{margin-left:auto}
+.got[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:13px;background:var(--sunk);font-family:ui-monospace,Menlo,monospace}
+/* map of groups */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:4px 0 0}
+.groups div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.groups h3{margin:0 0 4px;font-size:15px}
+.groups h3 span{color:var(--saffron-strong)}
+.groups a{display:block;font-size:14px;padding:1px 0}
+/* tool table */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.tools li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--paper);font-size:14.5px;line-height:1.4}
+.tools .ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--saffron-strong)}
+.tools b{display:block;font-weight:600}
+.tools span{color:var(--ink-2)}
+.note{background:var(--saffron-soft);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.os div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.os h3{margin:0 0 6px;font-size:16px}
+.os .ln{margin:0 0 4px;display:flex;gap:8px}.os .ln i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;background:var(--saffron-soft);color:var(--saffron-strong);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--paper);margin-top:8px}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px;color:var(--ink-2)}
+.done-card{text-align:center;padding:30px 24px;margin-top:18px}
+.done-card h2{font-family:var(--f-display);font-weight:400;color:var(--saffron);font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:200;background:rgba(10,14,13,.82);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+footer{border-top:1px solid var(--line);padding:22px 0 120px;color:var(--ink-2);font-size:14px}
+footer p{margin:0 0 10px;max-width:860px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}.lesson{padding:20px 16px}.hero2{padding:26px 18px 20px}.os{grid-template-columns:1fr}}
+@media (max-width:520px){.shots{flex-wrap:wrap}.shots figure.ph{flex:0 0 62%;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="gu">શ્રી સ્વામિનારાયણ</span><span class="en">Start here</span></a>
+  <nav class="nav" aria-label="Pages">
+    <a href="./">Today</a>
+    <a class="on" href="start.html">Start here</a>
+    <a href="kaal-patrak/">Kaal Patrak</a>
+    <a href="vicharan/">Vicharan</a>
+    <a href="vachanamrut-concordance/">Vachanamrut</a>
+    <a href="learn.html">Learn</a>
+  </nav>
+</div></header>
+
+<main class="wrap" data-no-books>
+  <section class="box hero2" aria-labelledby="sh">
+    <div class="eyebrow">માર્ગદર્શિકા · Guide</div>
+    <h1 id="sh">શરૂઆત અહીંથી<span>Start here: how to use this site</span></h1>
+    <div class="bi">
+      <p class="lead t" lang="gu">જય સ્વામિનારાયણ! આ સાઇટ રોજ થોડો વધુ સત્સંગ કરવા માટે છે: દર્શન, એક વચનામૃત, શ્રીજી મહારાજના જીવનનો આજનો દિવસ અને તમારા નિયમ. નીચેના નાના પાઠ દસ મિનિટમાં આખી સાઇટ બતાવશે.</p>
+      <p class="lead" lang="en">Jay Swaminarayan! This site is here to help you do a little more satsang every day: darshan, one Vachanamrut, today in Shriji Maharaj's life, and your own niyam. These short lessons show you the whole site in about ten minutes.</p>
+    </div>
+    <div class="prog" aria-live="polite">
+      <div class="bar" role="progressbar" aria-label="Lessons done" aria-valuemin="0" id="pbar"><i id="pfill"></i></div>
+      <span id="ptext"></span>
+    </div>
+    <nav class="toc" id="toc" aria-label="Lessons"></nav>
+  </section>
+
+  <!-- 1 -->
+  <section class="box lesson" id="purpose" data-l="1" aria-labelledby="h1x">
+    <div class="lh"><span class="n">1</span><h2 id="h1x"><span lang="gu" class="t">આ સાઇટ શા માટે?</span><small>What the site is for</small></h2></div>
+    <div class="cols">
+      <div class="bi">
+        <div lang="gu" class="t">
+          <p>ભગવાન શ્રી સ્વામિનારાયણનાં વચનામૃત, તેમનું રોજેરોજનું જીવન, મંદિરોનાં દર્શન અને કીર્તન, બધું એક જગ્યાએ. ધ્યેય એક જ છે: રોજ થોડો સમય ભગવાન સાથે, અને થોડા વધુ સારા સત્સંગી બનવું.</p>
+          <p>અહીં દરેક વાત સાથે તેનો સ્રોત (પુસ્તક, પાનું, મંદિરની વેબસાઇટ) લખેલો છે. સ્રોત કાલુપુર અને વડતાલ દેશના જ છે.</p>
+        </div>
+        <div lang="en">
+          <p>The Vachanamrut of Bhagwan Shri Swaminarayan, his life day by day, darshan and kirtan from the mandirs, all in one place. The aim is simple: a few minutes with Bhagwan every day, and to grow into a better satsangi.</p>
+          <p>Everything on the site shows where it comes from (book, page, mandir website). Sources are from the Kalupur and Vadtal dioceses.</p>
+        </div>
+      </div>
+      <div class="bi">
+        <div class="steps">
+          <div class="st"><p><b>આજ · Today</b></p><p>Darshan, Vachanamrut of the day, niyam. Five minutes.</p></div>
+          <div class="st"><p><b>વાંચો · Read</b></p><p>Every Vachanamrut, with word search and the books of the sampraday.</p></div>
+          <div class="st"><p><b>શ્રીજી · Shriji's life</b></p><p>Where he was and what he did, on every date from 1781 to 1830.</p></div>
+          <div class="st"><p><b>દર્શન · Darshan</b> and <b>શીખો · Learn</b></p><p>Live darshan, kirtan, courses and games for the whole family.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="try"><a class="btn pri" href="./">Open Today · આજ ખોલો</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="box lesson" id="daily" data-l="2" aria-labelledby="h2x">
+    <div class="lh"><span class="n">2</span><h2 id="h2x"><span lang="gu" class="t">રોજની પાંચ મિનિટ</span><small>Your five minutes a day</small></h2></div>
+    <p class="why">The home page opens with <b>Today's satsang · આજનો સત્સંગ</b>. Do it once a day, ideally at the same time, after puja or before sleep.</p>
+    <div class="cols">
+      <div class="steps">
+        <div class="st"><p><b>દર્શન · Darshan.</b> Today's shangar darshan from Vadtal, or a murti photo.</p><p>Tap the picture to open the full live darshan page.</p></div>
+        <div class="st"><p><b>વચનામૃત · Vachanamrut of the day.</b> Read the opening lines, then <b>Read it all</b>.</p><p>Everyone gets the same Vachanamrut on the same day, so families can talk about it together.</p></div>
+        <div class="st"><p><b>વિચાર · Think about it.</b> One small question to carry into your day.</p></div>
+        <div class="st"><p><b>Mark as read · વાંચ્યું</b> and, if you like, <b>Share · મોકલો</b> it on WhatsApp as a picture card.</p></div>
+        <div class="st"><p><b>આજે શ્રીજી · Today in Shriji's life.</b> What Shriji Maharaj did on this tithi or date.</p></div>
+        <div class="st"><p><b>મારા નિયમ · My niyam today.</b> Tick puja, mala and Shikshapatri shlokas.</p><p>Each tick keeps your <b>streak 🔥</b> going. Missing one day is forgiven.</p></div>
+        <div class="st"><p><b>આવનારા દિવસ · Coming up.</b> Ekadashi and utsavs in the next two weeks.</p></div>
+      </div>
+      <div class="shots">
+        <figure><img src="img/start/d-aaj.jpg" width="1200" height="669" alt="Today's satsang card on a computer: Vachanamrut of the day, darshan, today in Shriji's life, niyam ticks and coming up." loading="lazy"><figcaption>Today's satsang on a computer</figcaption></figure>
+        <figure class="ph"><img src="img/start/m-home.jpg" width="480" height="1039" alt="Today's satsang on a phone." loading="lazy"><figcaption>On a phone</figcaption></figure>
+      </div>
+    </div>
+    <div class="try"><a class="btn pri" href="./#aaj">Try it now · હમણાં કરો</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="box lesson" id="find" data-l="3" aria-labelledby="h3x">
+    <div class="lh"><span class="n">3</span><h2 id="h3x"><span lang="gu" class="t">રસ્તો શોધો</span><small>Finding your way</small></h2></div>
+    <p class="why">The whole site sits in five groups. On a computer they are the menus at the top. On a phone they are the tabs at the bottom of the screen: tap one to see its pages.</p>
+    <div class="shots" style="margin-bottom:14px">
+      <figure><img src="img/start/d-menu.jpg" width="1200" height="309" alt="Top menu on a computer with the Read group open: Vachanamrut, Library, E-books, Sampraday mindmap." loading="lazy"><figcaption>Computer: the top menu, with Read open</figcaption></figure>
+      <figure class="ph" style="flex-basis:26%"><img src="img/start/m-sheet.jpg" width="480" height="1039" alt="Phone with the Shriji's life tab open showing Kaal Patrak, Vicharan map and Logbook." loading="lazy"><figcaption>Phone: bottom tabs, Life open</figcaption></figure>
+    </div>
+    <div class="groups" id="groups"></div>
+    <p class="note">Tip: press <span class="kbd">/</span> or <span class="kbd">Ctrl</span>+<span class="kbd">K</span> on a computer (or the 🔍 button) to search for any page, Vachanamrut or word. The site also remembers the last pages you opened, so you can continue where you left off.</p>
+    <div class="try"><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="box lesson" id="me" data-l="4" aria-labelledby="h4x">
+    <div class="lh"><span class="n">4</span><h2 id="h4x"><span lang="gu" class="t">મારો સત્સંગ</span><small>My Satsang: your tracker</small></h2></div>
+    <div class="cols">
+      <div>
+        <p class="why" style="margin-top:0">Your own page for daily sadhana. <b>No account is needed</b>: it saves on this phone or computer.</p>
+        <div class="steps">
+          <div class="st"><p><b>Today's tracker · આજની નોંધ.</b> Use + and − for puja, mala, Vachanamrut, Shikshapatri, mandir darshan and sabha.</p><p>Change the date to fill in a day you missed.</p></div>
+          <div class="st"><p><b>Overview · સારાંશ.</b> Your satsang score, level (બીજ Seed to કલ્પવૃક્ષ Kalpavruksh), streak and this week.</p></div>
+          <div class="st"><p><b>Goals and year view.</b> Set a daily goal and see your whole year at a glance.</p></div>
+          <div class="st"><p><b>Customise layout.</b> Move or hide the parts you don't use.</p></div>
+          <div class="st"><p><b>Members</b> who sign in keep everything in their account, on every device, and can send suggestions and comments.</p></div>
+        </div>
+      </div>
+      <div class="shots"><figure><img src="img/start/d-me.jpg" width="1200" height="806" alt="My Satsang page: overview with score, level, streak, and today's tracker for puja, mala, Vachanamrut, Shikshapatri, mandir darshan and sabha." loading="lazy"><figcaption>My Satsang, without signing in</figcaption></figure></div>
+    </div>
+    <div class="try"><a class="btn pri" href="me.html">Open My Satsang · મારો સત્સંગ</a><a class="btn" href="login.html">Sign in · પ્રવેશ</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="box lesson" id="read" data-l="5" aria-labelledby="h5x">
+    <div class="lh"><span class="n">5</span><h2 id="h5x"><span lang="gu" class="t">વચનામૃત વાંચો</span><small>Reading the Vachanamrut</small></h2></div>
+    <div class="cols">
+      <div class="steps">
+        <div class="st"><p><b>Read · વાંચો.</b> Open <a href="vachanamrut-concordance/">Vachanamrut</a> and pick a section (Gadhada, Sarangpur, Kariyani, Loya, Panchala, Vadtal, Amdavad, Jetalpur).</p><p>It opens again where you stopped last time.</p></div>
+        <div class="st"><p><b>Listen · સાંભળો.</b> Tap 🎧 to hear the page read aloud. Choose the voice and speed in the panel.</p></div>
+        <div class="st"><p><b>Search a word.</b> Type a word like <i>ઈશ્વર</i> or <i>ishvar</i> in the search box.</p><p>You see every spelling, where it occurs, and the Vachanamruts where it matters most.</p></div>
+        <div class="st"><p><b>Topics (Nondh).</b> Under each Vachanamrut, tap a topic to see every Vachanamrut on that topic, from the Vachanamrut Nondh of Ashwin Babubhai Shah.</p></div>
+        <div class="st"><p><b>Index, Glossary, Logbook.</b> Find a Vachanamrut by place and date, or look up a hard word.</p></div>
+        <div class="st"><p><b>Library and E-books</b> have the other granths (Shikshapatri, Bhaktachintamani and more) with page links.</p></div>
+      </div>
+      <div class="shots">
+        <figure><img src="img/start/d-word.jpg" width="1200" height="806" alt="Word page for વેદ: its spellings and forms and a bar for every Vachanamrut where it occurs." loading="lazy"><figcaption>A word page: વેદ (ved)</figcaption></figure>
+        <figure class="ph"><img src="img/start/m-read.jpg" width="480" height="1039" alt="Reading on a phone, with the Nondh topics under a Vachanamrut." loading="lazy"><figcaption>Topics on a phone</figcaption></figure>
+      </div>
+    </div>
+    <div class="try"><a class="btn pri" href="vachanamrut-concordance/">Open the Vachanamrut · વચનામૃત</a><a class="btn" href="vachanamrut-concordance/library.html">Library · ગ્રંથાલય</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="box lesson" id="life" data-l="6" aria-labelledby="h6x">
+    <div class="lh"><span class="n">6</span><h2 id="h6x"><span lang="gu" class="t">શ્રીજી મહારાજનું જીવન</span><small>Shriji Maharaj's life, day by day</small></h2></div>
+    <div class="cols">
+      <div class="steps">
+        <div class="st"><p><b><a href="kaal-patrak/">Kaal Patrak · કાળ પત્રક</a></b> opens on today's date in his lifetime.</p><p>Move by day, month or year. Each day shows the text of the book Shri Swaminarayanam, with a link to the printed page.</p></div>
+        <div class="st"><p><b><a href="vicharan/">Vicharan map · વિચરણ</a></b> shows the villages he visited, on a map.</p></div>
+        <div class="st"><p><b><a href="vachanamrut-concordance/timeline.html">Logbook · રોજનીશી</a></b> puts every dated Vachanamrut on his timeline.</p></div>
+        <div class="st"><p>On the home page, <b>Today in history</b> lists what happened on today's tithi and date, with a picture.</p></div>
+      </div>
+      <div class="shots"><figure><img src="img/start/d-kaal.jpg" width="1200" height="806" alt="Kaal Patrak calendar page with the day-by-day record." loading="lazy"><figcaption>Kaal Patrak</figcaption></figure></div>
+    </div>
+    <div class="try"><a class="btn pri" href="kaal-patrak/">Open Kaal Patrak · કાળ પત્રક</a><a class="btn" href="vicharan/">Vicharan map</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="box lesson" id="darshan" data-l="7" aria-labelledby="h7x">
+    <div class="lh"><span class="n">7</span><h2 id="h7x"><span lang="gu" class="t">દર્શન અને કીર્તન</span><small>Darshan, bhajan and kirtan</small></h2></div>
+    <div class="cols">
+      <div class="steps">
+        <div class="st"><p><b><a href="vachanamrut-concordance/live.html">Live darshan · લાઇવ દર્શન</a></b>: today's darshan and live video from the mandirs.</p></div>
+        <div class="st"><p><b><a href="audio.html">Bhajan and Kirtan · ભજન કીર્તન</a></b>: pick an album and it plays straight through. The player stays at the bottom while you read other pages of it.</p><p>Tap <b>Music details</b> on a track for its raag, taal and instruments.</p></div>
+        <div class="st"><p><b>My bhajans</b> (on the same page): record your own bhajan or add a link. It stays private until you choose to share it.</p></div>
+        <div class="st"><p><b><a href="studio.html">Music studio · સંગીત સ્ટુડિયો</a></b>: practise with tanpura, tabla and harmonium, and record your voice.</p></div>
+        <div class="st"><p><b><a href="murti-3d/">Murti 3D</a></b> and <b><a href="shangaar.html">Shangaar</a></b>: turn the murti around in 3D, and dress Thakorji in your own shangaar.</p></div>
+      </div>
+      <div class="shots"><figure><img src="img/start/d-audio.jpg" width="1200" height="806" alt="Bhajan and Kirtan page with albums and the player." loading="lazy"><figcaption>Bhajan and Kirtan</figcaption></figure></div>
+    </div>
+    <div class="try"><a class="btn pri" href="audio.html">Listen to kirtan · કીર્તન સાંભળો</a><a class="btn" href="vachanamrut-concordance/live.html">Live darshan</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="box lesson" id="learn" data-l="8" aria-labelledby="h8x">
+    <div class="lh"><span class="n">8</span><h2 id="h8x"><span lang="gu" class="t">શીખો અને રમો</span><small>Learn and play, for all ages</small></h2></div>
+    <div class="cols">
+      <div class="steps">
+        <div class="st"><p><b><a href="learn.html">Learn · શીખો</a></b>: short courses, a life film, and activities. Your progress is saved.</p></div>
+        <div class="st"><p><b><a href="play/">Play · રમત</a></b>: quizzes and games about Shriji's life and the Vachanamrut. Good for children and for sabha.</p></div>
+        <div class="st"><p><b>Fact of the day</b> 💡 shows one new thing each day from the button row.</p></div>
+        <div class="st"><p><b><a href="panchang.html">Panchang</a></b>, <b><a href="vedic-time.html">Vedic time</a></b>, <b><a href="vedas.html">Vedas</a></b> and <b><a href="solar-system.html">Solar system</a></b> explain tithi, ghadi and the sky behind our calendar.</p></div>
+      </div>
+      <div class="shots">
+        <figure><img src="img/start/d-learn.jpg" width="1200" height="806" alt="Learn page with courses and activities." loading="lazy"><figcaption>Learn</figcaption></figure>
+        <figure><img src="img/start/d-play.jpg" width="1200" height="806" alt="Play page with games." loading="lazy"><figcaption>Play</figcaption></figure>
+      </div>
+    </div>
+    <div class="try"><a class="btn pri" href="learn.html">Start learning · શીખો</a><a class="btn" href="play/">Play a game</a><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="box lesson" id="tools" data-l="9" aria-labelledby="h9x">
+    <div class="lh"><span class="n">9</span><h2 id="h9x"><span lang="gu" class="t">સાધનોની પટ્ટી</span><small>The tool buttons</small></h2></div>
+    <p class="why">Every page has the same row of round buttons at the bottom right. On a phone, tap <b>વધુ · Tools</b> in the bottom tabs to show it.</p>
+    <div class="shots"><figure><img src="img/start/d-dock.jpg" width="900" height="125" alt="The tool button row: fact of the day, contribute, search, listen, language, sound, display." loading="lazy"></figure></div>
+    <ul class="tools" id="toolList"></ul>
+    <div class="cols" style="margin-top:16px">
+      <div>
+        <h3 style="margin:0 0 6px;font-size:17px">Display · દેખાવ</h3>
+        <div class="steps">
+          <div class="st"><p><b>Theme:</b> pick a colour scheme you like (Rangdock3, Sandhya aarti, Yamuna and more).</p></div>
+          <div class="st"><p><b>Light, dark or auto.</b> Dark is easier at night.</p></div>
+          <div class="st"><p><b>Text size:</b> A− and A+ make all text smaller or bigger.</p></div>
+          <div class="st"><p><b>Reading mode:</b> Sepia (paper look) or Darshan (dims everything but the murti).</p></div>
+          <div class="st"><p><b>High contrast</b> and <b>pause motion</b> for easier seeing.</p></div>
+        </div>
+      </div>
+      <div class="shots">
+        <figure><img src="img/start/d-display.jpg" width="1200" height="806" alt="Display panel open: themes, light and dark, text size, reading mode." loading="lazy"><figcaption>The Display panel</figcaption></figure>
+        <figure class="ph"><img src="img/start/m-tools.jpg" width="480" height="1039" alt="Phone with the Tools tab pressed and the button row showing." loading="lazy"><figcaption>Phone: Tools tab</figcaption></figure>
+      </div>
+    </div>
+    <div class="try"><button class="btn pri" type="button" id="openDisplay">Open Display now · દેખાવ ખોલો</button><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="box lesson" id="porto" data-l="10" aria-labelledby="h10x">
+    <div class="lh"><span class="n">10</span><h2 id="h10x"><span lang="gu" class="t">PORTO સહાયક</span><small>PORTO, your satsang helper</small></h2></div>
+    <div class="cols">
+      <div class="steps">
+        <div class="st"><p>Tap <b>PORTO</b> at the bottom left (or press <span class="kbd">Alt</span>+<span class="kbd">P</span>).</p></div>
+        <div class="st"><p>Type or tap the 🎤 mic and speak, in Gujarati, Hindi, English or another language from the list.</p><p>Try: “read Gadhada pratham 1”, “find akshardham”, “open Kaal Patrak”.</p></div>
+        <div class="st"><p><b>Read this page</b> reads the page aloud. <b>Listen</b> next to PORTO does the same in one tap.</p></div>
+        <div class="st"><p><b>Hands-free (Jarvis)</b> (<span class="kbd">Alt</span>+<span class="kbd">J</span>) reads out the sections of a page and listens for “next”, “back”, “repeat” or a number. Made for people who cannot see the screen or are driving.</p></div>
+        <div class="st"><p>You can also tell PORTO your feedback about the site. It reaches the site team.</p></div>
+      </div>
+      <div class="shots"><figure class="ph" style="flex-basis:60%;margin:0 auto"><img src="img/start/m-porto.jpg" width="480" height="1039" alt="PORTO panel open on a phone with language choice, Hands-free and Read this page buttons, and a mic." loading="lazy"><figcaption>PORTO on a phone</figcaption></figure></div>
+    </div>
+    <div class="try"><button class="btn pri" type="button" id="openPorto">Open PORTO · PORTO ખોલો</button><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 11 -->
+  <section class="box lesson" id="install" data-l="11" aria-labelledby="h11x">
+    <div class="lh"><span class="n">11</span><h2 id="h11x"><span lang="gu" class="t">ફોનની હોમ સ્ક્રીન પર મૂકો</span><small>Put it on your phone's home screen</small></h2></div>
+    <p class="why">Then it opens with one tap, like an app. Nothing to download from a store.</p>
+    <div class="os">
+      <div><h3>Android (Chrome)</h3><p class="ln"><i>1</i>Open this site in Chrome.</p><p class="ln"><i>2</i>Tap the ⋮ menu at the top right.</p><p class="ln"><i>3</i>Tap <b>Add to Home screen</b>, then <b>Add</b>.</p></div>
+      <div><h3>iPhone or iPad (Safari)</h3><p class="ln"><i>1</i>Open this site in Safari.</p><p class="ln"><i>2</i>Tap the Share button (square with an arrow).</p><p class="ln"><i>3</i>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</p></div>
+    </div>
+    <p class="note">Tip: set a daily reminder on your phone at your puja time, and open the site from the home screen when it rings.</p>
+    <div class="try"><button class="btn" type="button" id="shareSite">Send this site to family · પરિવારને મોકલો</button><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <!-- 12 -->
+  <section class="box lesson" id="faq" data-l="12" aria-labelledby="h12x">
+    <div class="lh"><span class="n">12</span><h2 id="h12x"><span lang="gu" class="t">પ્રશ્નો</span><small>Questions</small></h2></div>
+    <details><summary>Do I need an account? · ખાતું જોઈએ?</summary><p>No. Reading, listening, games and your tracker all work without signing in. Your ticks are saved in this browser. Members who sign in keep them in their account and can comment or contribute.</p></details>
+    <details><summary>I changed phone and my streak is gone. · ફોન બદલ્યો</summary><p>Without an account, ticks stay in the browser where you made them. Members who sign in keep their tracker in their account, so it is the same on every phone and computer.</p></details>
+    <details><summary>How do I see only Gujarati, or only English? · ફક્ત ગુજરાતી</summary><p>Tap the language button (ગુ+En) in the tool row. Choose ગુ, EN or both. The site remembers your choice.</p></details>
+    <details><summary>The text is too small. · અક્ષર નાના છે</summary><p>Open Display (the sliders button) and press A+ until it reads comfortably. High contrast makes text darker.</p></details>
+    <details><summary>Where do the texts and pictures come from? · સ્રોત</summary><p>Every page lists its sources at the bottom: the Vachanamrut, Shri Swaminarayanam, the Vachanamrut Nondh, and the official mandir websites. Pictures of events are illustrations drawn for this site.</p></details>
+    <details><summary>I found a mistake. · ભૂલ મળી</summary><p>Signed-in members can tap ✏️ Contribute to comment on any line or suggest a fix. Anyone can tell PORTO.</p></details>
+    <div class="try"><button class="btn got" type="button">Got it · સમજાયું</button></div>
+  </section>
+
+  <section class="box done-card" id="fin">
+    <h2>જય સ્વામિનારાયણ</h2>
+    <div class="bi"><p class="t" lang="gu">હવે આજનો સત્સંગ કરીએ. રોજ થોડો વધુ.</p><p lang="en">Now let's do today's satsang. A little more, every day.</p></div>
+    <p><a class="btn pri" href="./#aaj">Go to Today's satsang · આજનો સત્સંગ</a></p>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>About this guide.</b> Screenshots were taken from this site on 19 December 2026; pages may look a little different as the site grows.</p>
+  <p><b>Sources used by the pages shown here.</b> Vachanamrut text and Nondh topics: the <a href="vachanamrut-concordance/">Vachanamrut concordance</a>, with the Vachanamrut Nondh compiled by Ashwin Babubhai Shah. Day-by-day life: <i>Shri Swaminarayanam</i> (શ્રી સ્વામિનારાયણમ્), ed. Shastri Swami Nirgundasji, Shri Sahajanand Gurukul, Asarva, 2015, in <a href="kaal-patrak/">Kaal Patrak</a>. Live darshan: <a href="https://www.vadtalmandir.org/index.php/dailydarshan/view/video" target="_blank" rel="noopener">vadtalmandir.org</a>. Bhajan and kirtan audio: <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a>, Shree Swaminarayan Mandir Bhuj. Full lists are on <a href="vachanamrut-concordance/ebooks.html">E-books</a> and at the foot of each page.</p>
+  <p><b>Add to Home Screen steps:</b> <a href="https://support.google.com/chrome/answer/9658361" target="_blank" rel="noopener">Google Chrome Help</a>; <a href="https://support.apple.com/guide/iphone/bookmark-favorite-webpages-iph42ab2f3a7/ios" target="_blank" rel="noopener">Apple iPhone User Guide</a>.</p>
+</div></footer>
+
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="sp-start-v1";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+let done=load();
+const lessons=[...document.querySelectorAll(".lesson")];
+// table of contents from the lessons
+$("toc").innerHTML=lessons.map(s=>{const h=s.querySelector("h2"),gu=h.querySelector("[lang=gu]").textContent,en=h.querySelector("small").textContent;
+  return `<a href="#${s.id}" data-l="${s.dataset.l}"><span class="n">${s.dataset.l}</span><span><span lang="gu">${esc(gu)}</span><small>${esc(en)}</small></span></a>`}).join("");
+function paint(){const n=lessons.filter(s=>done[s.id]).length,t=lessons.length;
+  $("pfill").style.width=(100*n/t)+"%";$("pbar").setAttribute("aria-valuemax",t);$("pbar").setAttribute("aria-valuenow",n);
+  $("ptext").innerHTML=n===t?`<b>All ${t} lessons done.</b> બધા પાઠ પૂરા!`:`<b>${n} of ${t}</b> lessons done · ${n}/${t} પાઠ`;
+  lessons.forEach(s=>{const b=s.querySelector(".got"),on=!!done[s.id];b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Done · પૂરું":"Got it · સમજાયું";
+    const a=document.querySelector(`.toc a[data-l="${s.dataset.l}"]`);if(a){a.classList.toggle("done",on);a.querySelector(".n").textContent=on?"✓":s.dataset.l}})}
+lessons.forEach((s,i)=>s.querySelector(".got").addEventListener("click",()=>{done=load();
+  if(done[s.id])delete done[s.id];else{done[s.id]=Date.now();const nx=lessons.slice(i+1).find(x=>!done[x.id]);
+    if(nx&&!matchMedia("(prefers-reduced-motion: reduce)").matches)setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),250)}
+  save(done);paint()}));
+paint();
+// the five groups, read from the site menu so they stay in step
+const G=[["આજ","Today",[["./","Today's satsang"],["me.html","My Satsang"],["news.html","News"],["start.html","Start here"]]],
+ ["વાંચો","Read",[["vachanamrut-concordance/","Vachanamrut"],["vachanamrut-concordance/library.html","Library"],["vachanamrut-concordance/ebooks.html","E-books"],["mindmap.html","Sampraday mindmap"]]],
+ ["શ્રીજી","Shriji's life",[["kaal-patrak/","Kaal Patrak"],["vicharan/","Vicharan map"],["vachanamrut-concordance/timeline.html","Logbook"]]],
+ ["દર્શન","Darshan",[["vachanamrut-concordance/live.html","Live darshan"],["audio.html","Bhajan and Kirtan"],["studio.html","Music studio"],["murti-3d/","Murti 3D"],["shangaar.html","Shangaar"]]],
+ ["શીખો","Learn",[["learn.html","Learn"],["play/","Play"],["vedas.html","Vedas"],["panchang.html","Panchang"],["vedic-time.html","Vedic time"],["solar-system.html","Solar system"]]]];
+$("groups").innerHTML=G.map(g=>`<div><h3><span lang="gu">${esc(g[0])}</span> · ${esc(g[1])}</h3>${g[2].map(p=>`<a href="${esc(p[0])}">${esc(p[1])}</a>`).join("")}</div>`).join("");
+// tool buttons, in dock order
+const T=[["💡","Fact of the day","One short fact each day. Tap to read it."],["✏️","Contribute · યોગદાન","Members: comment on a line, suggest an edit or upload."],
+ ["🔍","Search","Find any page, Vachanamrut or word. Ctrl+K or /."],["🎧","Listen · સાંભળો","Read the page aloud. Tap again to pause."],
+ ["ગુ","Language · ભાષા","Gujarati, English or both. Hindi menus too."],["🔈","Sound","A soft temple bell on taps, and a tanpura drone you can switch on."],["⚙️","Display · દેખાવ","Theme, dark mode, text size, reading mode."]];
+$("toolList").innerHTML=T.map(t=>`<li><span class="ic" aria-hidden="true">${t[0]}</span><div><b>${esc(t[1])}</b><span>${esc(t[2])}</span></div></li>`).join("");
+// "try it" buttons that work the real controls on this page
+$("openDisplay").addEventListener("click",()=>{document.documentElement.classList.add("spg-more");const b=document.querySelector('.rd-dock [data-act="display"]');if(b)b.click()});
+$("openPorto").addEventListener("click",()=>{if(window.PORTO&&PORTO.open)PORTO.open();else{const b=document.querySelector(".porto-btn,[data-porto]");if(b)b.click()}});
+$("shareSite").addEventListener("click",async()=>{const url=new URL("./",location.href).href,text="જય સ્વામિનારાયણ! રોજ થોડો વધુ સત્સંગ · A little more satsang, every day: ";
+  try{if(navigator.share){await navigator.share({title:"Shri Swaminarayan",text,url});return}await navigator.clipboard.writeText(text+url);$("shareSite").textContent="Link copied · લિંક કૉપી થઈ"}catch(e){}});
+// tap a screenshot to see it large
+document.addEventListener("click",e=>{const im=e.target.closest(".shots img");if(!im)return;
+  const lb=document.createElement("div");lb.className="lb";lb.setAttribute("role","dialog");lb.setAttribute("aria-label",im.alt);lb.tabIndex=-1;
+  lb.innerHTML=`<img src="${esc(im.currentSrc||im.src)}" alt="${esc(im.alt)}">`;const close=()=>{lb.remove();document.removeEventListener("keydown",k)};
+  const k=ev=>{if(ev.key==="Escape")close()};lb.addEventListener("click",close);document.addEventListener("keydown",k);document.body.appendChild(lb);lb.focus()});
+// remember that the guide was seen, so the home page can stop suggesting it
+try{localStorage.setItem("sp-start-seen","1")}catch(e){}
+})();
+</script>
+</body>
+</html>

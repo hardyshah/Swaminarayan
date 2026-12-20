@@ -366,7 +366,8 @@ function speakAt(){speechSynthesis.cancel();if(SAY.el)SAY.el.classList.remove("r
 function toggleSay(){if(SAY.on){stopSay();return}
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast(t1("sayNo"));return}
   voices();const hasGu=!!pick("gu"),hasHi=!!pick("hi");
-  let q=blocks().map(el=>{const text=el.innerText.replace(/\s+/g," ").trim();return{el,text,lang:scriptOf(text)}});
+  // text still hidden by the reveal-on-scroll motion has an empty innerText: fall back to textContent
+  let q=blocks().map(el=>{const text=(el.innerText.trim()?el.innerText:el.textContent).replace(/\s+/g," ").trim();return{el,text,lang:scriptOf(text)}});
   const skipped=q.some(x=>x.lang==="gu")&&!hasGu&&!hasHi;q=q.filter(x=>(x.lang!=="gu"||hasGu||hasHi)&&(x.lang!=="hi"||hasHi||true));
   if(!q.length){toast(skipped?t1("sayNoGu"):t1("sayNone"),6000);return}
   if(skipped)toast(t1("sayNoGu"),6000);
