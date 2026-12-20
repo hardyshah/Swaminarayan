@@ -68,6 +68,7 @@ const css=`
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
   .rd-dock{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;right:50%!important;transform:translateX(50%);max-width:calc(100vw - 16px);overflow-x:auto}
   html:not(.spg-more) .rd-dock{display:none!important}
+  html.spg-more .porto-bar{display:none!important} /* the Tools row sits where the Listen + PORTO bar is */
   .rd-toast,.rd-say{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
 }
 /* one dock: these move into it */
