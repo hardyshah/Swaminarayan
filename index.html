@@ -214,8 +214,8 @@ footer p{margin:0 0 6px;max-width:80ch}
     <p class="sub" id="hsub">What Bhagwan Swaminarayan did on this tithi and on this date.</p>
     <div id="feature"></div>
     <div class="cols">
-      <div class="card col"><h3 id="h-tithi">On this tithi</h3><ul class="list" id="l-tithi"></ul></div>
-      <div class="card col"><h3 id="h-date">On this date</h3><ul class="list" id="l-date"></ul></div>
+      <div class="card col"><h3 id="h-tithi">Tithi in History</h3><ul class="list" id="l-tithi"></ul></div>
+      <div class="card col"><h3 id="h-date">Date in History</h3><ul class="list" id="l-date"></ul></div>
     </div>
   </section>
 
@@ -383,10 +383,11 @@ function renderHistory(day){
   VIEW=day; $("pick").value=iso(day); FE=[];
   const P=panFor(day), md=[day.getMonth()+1,day.getDate()];
   const enDate=day.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
-  $("h-date").innerHTML=`On this date<small>${esc(enDate)} · in the years 1781–1830</small>`;
+  $("h-date").innerHTML=`${esc(enDate)} date in History<small>in the years 1781–1830</small>`;
   const tithis=P?[P.t].concat(P.sk?[P.t%30+1]:[]):[];
   const codes=new Set(tithis.map(t=>P.m*100+t+(P.adh?5000:0)));
-  $("h-tithi").innerHTML=P?`On this tithi<small>${P.adh?"અધિક ":""}${MON[P.m]} ${tithiName(P.t)}${P.sk?" + "+tithiName(P.t%30+1):""}</small>`:"On this tithi";
+  const tEn=t=>t===30?"amas":`${t<=15?"sud":"vad"} ${(t-1)%15+1}`;
+  $("h-tithi").innerHTML=P?`${P.adh?"અધિક ":""}${MON[P.m]} ${tithiName(P.t)}${P.sk?" + "+tithiName(P.t%30+1):""} Tithi in History<small>${P.adh?"Adhik ":""}${MON_EN[P.m]} ${tEn(P.t)}${P.sk?" + "+tEn(P.t%30+1):""} · in Shriji Maharaj's life</small>`:"Tithi in History";
   const isToday=iso(day)===iso(hinduDay(new Date()).day);
   $("hsub").textContent=isToday?"What Bhagwan Swaminarayan did on today's tithi and on today's date.":`What Bhagwan Swaminarayan did on the tithi and date of ${day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`;
   // tithi list: main life events, Vachanamruts, then the book
