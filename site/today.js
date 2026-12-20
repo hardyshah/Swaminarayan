@@ -91,7 +91,7 @@ root.innerHTML=`<div class="aaj" aria-labelledby="aaj-h">
    <div id="aaj-upw" hidden><p class="aaj-step"><i>૫</i>Coming up · આવનારા દિવસો</p><div class="aaj-up" id="aaj-up"></div></div>
   </div>
  </div>
- <div class="aaj-ft"><span id="aaj-save">Ticks are saved on this device, no account needed.</span><a href="me.html">My Satsang: streak, goals, year →</a><a href="start.html">How to use the site →</a></div>
+ <div class="aaj-ft"><span id="aaj-save">Ticks are saved on this device, no account needed.</span><a href="me.html">My Satsang: streak, goals, year →</a><a href="start.html">How to use the site →</a><a href="#" data-sp-tour>Show me around</a></div>
 </div>`;
 {const nb=document.querySelector("#aaj-new button");if(nb)nb.onclick=()=>{try{localStorage.setItem("sp-start-seen","1")}catch(e){}document.getElementById("aaj-new").remove()}}
 
