@@ -93,6 +93,7 @@ const setRun=r=>{try{r?localStorage.setItem(RUN,JSON.stringify(Object.assign(r,{
 function here(){const p=location.pathname.replace(/index\.html$/,"");const root=new URL(ROOT).pathname;const rel=p.startsWith(root)?p.slice(root.length):p;return rel}
 function stopIndex(){const rel=here();return STOPS.findIndex(s=>s.page===rel)}
 const css=`
+@media (max-width:760px){html.spt-on.spg-more .porto-bar{display:none!important}} /* during the walkthrough only: the phone tool row sits where the PORTO bar is */
 .spt-shade{position:fixed;inset:0;z-index:2147483000;background:rgba(12,16,15,.55)}
 .spt-hole{position:fixed;z-index:2147483001;border-radius:14px;box-shadow:0 0 0 9999px rgba(12,16,15,.58),0 0 0 3px #f0974a,0 0 22px 4px rgba(240,151,74,.55);pointer-events:none;transition:all .28s cubic-bezier(.2,.7,.2,1)}
 .spt-card{position:fixed;z-index:2147483002;width:min(340px,calc(100vw - 24px));background:#fffdf8;color:#1d1a16;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:16px 16px 12px;font:15px/1.5 "Anek Gujarati","Noto Sans Gujarati",system-ui,-apple-system,"Segoe UI",sans-serif;transition:top .28s ease,left .28s ease}
@@ -134,7 +135,7 @@ function build(){
   hole=document.createElement("div");hole.className="spt-hole";
   shade=document.createElement("div");shade.className="spt-shade";
   card=document.createElement("div");card.className="spt-card sp-lang-keep";card.setAttribute("role","dialog");card.setAttribute("aria-live","polite");card.setAttribute("data-no-books","");
-  document.body.append(shade,hole,card);
+  document.body.append(shade,hole,card);document.documentElement.classList.add("spt-on");
   addEventListener("resize",place);addEventListener("scroll",place,true);document.addEventListener("keydown",keys,true);
   document.addEventListener("click",watch,true);document.addEventListener("input",watch,true)}
 
@@ -199,7 +200,7 @@ function back(){if(i>0){i--;if(steps[i].sel&&!usable(steps[i])&&i>0)return back(
 function teardown(){document.documentElement.classList.toggle("spg-more",wasMore);
   removeEventListener("resize",place);removeEventListener("scroll",place,true);document.removeEventListener("keydown",keys,true);
   document.removeEventListener("click",watch,true);document.removeEventListener("input",watch,true);
-  [shade,hole,card].forEach(n=>n&&n.remove());shade=hole=card=null}
+  [shade,hole,card].forEach(n=>n&&n.remove());shade=hole=card=null;document.documentElement.classList.remove("spt-on")}
 function end(){put(new Date().toISOString().slice(0,10));setRun(null);teardown();const p=document.querySelector(".spt-pill");if(p)p.remove();
   if(prevFocus&&prevFocus.focus)try{prevFocus.focus({preventScroll:true})}catch(e){}}
 
