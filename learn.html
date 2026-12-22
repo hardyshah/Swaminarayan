@@ -440,7 +440,7 @@ if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loa
 function speak(text,lang){if(!("speechSynthesis" in window)){alertBox("Read-aloud is not available in this browser.");return false}
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="gu"?"gu":"en-in"))||VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="gu"?"gu":"en"));
   if(lang==="gu"&&!(v&&v.lang.toLowerCase().startsWith("gu")))return false;
-  if(v)u.voice=v;u.lang=v?v.lang:(lang==="gu"?"gu-IN":"en-IN");u.rate=.92;const card=$("readCard");card.classList.add("speaking");u.onend=u.onerror=()=>card.classList.remove("speaking");speechSynthesis.speak(u);return true}
+  if(v)u.voice=v;u.lang=v?v.lang:(lang==="gu"?"gu-IN":"en-IN");if(window.SPVoice&&SPVoice.cloud())u.lang=lang==="gu"?"gu-IN":"en-IN";u.rate=window.SPVoice?SPVoice.rate:1.2;const card=$("readCard");card.classList.add("speaking");u.onend=u.onerror=()=>card.classList.remove("speaking");speechSynthesis.speak(u);return true}
 function alertBox(t){$("saySrc").insertAdjacentHTML("beforeend",`<br><b>${esc(t)}</b>`)}
 let SAY=null;
 function nextSay(){const today=new Date(),md=`-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;

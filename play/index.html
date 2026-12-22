@@ -220,7 +220,7 @@ const GUD=n=>String(n).replace(/\d/g,d=>"૦૧૨૩૪૫૬૭૮૯"[d]);
 const N=n=>lang()==="en"?String(n):lang()==="gu"?GUD(n):String(n);
 const bell=s=>{try{window.SP_SOUND&&SP_SOUND.bell(s)}catch(e){}};
 function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);const vs=speechSynthesis.getVoices();const g=vs.find(v=>/^gu/i.test(v.lang));
-  if(lang()!=="en"&&g){u.voice=g;u.lang=g.lang}else u.lang="en-IN";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+  const cloud=window.SPVoice&&SPVoice.cloud();if(lang()!=="en"&&(g||cloud)){if(!cloud)u.voice=g;u.lang="gu-IN"}else u.lang="en-IN";u.rate=1.2;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const srcLink=s=>s?`<a href="${esc(R(s[1]))}" target="_blank" rel="noopener">${esc(s[0])}</a>`:"";
 
 /* confetti */
