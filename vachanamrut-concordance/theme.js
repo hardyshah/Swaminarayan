@@ -113,4 +113,4 @@ if(document.body)add();else document.addEventListener("DOMContentLoaded",add);
   // Google Fonts splits each family by script (unicode-range), so a browser downloads only the scripts a page shows.
   const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;600;700;800&family=Hind+Vadodara:wght@400;500;600&family=Hind:wght@400;500;600&display=swap";document.head.appendChild(f);
   if(!document.getElementById("rd3-css")){const l=document.createElement("link");l.id="rd3-css";l.rel="stylesheet";l.href=base+"rd3.css?v=1";document.head.appendChild(l)}
-  if(!window.SPRD3_LOADING){window.SPRD3_LOADING=1;const s=document.createElement("script");s.src=base+"rd3.js?v=1";s.defer=true;document.head.appendChild(s)}})();
+  if(!window.SPRD3_LOADING){window.SPRD3_LOADING=1;const s=document.createElement("script");s.src=base+"rd3.js?v=2";s.defer=true;document.head.appendChild(s)}})();

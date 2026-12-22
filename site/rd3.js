@@ -425,10 +425,11 @@ function entrance(){// header and navigation settle in once per visit, with GSAP
   let n=0;const w=setInterval(()=>{if(window.gsap||++n>20){clearInterval(w);go()}},100)}
 
 /* ---------------- start ---------------- */
-function start(){buildDock();watchA11y();ripples();spotlight();entrance();if(S.ui==="hi")applyHindi();
+function gallery(){if(window.SPGallery||!BASE||document.getElementById("rd3-gallery"))return;const g=document.createElement("script");g.id="rd3-gallery";g.src=BASE+"rd3-gallery.js?v=1";g.defer=true;document.head.appendChild(g)}
+function start(){buildDock();gallery();watchA11y();ripples();spotlight();entrance();if(S.ui==="hi")applyHindi();
   contStrip();restoreJump();
   const main=document.querySelector("main");if(main&&FULL){let ct=null;new MutationObserver(()=>{clearTimeout(ct);ct=setTimeout(contStrip,250)}).observe(main,{childList:true})}
   addEventListener("hashchange",()=>setTimeout(contStrip,300));apply()}
-window.SPRD3={open:openCmd,close:closeCmd,say:toggleSay,set(k,v){if(k==="size")setSize(v);else if(k==="read")setRead(v);else if(k==="motion")setMotion(v==="paused");else if(k==="ui")setUi(v);else if(k==="contrast"){S.contrast=v;put("rd-contrast",v==="auto"?null:v);apply()}},state:S,icons:I,svg};
+window.SPRD3={open:openCmd,close:closeCmd,say:toggleSay,set(k,v){if(k==="size")setSize(v);else if(k==="read")setRead(v);else if(k==="motion")setMotion(v==="paused");else if(k==="ui")setUi(v);else if(k==="contrast"){S.contrast=v;put("rd-contrast",v==="auto"?null:v);apply()}},state:S,icons:I,svg,toast};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
