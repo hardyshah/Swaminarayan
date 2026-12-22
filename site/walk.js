@@ -109,7 +109,9 @@ function place(){if(!on)return;if(ringEl&&!ringEl.isConnected){const f=S[i]&&S[i
     for(const [x,y] of spots){const o=t?Math.max(0,Math.min(x+cw,t.right)-Math.max(x,t.left))*Math.max(0,Math.min(y+ch,t.bottom)-Math.max(y,t.top)):0;if(o<bo-1){bo=o;best=[x,y]}}
     if(!t){best=[Math.max(m,(W-cw)/2),Math.max(74,(H-ch)/2)]}
     card.style.left=best[0]+"px";card.style.top=best[1]+"px"}}
-function frame(){place();raf=requestAnimationFrame(frame)}
+/* a modal <dialog> sits in the top layer above everything: move the card, pointer and ring into it while it is open */
+function host(){let h=document.body;try{for(const d of document.querySelectorAll("dialog[open]"))if(d.matches(":modal"))h=d}catch(e){}return h}
+function frame(){if(card){const h=host();if(card.parentNode!==h)h.append(ring,ptr,card)}place();raf=requestAnimationFrame(frame)}
 function speak(t){if(!voice||!("speechSynthesis" in window))return Promise.resolve();try{speechSynthesis.cancel()}catch(e){}
   return new Promise(res=>{const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en-IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=1;
     u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,30000)})}

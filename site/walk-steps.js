@@ -325,6 +325,40 @@ P["dinacharya"]={name:"Dinacharya · દિનચર્યા",
   tx:"The title at the top left always brings you back to the cover.",
   act:async W=>{await W.tap("#home");await W.sleep(500);await W.top()}}]};
 
+/* claude.ai Shri Swaminarayanam life book (SP_WALK_PAGE="book") */
+const bkClose=()=>{const d=$("#dlg");if(d&&d.open){const c=$("#fclose");if(c)c.click();else d.close()}};
+const bkClear=()=>{const q=$("#q");if(q&&q.value){q.value="";q.dispatchEvent(new Event("input",{bubbles:true}))}};
+P["book"]={name:"Shri Swaminarayanam · life book",
+ save:()=>location.hash,halt:()=>{bkClose();bkClear()},
+ restore:async s=>{bkClose();bkClear();if(s){if(location.hash!==s)location.hash=s}else{const c=$('[data-c="0"]');if(c)c.click()}},
+ steps:W=>[
+ {sel:"main",gu:"જીવન ગ્રંથ",en:"A book you turn page by page",hold:5200,
+  tx:"The whole life of Shri Hari from the book's 589 register pages: 6,278 charitras and 673 paintings. Two pages at a time on a computer, one on a phone.",
+  act:async W=>{await W.top();await W.show("main")}},
+ {sel:"#chs",gu:"પ્રકરણ",en:"Chapters of his life",hold:5000,
+  tx:"Seven chapters, from before his birth to after the antardhan. Tap one to open it. Here, the Vachanamrut and mandir years.",
+  act:async W=>{await W.tap('[data-c="5"]');await W.sleep(900)}},
+ {sel:"#R .rw.has, #L .rw.has",gu:"એક ચરિત્ર",en:"Tap a charitra",hold:9000,
+  tx:"Each line is one day: date, tithi and what he did. Tap it and a short film plays: the tithi, the book's painting, a map of the route, and the details of the day.",
+  act:async W=>{if(!$("#R .rw.has")&&!$("#L .rw.has")){await W.tap('[data-c="5"]');await W.sleep(900)}const r=$("#R .rw.has")||$("#L .rw.has");if(r){await W.show(r);await W.tap(r);await W.sleep(600);const d=$("#dlg");if(d&&d.open)W.ring(d)}}},
+ {sel:"#fnext",gu:"આગળનું ચરિત્ર",en:"Next charitra",hold:5200,
+  tx:"In the film: pause, play again, or go to the previous or next charitra. Close returns to the page.",
+  act:async W=>{const d=$("#dlg");if(!d||!d.open)return;await W.tap("#fnext");await W.sleep(800)},
+  after:async W=>{bkClose()},leave:()=>bkClose()},
+ {sel:"#next",gu:"પાનું ફેરવો",en:"Turn the page",hold:4000,
+  tx:"The arrows turn the page, and the bar between them jumps anywhere in the book. On a phone, swipe.",
+  act:async W=>{bkClose();await W.tap("#next");await W.sleep(1200);await W.tap("#prev");await W.sleep(300);await W.show("#slider")}},
+ {sel:"#q",gu:"શોધો",en:"Search a charitra or place",hold:5200,
+  tx:"Search finds every charitra that names a place or word. Here, Gadhada. Tap a result to open that day.",
+  act:async W=>{await W.type("#q","ગઢડા");await W.sleep(700);const r=$("#res");if(r&&W.vis(r))W.ring(r)},
+  after:async W=>{bkClear()},leave:()=>bkClear()},
+ {sel:"#jump",gu:"વર્ષ",en:"Go to a year",hold:4200,
+  tx:"Year jumps straight to that year of his life.",
+  act:async W=>{bkClear();await W.pick("#jump","1805");await W.sleep(1200)}},
+ {sel:"#listen",gu:"ચરિત્ર સાંભળો",en:"Hear each charitra",hold:4200,
+  tx:"Turn Listen on and each film reads its charitra aloud in Gujarati.",
+  act:async W=>{await W.show("#listen")}}]};
+
 P["learn.html"]={name:"Learn · શીખો",steps:W=>[...sections(W,[],6)]};
 P["start.html"]={name:"Start here · શરૂઆત",steps:W=>[...sections(W,[],6)]};
 
