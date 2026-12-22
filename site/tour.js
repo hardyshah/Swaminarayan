@@ -66,7 +66,8 @@ const STOPS=[
   {sel:"#map",gu:"વિચરણ નકશો",en:"Vicharan map",tx:"Every village Shriji Maharaj visited, on a map. Tap a pin to read what happened there."},
   {sel:"#playBtn",gu:"યાત્રા ચલાવો",en:"Play the journey",tx:"Watch his travels unfold year by year.",
    try:{on:"click",tx:"Try it: tap Play the journey.",ok:"See the route grow. Tap again to pause."}},
-  {sel:"#msstrip",gu:"જીવન પ્રસંગ",en:"Main life events",tx:"Jump to a main event of his life, from birth in Chhapaiya onwards."}]},
+  {sel:"#msstrip",gu:"જીવન પ્રસંગ",en:"Main life events",tx:"Jump to a main event of his life, from birth in Chhapaiya onwards."},
+  {sel:"#vwBtn",gu:"જુઓ કેમ વાપરવું",en:"Map walkthrough",tx:"Later, press Walkthrough (also the film button in the tool row) and sit back: it presses every button of this map for you and shows what each one does."}]},
  {page:"vachanamrut-concordance/live.html",name:"Live darshan",gu:"દર્શન",steps:[
   {sel:"#temple",gu:"મંદિર પસંદ કરો",en:"Choose a mandir",tx:"Today's darshan from the mandirs. Pick one here, and step through dates with the arrows."},
   {sel:"#view",gu:"આજનાં દર્શન",en:"Today's darshan",tx:"Shangar, aarti and live video, straight from the mandir's own website."}]},
