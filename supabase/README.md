@@ -196,7 +196,18 @@ To let it also understand questions in any language and answer in that language,
 
 Questions, the first part of the page text and the book passages PORTO found are sent to the function, and from it to Anthropic's API, to write the answer. Nothing else about the visitor is sent.
 
-## Site voice: Sonic 3.6 (read-aloud)
+## Site voices: Krea Seed TTS 3.0 (read-aloud)
+
+The site's read-aloud uses eight Krea Seed TTS 3.0 voices: a female and a male voice for Gujarati, Indian English, UK English and US English. The default is Gujarati female at 1.2x. Visitors compare and choose them on `voices.html`, or from the voice menu in the Listen box and the Vachanamrut reader.
+
+1. Make an API key at <https://www.krea.ai> (account → API). Krea bills each sentence from your Krea credits.
+2. In Supabase, go to **Edge Functions → Secrets → Add new secret**, name it `KREA_API_KEY` and paste the key.
+3. The function `tts` is already deployed. Once the secret is saved, the voices start working.
+
+The voices are set in `KREA_VOICES` in [`functions/tts/index.ts`](functions/tts/index.ts). After listening, you can pin a different Krea voice for any slot with a secret such as `KREA_VOICE_GU_M=<voice_id>`.
+Krea has only female Gujarati voices (`hetal_gu`, `meera_gu`). Gujarati female uses `meera_gu` with the expressive `katha` style, because `hetal_gu` sounded flat. A request may also ask for `style: calm | katha | katha2`. The Gujarati male and Indian English male slots use an English male voice with an instruction to sound Indian, so check those two by ear first.
+
+## Older option: Cartesia Sonic 3.6
 
 Every read-aloud on the site (the Listen button, PORTO, the Vachanamrut reader, Learn and Play) uses **Cartesia Sonic 3.6 at 1.2x**
 by default, through the edge function [`functions/tts`](functions/tts/index.ts). `site/voice.js` sends each sentence there and plays

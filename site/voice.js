@@ -1,21 +1,28 @@
 /* Site voice: the one place that decides how the site speaks.
-   Default voice: Cartesia Sonic 3.6 at 1.2x, through the Supabase function supabase/functions/tts (the API key stays there).
+   Default voice: Krea Seed TTS 3.0, Gujarati female, at 1.2x, through the Supabase function supabase/functions/tts (the API key stays there).
+   Eight voices: female and male for Gujarati, Indian, UK and US English (compare them on voices.html).
    Every read-aloud on the site (Listen dock, PORTO, the Vachanamrut reader, the Learn and Play pages, the clocks' "How to read it?")
-   already speaks through window.speechSynthesis. This file routes those utterances to Sonic 3.6, and keeps all their events
+   already speaks through window.speechSynthesis. This file routes those utterances to the chosen online voice, and keeps all their events
    (start, end, error) working, so none of that code needs to know which voice is in use.
-   If Sonic is not set up, not reachable or refused, the utterance is spoken by the device's own voice, as before.
+   If the voice is not set up, not reachable or refused, the utterance is spoken by the device's own voice, as before.
    API: window.SPVoice.{engines, engine(), set(id), cloud(), rate, prefetch(text,lang,rate), onchange(fn)}
    localStorage: sp-voice (engine id; "device" = the device's voices), sp-voice-v (one-time move of saved speeds to 1.2x). */
 (function(){
 "use strict";
 if(window.SPVoice)return;
 const ss=window.speechSynthesis,SP=window.SpeechSynthesis&&SpeechSynthesis.prototype;
-const DEFAULT_ENGINE="sonic-3.6",DEFAULT_RATE=1.2;
+const DEFAULT_ENGINE="krea-gu-f",DEFAULT_RATE=1.2;
 // more voices will be added here; "cloud" ones are spoken by the tts function
 const ENGINES=[
-  {id:"sonic-3.6",label:"Sonic 3.6",gu:"સોનિક 3.6",note:"Natural voice for Gujarati, Hindi and English (online)",cloud:true},
-  {id:"sonic-3.6-male",label:"Sonic 3.6 · Indian male",gu:"સોનિક · પુરુષ",note:"Indian male voice from Cartesia's library (online)",cloud:true,voice:"male"},
-  {id:"sonic-3.6-female",label:"Sonic 3.6 · Indian female",gu:"સોનિક · સ્ત્રી",note:"Indian female voice from Cartesia's library (online)",cloud:true,voice:"female"},
+  // Krea Seed TTS 3.0 (online): a female and a male voice for Gujarati, Indian, UK and US English. Each also reads the other languages.
+  {id:"krea-gu-f",label:"Gujarati · female",gu:"ગુજરાતી · સ્ત્રી",note:"Gujarati woman (Krea Seed TTS, online)",cloud:true,voice:"krea:gu-f",grp:"gu"},
+  {id:"krea-gu-m",label:"Gujarati · male",gu:"ગુજરાતી · પુરુષ",note:"Gujarati man (Krea Seed TTS, online)",cloud:true,voice:"krea:gu-m",grp:"gu"},
+  {id:"krea-in-f",label:"Indian English · female",gu:"ભારતીય અંગ્રેજી · સ્ત્રી",note:"Indian English, woman (Krea Seed TTS, online)",cloud:true,voice:"krea:in-f",grp:"in"},
+  {id:"krea-in-m",label:"Indian English · male",gu:"ભારતીય અંગ્રેજી · પુરુષ",note:"Indian English, man (Krea Seed TTS, online)",cloud:true,voice:"krea:in-m",grp:"in"},
+  {id:"krea-uk-f",label:"UK English · female",gu:"બ્રિટિશ અંગ્રેજી · સ્ત્રી",note:"British English, woman (Krea Seed TTS, online)",cloud:true,voice:"krea:uk-f",grp:"uk"},
+  {id:"krea-uk-m",label:"UK English · male",gu:"બ્રિટિશ અંગ્રેજી · પુરુષ",note:"British English, man (Krea Seed TTS, online)",cloud:true,voice:"krea:uk-m",grp:"uk"},
+  {id:"krea-us-f",label:"US English · female",gu:"અમેરિકન અંગ્રેજી · સ્ત્રી",note:"American English, woman (Krea Seed TTS, online)",cloud:true,voice:"krea:us-f",grp:"us"},
+  {id:"krea-us-m",label:"US English · male",gu:"અમેરિકન અંગ્રેજી · પુરુષ",note:"American English, man (Krea Seed TTS, online)",cloud:true,voice:"krea:us-m",grp:"us"},
   {id:"device",label:"Device voice",gu:"ઉપકરણનો અવાજ",note:"The voices built into this phone or computer (works offline)",cloud:false}];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 // once: speeds saved before Sonic 3.6 became the default move to the new default 1.2x
@@ -43,6 +50,9 @@ const API={
   // true when utterances will go to a cloud voice (so callers need not look for a device voice for Gujarati)
   cloud(){return engineInfo(API.engine()).cloud&&!down&&!!(fnUrl()||!window.SPC_CONFIG)},
   onchange(f){listeners.push(f)},
+  // play one sample in a given voice (the voices page); resolves when it has finished
+  preview(engine,text,lang,rate){const a=new Audio();a.setAttribute("playsinline","");
+    return audioFor(text,langOf({text,lang}),rate||DEFAULT_RATE,engine).then(src=>new Promise((res,rej)=>{a.src=src;a.onended=()=>res();a.onerror=rej;a.play().catch(rej);API._pv=a}))},
   prefetch(text,lang,rate){if(API.cloud()&&text)audioFor(text,langOf({text,lang}),rate).catch(()=>{})}};
 window.SPVoice=API;
 
@@ -80,8 +90,8 @@ function langOf(u){const l=(u.lang||(u.voice&&u.voice.lang)||document.documentEl
   // English words on a Gujarati or Hindi page: read them as English
   if(/^(gu|hi|mr|ne|sa)$/.test(b)&&/[A-Za-z]/.test(t))return"en";return b}
 const speedOf=r=>Math.min(1.5,Math.max(.6,Math.round((+r||DEFAULT_RATE)*100)/100));
-function audioFor(text,lang,rate){
-  const voice=engineInfo(API.engine()).voice||"default";
+function audioFor(text,lang,rate,engine){
+  const voice=engineInfo(engine||API.engine()).voice||"default";
   text=clean(text,lang);const emotion=styleOf();
   const k=voice+"|"+emotion+"|"+lang+"|"+speedOf(rate)+"|"+text;
   if(cache.has(k)){const p=cache.get(k);cache.delete(k);cache.set(k,p);return p}
@@ -148,5 +158,6 @@ def("paused",self=>(S.paused&&!!S.cur)||nget("paused",self));
 addEventListener("pagehide",()=>{try{ss.cancel()}catch(e){}});
 // ask once per visit whether the voice is switched on, so the first sentence does not wait on a voice that is not there
 config().then(()=>{const url=fnUrl();if(!url||down||!engineInfo(API.engine()).cloud)return;
-  fetch(url,{headers:{"Authorization":"Bearer "+(cfg().supabaseAnonKey||""),"apikey":cfg().supabaseAnonKey||""}}).then(r=>r.ok?r.json():{on:false}).then(j=>{if(!j||!j.on)markDown()},()=>markDown())});
+  fetch(url,{headers:{"Authorization":"Bearer "+(cfg().supabaseAnonKey||""),"apikey":cfg().supabaseAnonKey||""}}).then(r=>r.ok?r.json():{on:false}).then(j=>{
+    const kr=/^krea:/.test(engineInfo(API.engine()).voice||"");if(!j||!(kr?j.krea:(j.cartesia??j.on)))markDown()},()=>markDown())});
 })();

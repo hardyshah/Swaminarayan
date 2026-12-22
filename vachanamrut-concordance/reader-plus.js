@@ -93,7 +93,7 @@ const RP=(()=>{
     const rank=v=>({gu:0,dev:1,lat:2}[kindOf(v)])*10+((v.lang||"").toLowerCase().startsWith("en-in")?0:(v.lang||"").toLowerCase().startsWith("en")?1:3);
     return vs.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
   }
-  // the site voice (Sonic 3.6 at 1.2x, site/voice.js) is the default; it reads the Gujarati as printed
+  // the site voices (online, site/voice.js; Gujarati female at 1.2x by default) read the Gujarati as printed
   const sonic=()=>!!(window.SPVoice&&SPVoice.cloud());
   function pickVoice(){
     if(sonic())return null;
@@ -151,7 +151,7 @@ const RP=(()=>{
     if(!bar)return;const n=bar.querySelector(".note"),vs=voices(),v=pickVoice();
     if(!synth){n.textContent="This browser has no speech engine. Try Chrome, Edge or Safari.";return}
     const hasGu=vs.some(x=>kindOf(x)==="gu");
-    if(sonic()){n.textContent="Sonic 3.6 is the site's natural voice. It reads the Gujarati as printed and needs the internet. The other voices listed are the ones this device has; pick one to read offline. Your choice of voice and speed is remembered.";return}
+    if(sonic()){n.textContent="The site voices are natural online voices for Gujarati, Indian, UK and US English, female and male, and they read the Gujarati as printed. Compare them on the Voices page (voices.html). The other voices listed are the ones this device has; pick one to read offline. Your choice of voice and speed is remembered.";return}
     let s=`The voices listed are the ones this device has (${vs.length}). `;
     if(!hasGu)s+="No Gujarati voice was found, so a Hindi voice reading the same words in Devanagari sounds closest. To add a Gujarati voice: on Android install “Speech Recognition & Synthesis by Google” and pick Gujarati; on Windows use Microsoft Edge (Dhwani, Niranjan); on iPhone, iPad and Mac choose a Hindi voice such as Lekha. ";
     if(v&&kindOf(v)==="lat")s+="This voice reads a romanized form of the Gujarati, so pronunciation is approximate. ";
