@@ -62,6 +62,8 @@ const voiceFor=p=>voices().find(v=>(v.lang||"").toLowerCase().replace("_","-").s
 if(synth&&synth.addEventListener)synth.addEventListener("voiceschanged",()=>{});
 // how to say one piece of text: Gujarati with a Gujarati voice, or with a Hindi voice in Devanagari letters when there is none
 function voiced(text){const sc=scriptOf(text);let v;
+  // the site voice (Sonic 3.6) reads Gujarati, Hindi and English as written
+  if(window.SPVoice&&SPVoice.cloud())return{text,v:null,l:sc==="gu"?"gu-IN":sc==="hi"?"hi-IN":L()[2]};
   if(sc==="gu"){if((v=voiceFor("gu")))return{text,v,l:"gu-IN"};if((v=voiceFor("hi")))return{text:gu2dev(text),v,l:"hi-IN"};if((v=voiceFor("mr")))return{text:gu2dev(text),v,l:"mr-IN"};return null}
   if(sc==="hi"){const pref=LANG==="mr"||LANG==="ne"?LANG:"hi";if((v=voiceFor(pref)||voiceFor("hi")))return{text,v,l:v.lang};return null}
   const sr=L()[2];v=voiceFor(sr.toLowerCase())||voiceFor(LANG);if(v)return{text,v,l:sr};
@@ -78,9 +80,10 @@ function say(text,opt){opt=opt||{};if(!synth||!window.SpeechSynthesisUtterance)r
   if(!items.length){if(opt.warn)note(t("noVoice"));return false}
   TTS.on=true;TTS.q=items;TTS.i=0;TTS.each=opt.each||null;TTS.done=opt.done||null;paintStop();next();return true}
 function next(){if(!TTS.on)return;const it=TTS.q[TTS.i];if(!it){const d=TTS.done;stopSay(true);d&&d();return}
-  const u=new SpeechSynthesisUtterance(it.text);u.voice=it.v;u.lang=it.l;u.rate=+get("rd-rate","1")||1;
+  const u=new SpeechSynthesisUtterance(it.text);if(it.v)u.voice=it.v;u.lang=it.l;u.rate=+get("rd-rate","1.2")||1.2;
   u.onend=()=>{if(!TTS.on)return;TTS.i++;next()};u.onerror=()=>{if(!TTS.on)return;TTS.i++;next()};
-  TTS.each&&TTS.each(it.src);if(J.on){jStop();jState("speak");caption("say",it.cap)}synth.speak(u)}
+  TTS.each&&TTS.each(it.src);if(J.on){jStop();jState("speak");caption("say",it.cap)}synth.speak(u);
+  const nx=TTS.q[TTS.i+1];if(nx&&window.SPVoice)SPVoice.prefetch(nx.text,nx.l,u.rate)}
 function stopSay(quiet){TTS.on=false;TTS.q=[];try{synth&&synth.cancel()}catch(e){}paintStop();if(!quiet)note(t("stopped"))}
 addEventListener("pagehide",()=>{try{synth&&synth.cancel()}catch(e){}});
 const speakOn=()=>(typeof J!=="undefined"&&J.on)||get("porto-speak","1")==="1";

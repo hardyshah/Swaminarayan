@@ -152,7 +152,7 @@ function show(h,on){if(h.open===on)return;h.open=on;h.btn.setAttribute("aria-exp
   if(!on&&matchMedia("(prefers-reduced-motion: reduce)").matches)setTimeout(()=>h.box.classList.remove("closing"),260)}
 // PORTO and the Listen button both speak through speechSynthesis: open a box while its words are being spoken, close it when they end
 (function hookSpeech(){const ss=window.speechSynthesis;if(!ss||ss.__spcHook)return;ss.__spcHook=true;let tok=0;
-  const spk=ss.speak.bind(ss),cancel=ss.cancel.bind(ss);
+  const P=Object.getPrototypeOf(ss),spk=u=>P.speak.call(ss,u),cancel=()=>P.cancel.call(ss);
   ss.speak=function(u){const my=++tok,t=norm(u&&u.text);
     HOWS.forEach(h=>{const hit=t.length>5&&h.text&&h.text.includes(t.slice(0,80));if(hit!==h.said){h.said=hit;sync(h)}});
     const end=()=>setTimeout(()=>{if(tok!==my)return;HOWS.forEach(h=>{if(h.said){h.said=false;sync(h)}})},900);

@@ -93,7 +93,10 @@ const RP=(()=>{
     const rank=v=>({gu:0,dev:1,lat:2}[kindOf(v)])*10+((v.lang||"").toLowerCase().startsWith("en-in")?0:(v.lang||"").toLowerCase().startsWith("en")?1:3);
     return vs.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
   }
+  // the site voice (Sonic 3.6 at 1.2x, site/voice.js) is the default; it reads the Gujarati as printed
+  const sonic=()=>!!(window.SPVoice&&SPVoice.cloud());
   function pickVoice(){
+    if(sonic())return null;
     const vs=voices(),name=LS.get(K_VOICE,null);
     return vs.find(v=>v.name===name)||vs.find(v=>kindOf(v)==="gu")||vs.find(v=>kindOf(v)==="dev")||vs.find(v=>/^en-IN/i.test(v.lang))||vs[0]||null;
   }
@@ -124,8 +127,8 @@ const RP=(()=>{
       else if(a==="stop"){stop();P.pi=0;P.ci=0;hl();status()}
       else if(a==="close")closePlayer()});
     const sel=bar.querySelector("select"),rng=bar.querySelector("input[type=range]"),auto=bar.querySelector(".auto");
-    sel.onchange=()=>{LS.set(K_VOICE,sel.value);const was=P.playing;if(was){halt();P.ci=Math.max(0,P.ci);play()}note()};
-    rng.value=LS.get(K_RATE,0.95);bar.querySelector(".rate").textContent=(+rng.value).toFixed(2)+"×";
+    sel.onchange=()=>{if(sel.value.startsWith("engine:"))window.SPVoice&&SPVoice.set(sel.value.slice(7));else{window.SPVoice&&SPVoice.set("device");LS.set(K_VOICE,sel.value)}fillVoices();const was=P.playing;if(was){halt();P.ci=Math.max(0,P.ci);play()}note()};
+    rng.value=LS.get(K_RATE,1.2);bar.querySelector(".rate").textContent=(+rng.value).toFixed(2)+"×";
     rng.oninput=()=>{LS.set(K_RATE,+rng.value);bar.querySelector(".rate").textContent=(+rng.value).toFixed(2)+"×"};
     rng.onchange=()=>{if(P.playing){halt();play()}};
     auto.checked=P.auto;auto.onchange=()=>{P.auto=auto.checked;LS.set(K_AUTO,P.auto)};
@@ -136,16 +139,19 @@ const RP=(()=>{
   function fillVoices(){
     if(!bar)return;const sel=bar.querySelector("select"),vs=voices(),cur=pickVoice();
     if(!synth){sel.innerHTML=`<option>Read-aloud is not supported in this browser</option>`;sel.disabled=true;note();return}
-    if(!vs.length){sel.innerHTML=`<option>Loading voices…</option>`;note();return}
+    const site=window.SPVoice?SPVoice.engines.filter(e=>e.cloud):[],on=sonic();
+    const siteOpts=site.length?`<optgroup label="Site voice (natural, online)">${site.map(e=>`<option value="engine:${esc(e.id)}"${on&&SPVoice.engine()===e.id?" selected":""}>${esc(e.label)} · ${esc(e.gu)}</option>`).join("")}</optgroup>`:"";
+    if(!vs.length){sel.innerHTML=siteOpts||`<option>Loading voices…</option>`;note();return}
     const grp={gu:[],dev:[],lat:[]};vs.forEach(v=>grp[kindOf(v)].push(v));
     const lab={gu:"Gujarati · ગુજરાતી (reads the text as printed)",dev:"Hindi and other Devanagari voices (same words in Devanagari script)",lat:"English and other voices (romanized, approximate)"};
-    sel.innerHTML=Object.keys(grp).filter(k=>grp[k].length).map(k=>`<optgroup label="${esc(lab[k])}">${grp[k].map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${esc(v.name)} · ${esc(v.lang)}${v.localService?"":" · online"}</option>`).join("")}</optgroup>`).join("");
+    sel.innerHTML=siteOpts+Object.keys(grp).filter(k=>grp[k].length).map(k=>`<optgroup label="${esc(lab[k])}">${grp[k].map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${esc(v.name)} · ${esc(v.lang)}${v.localService?"":" · online"}</option>`).join("")}</optgroup>`).join("");
     note();
   }
   function note(){
     if(!bar)return;const n=bar.querySelector(".note"),vs=voices(),v=pickVoice();
     if(!synth){n.textContent="This browser has no speech engine. Try Chrome, Edge or Safari.";return}
     const hasGu=vs.some(x=>kindOf(x)==="gu");
+    if(sonic()){n.textContent="Sonic 3.6 is the site's natural voice. It reads the Gujarati as printed and needs the internet. The other voices listed are the ones this device has; pick one to read offline. Your choice of voice and speed is remembered.";return}
     let s=`The voices listed are the ones this device has (${vs.length}). `;
     if(!hasGu)s+="No Gujarati voice was found, so a Hindi voice reading the same words in Devanagari sounds closest. To add a Gujarati voice: on Android install “Speech Recognition & Synthesis by Google” and pick Gujarati; on Windows use Microsoft Edge (Dhwani, Niranjan); on iPhone, iPad and Mac choose a Hindi voice such as Lekha. ";
     if(v&&kindOf(v)==="lat")s+="This voice reads a romanized form of the Gujarati, so pronunciation is approximate. ";
@@ -176,7 +182,7 @@ const RP=(()=>{
     if(!P.list){P.list=chunks(textFor(v.paras[P.pi][1],voice));if(!P.list.length){P.pi++;P.ci=0;P.list=null;return speakNext()}hl();status()}
     const u=new SpeechSynthesisUtterance(P.list[P.ci]);const g=P.gen;
     if(voice){u.voice=voice;u.lang=voice.lang}else u.lang="gu-IN";
-    u.rate=LS.get(K_RATE,0.95);
+    u.rate=LS.get(K_RATE,1.2);
     u.onend=()=>{if(g!==P.gen)return;P.ci++;speakNext()};
     u.onerror=e=>{if(g!==P.gen||/interrupted|canceled/.test(e.error))return;P.ci++;setTimeout(speakNext,50)};
     P.utter=u;synth.speak(u);

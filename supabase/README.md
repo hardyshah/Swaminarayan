@@ -195,3 +195,21 @@ To let it also understand questions in any language and answer in that language,
 3. In `site/collab/config.js` set `portoAI: true` (the Supabase URL and anon key must be filled in too).
 
 Questions, the first part of the page text and the book passages PORTO found are sent to the function, and from it to Anthropic's API, to write the answer. Nothing else about the visitor is sent.
+
+## Site voice: Sonic 3.6 (read-aloud)
+
+Every read-aloud on the site (the Listen button, PORTO, the Vachanamrut reader, Learn and Play) uses **Cartesia Sonic 3.6 at 1.2x**
+by default, through the edge function [`functions/tts`](functions/tts/index.ts). `site/voice.js` sends each sentence there and plays
+the audio that comes back. The Cartesia API key stays in the function's secrets, so it is never in the public pages.
+Until the key is set, or whenever the voice service fails, pages read with the device's own voices, as before.
+
+1. Create a Cartesia account at <https://play.cartesia.ai>, choose a plan, and make an API key under **API keys**.
+2. In Supabase: **Edge Functions → Secrets → Add new secret**, name `CARTESIA_API_KEY`, value = the key. (Or `supabase secrets set CARTESIA_API_KEY=...`.)
+3. The function is deployed as `tts` with JWT checking off (`supabase functions deploy tts --no-verify-jwt`), since visitors who are not signed in listen too.
+
+Optional secrets: `CARTESIA_VOICE_ID` (one voice from the Cartesia library for every language; default = the first Hindi voice there),
+`CARTESIA_MODEL` (default `sonic-3.6`), `ALLOWED_ORIGINS` (default `https://hardyshah.github.io`), `TTS_PER_MINUTE` (default 40 per visitor).
+Cartesia bills by characters spoken. Set a spending limit in the Cartesia dashboard. The site caches each sentence's audio in the browser for the visit.
+
+Visitors can switch to their device's voices from the voice menu in the Listen box or the Vachanamrut reader; more voices will be added to
+`ENGINES` in `site/voice.js`. To switch the site voice off entirely, set `voice: false` in `site/collab/config.js`.

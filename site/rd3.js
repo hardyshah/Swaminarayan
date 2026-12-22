@@ -333,7 +333,8 @@ addEventListener("keydown",e=>{
   if(e.key==="/"&&!cmdEl&&!e.target.closest("input,textarea,select,[contenteditable]")&&!document.querySelector("#q")){e.preventDefault();openCmd()}});
 
 /* ---------------- read aloud ---------------- */
-const SAY={on:false,paused:false,q:[],i:0,el:null,box:null,rate:+get("rd-rate","1")||1,voices:[]};
+const SAY={on:false,paused:false,q:[],i:0,el:null,box:null,rate:+get("rd-rate","1.2")||1.2,voices:[]};
+const cloud=()=>!!(window.SPVoice&&SPVoice.cloud());
 function voices(){try{SAY.voices=speechSynthesis.getVoices()||[]}catch(e){SAY.voices=[]}return SAY.voices}
 if(window.speechSynthesis){voices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",voices)}
 const pick=lang=>SAY.voices.find(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(lang));
@@ -345,27 +346,33 @@ function sayBox(){if(SAY.box)return;const b=document.createElement("div");b.clas
   b.innerHTML=`<div class="hd"><b>${svg("listen")} ${esc(t1("sayTitle"))}</b><button type="button" class="x" data-s="close" aria-label="Close" style="border:0;background:none;color:inherit;cursor:pointer;width:44px;height:44px">${svg("close")}</button></div>
    <div class="ctl"><button type="button" data-s="prev" aria-label="Previous paragraph">${svg("left")}</button><button type="button" class="main" data-s="play" aria-label="Pause">${svg("pause")}</button>
    <button type="button" data-s="next" aria-label="Next paragraph">${svg("right")}</button><button type="button" data-s="stop" aria-label="Stop">${svg("stop")}</button>
-   <select aria-label="Speed">${[.75,.9,1,1.15,1.3,1.5].map(r=>`<option value="${r}"${r===SAY.rate?" selected":""}>${r}×</option>`).join("")}</select></div><div class="now" aria-live="off"></div>`;
+   ${voicePick()}<select aria-label="Speed">${[.75,.9,1,1.2,1.3,1.5].map(r=>`<option value="${r}"${r===SAY.rate?" selected":""}>${r}×</option>`).join("")}</select></div><div class="now" aria-live="off"></div>`;
   document.body.appendChild(b);SAY.box=b;
   b.addEventListener("click",e=>{const x=e.target.closest("[data-s]");if(!x)return;const a=x.dataset.s;
     if(a==="play"){if(SAY.paused){speechSynthesis.resume();SAY.paused=false}else{speechSynthesis.pause();SAY.paused=true}paintSay()}
     else if(a==="next"){SAY.i=Math.min(SAY.q.length-1,SAY.i+1);speakAt()}else if(a==="prev"){SAY.i=Math.max(0,SAY.i-1);speakAt()}
     else stopSay()});
-  b.querySelector("select").addEventListener("change",e=>{SAY.rate=+e.target.value;put("rd-rate",SAY.rate);speakAt()})}
+  b.querySelector('select[aria-label="Speed"]').addEventListener("change",e=>{SAY.rate=+e.target.value;put("rd-rate",SAY.rate);speakAt()});
+  const vp=b.querySelector('select[aria-label="Voice"]');vp&&vp.addEventListener("change",e=>{SPVoice.set(e.target.value);speakAt()})}
+// voice choice (Sonic 3.6 is the default; more voices will join SPVoice.engines)
+function voicePick(){if(!window.SPVoice)return"";const cur=SPVoice.engine();
+  return `<select aria-label="Voice">${SPVoice.engines.map(e=>`<option value="${e.id}"${e.id===cur?" selected":""} title="${esc(e.note)}">${esc(e.label)}</option>`).join("")}</select>`}
 function paintSay(){if(!SAY.box)return;const p=SAY.box.querySelector('[data-s="play"]');p.innerHTML=svg(SAY.paused?"play":"pause");p.setAttribute("aria-label",SAY.paused?"Play":"Pause")}
 function speakAt(){speechSynthesis.cancel();if(SAY.el)SAY.el.classList.remove("rd-saying");
   const item=SAY.q[SAY.i];if(!item){stopSay();return}
   SAY.el=item.el;item.el.classList.add("rd-saying");item.el.scrollIntoView({behavior:motionOK()?"smooth":"auto",block:"center"});
   SAY.box&&(SAY.box.querySelector(".now").textContent=item.text.slice(0,160));
   // no Gujarati voice (iPhone, Windows): read Gujarati with a Hindi voice, in Devanagari letters
-  const viaHi=item.lang==="gu"&&!pick("gu")&&pick("hi");
+  const viaHi=!cloud()&&item.lang==="gu"&&!pick("gu")&&pick("hi");
   const u=new SpeechSynthesisUtterance(viaHi?item.text.replace(/[\u0a81-\u0acd\u0ae6-\u0aef]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x180)):item.text);
   u.lang=item.lang==="gu"&&!viaHi?"gu-IN":item.lang!=="en"?"hi-IN":"en-IN";const v=viaHi?pick("hi"):pick(item.lang==="en"?"en-in":item.lang)||(item.lang==="en"?pick("en"):null);if(v)u.voice=v;
   u.rate=SAY.rate;u.onend=()=>{if(!SAY.on||SAY.paused)return;SAY.i++;if(SAY.i<SAY.q.length)speakAt();else stopSay()};
-  SAY.paused=false;paintSay();speechSynthesis.speak(u)}
+  SAY.paused=false;paintSay();speechSynthesis.speak(u);
+  // fetch the next paragraph's voice while this one plays
+  const nx=SAY.q[SAY.i+1];if(nx&&cloud())SPVoice.prefetch(nx.text,nx.lang,SAY.rate)}
 function toggleSay(){if(SAY.on){stopSay();return}
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast(t1("sayNo"));return}
-  voices();const hasGu=!!pick("gu"),hasHi=!!pick("hi");
+  voices();const hasGu=cloud()||!!pick("gu"),hasHi=cloud()||!!pick("hi");
   // text still hidden by the reveal-on-scroll motion has an empty innerText: fall back to textContent
   let q=blocks().map(el=>{const text=(el.innerText.trim()?el.innerText:el.textContent).replace(/\s+/g," ").trim();return{el,text,lang:scriptOf(text)}});
   const skipped=q.some(x=>x.lang==="gu")&&!hasGu&&!hasHi;q=q.filter(x=>(x.lang!=="gu"||hasGu||hasHi)&&(x.lang!=="hi"||hasHi||true));
