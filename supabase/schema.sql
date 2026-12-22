@@ -121,14 +121,18 @@ create table if not exists public.audit (
 );
 
 -- ---------------------------------------------------------------- helpers
+-- settings.verify.phone = false lets members in with a confirmed email only (no SMS sender yet); default true
+create or replace function public.phone_required() returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select (value->>'phone')::boolean from settings where key = 'verify'), true);
+$$;
 create or replace function public.is_staff() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and role in ('admin','moderator') and status = 'active' and email_verified and phone_verified);
+  select exists (select 1 from profiles where id = auth.uid() and role in ('admin','moderator') and status = 'active' and email_verified and (phone_verified or not phone_required()));
 $$;
 create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and role = 'admin' and status = 'active' and email_verified and phone_verified);
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin' and status = 'active' and email_verified and (phone_verified or not phone_required()));
 $$;
 create or replace function public.is_resolver() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and role in ('admin','moderator','resolver') and status = 'active' and email_verified and phone_verified);
+  select exists (select 1 from profiles where id = auth.uid() and role in ('admin','moderator','resolver') and status = 'active' and email_verified and (phone_verified or not phone_required()));
 $$;
 -- 24-hour rule: while any comment is overdue, only overdue comments can be actioned
 create or replace function public.overdue_guard(cid uuid, created timestamptz) returns void language plpgsql security definer set search_path = public as $$
@@ -141,9 +145,9 @@ end $$;
 create or replace function public.pass_ok(c text) returns boolean language sql stable security definer set search_path = public as $$
   select c is not null and exists (select 1 from passes where code = c and not revoked and (expires_at is null or expires_at > now()));
 $$;
--- an active member who verified email and mobile, or a guest whose demo pass is still valid
+-- an active member who verified email and mobile (mobile only while phone_required()), or a guest whose demo pass is still valid
 create or replace function public.is_active() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and status = 'active' and ((email_verified and phone_verified) or pass_ok(pass_code)));
+  select exists (select 1 from profiles where id = auth.uid() and status = 'active' and ((email_verified and (phone_verified or not phone_required())) or pass_ok(pass_code)));
 $$;
 create or replace function public.log(a text, t text, d text) returns void language sql security definer set search_path = public as $$
   insert into audit(actor, action, target, detail) values (auth.uid(), a, t, d);

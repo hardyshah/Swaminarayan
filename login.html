@@ -160,7 +160,7 @@
   </div>
 </main>
 <script src="site/collab/config.js?v=2"></script>
-<script src="site/collab/store.js?v=3"></script>
+<script src="site/collab/store.js?v=4"></script>
 <script>
 (async function(){
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -171,7 +171,11 @@ const next=(()=>{const n=qs.get("next");if(!n)return null;try{const u=new URL(n,
 if(S.mode==="demo")$("#demo").innerHTML=`<div class="demo"><b>Demo mode.</b> Nothing is shared yet; accounts stay in this browser and codes are shown on screen instead of being sent. Try mobile <b>+91 90000 00002</b> or email <b>member@demo.local</b> (password <b>jayswaminarayan</b>), admin <b>admin@demo.local</b>, tester logins <b>admin001</b> / <b>pass001</b> to <b>admin010</b> / <b>pass010</b> (Password tab), or ask to join with any details.</div>`;
 
 /* steps strip: 1 email, 2 mobile, 3 admin approval */
-document.querySelectorAll(".steps3").forEach(el=>{const n=+el.dataset.step;el.innerHTML=["Email","Mobile","Admin approval"].map((t,i)=>`<span class="${i+1<n?"done":i+1===n?"now":""}">${i+1<n?"✓":i+1}<b>${t}</b></span>`).join("")});
+/* mobile confirmation can be off (Admin → Site controls) while no SMS sender is connected */
+const PH=SPC.phoneRequired(),STEPS=PH?["Email","Mobile","Admin approval"]:["Email","Admin approval"];
+if(!PH){const jp=$("#f-join [name=phone]");if(jp){jp.required=false;jp.value="";jp.placeholder="+91 98765 43210 (optional)";const l=jp.closest("label");if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent="Mobile number (optional) ";}}
+if(!PH)$("#joinIntro").textContent="Fill this in once. You confirm your email with a code, then an admin looks at your request. You can use the members area as soon as it is approved.";
+document.querySelectorAll(".steps3").forEach(el=>{const n=+el.dataset.step;el.innerHTML=STEPS.map((t,i)=>`<span class="${i+1<n?"done":i+1===n?"now":""}">${i+1<n?"✓":i+1}<b>${t}</b></span>`).join("")});
 
 const VIEWS=["in","join","forgot","reset","verify","email","pass"];
 function view(v){VIEWS.forEach(k=>{const el=k==="in"?$("#f-in-wrap"):$("#f-"+k);el.hidden=k!==v});document.querySelectorAll(".seg [data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$(".seg").hidden=!(v==="in"||v==="join")}
@@ -189,7 +193,8 @@ if(location.hash==="#reset")view("reset");
 S.on("recovery",()=>view("reset"));
 
 /* ---------- sign in: mobile code, email code or password ---------- */
-let how=localStorage.getItem("spc-signin-how")||"phone";
+let how=localStorage.getItem("spc-signin-how")||(PH?"phone":"email");
+if(!PH){const pb=document.querySelector('[data-how="phone"]');if(pb)pb.hidden=true;if(how==="phone")how="email"}
 function setHow(h){how=h;localStorage.setItem("spc-signin-how",h);document.querySelectorAll("[data-how]").forEach(b=>b.setAttribute("aria-checked",b.dataset.how===h));
   $("#f-code").hidden=h==="pw";$("#f-in").hidden=h!=="pw";if(h==="pw")return;
   const f=$("#f-code"),inp=f.to;$("#inCodeRow").hidden=true;$("#inGo").hidden=true;f.querySelector(".out").innerHTML="";f.code.value="";
@@ -241,12 +246,12 @@ async function showSigned(){const s=await S.session();
     $("#signed [data-v2]").onclick=async()=>{await S.signOut();$("#signed").hidden=true;$("#forms").hidden=false;view("join")};
     $("#out").onclick=async()=>{await S.signOut();showSigned()};return}
   if(!s.verified.email){$("#signed").hidden=true;$("#forms").hidden=false;toEmail(s.user.email);return}
-  if(!s.verified.phone){$("#signed").hidden=true;$("#forms").hidden=false;view("verify");const ph=$("#f-verify [name=phone]");if(!ph.value)ph.value=s.user.phone||"+91 ";return}
+  if(!s.verified.phone&&PH){$("#signed").hidden=true;$("#forms").hidden=false;view("verify");const ph=$("#f-verify [name=phone]");if(!ph.value)ph.value=s.user.phone||"+91 ";return}
   const p=s.profile||{};$("#forms").hidden=true;$("#signed").hidden=false;
   const out='<button class="btn ghost" id="out">Sign out</button>';
-  if(p.status==="pending"){$("#signed").innerHTML=`<div class="steps3">${["Email","Mobile","Admin approval"].map((t,i)=>`<span class="${i<2?"done":"now"}">${i<2?"✓":"3"}<b>${t}</b></span>`).join("")}</div>
-    <h2 class="h">Your request is with the admin</h2><p class="sub">જય સ્વામિનારાયણ, ${esc(p.name||s.user.email)}. Your email and mobile number are confirmed. An admin will look at your request soon; usually within a day or two.</p>
-    <ul class="small" style="color:var(--ink-2);padding-left:18px;margin:12px 0"><li>${esc(s.user.email)} <span style="color:var(--good)">✓</span></li><li>${esc(p.phone||s.user.phone||"")} <span style="color:var(--good)">✓</span></li>${p.join_note?`<li>“${esc(p.join_note)}”</li>`:""}</ul>
+  if(p.status==="pending"){$("#signed").innerHTML=`<div class="steps3">${STEPS.map((t,i)=>`<span class="${i<STEPS.length-1?"done":"now"}">${i<STEPS.length-1?"✓":STEPS.length}<b>${t}</b></span>`).join("")}</div>
+    <h2 class="h">Your request is with the admin</h2><p class="sub">જય સ્વામિનારાયણ, ${esc(p.name||s.user.email)}. ${PH?"Your email and mobile number are confirmed.":"Your email is confirmed."} An admin will look at your request soon; usually within a day or two.</p>
+    <ul class="small" style="color:var(--ink-2);padding-left:18px;margin:12px 0"><li>${esc(s.user.email)} <span style="color:var(--good)">✓</span></li>${s.verified.phone&&(p.phone||s.user.phone)?`<li>${esc(p.phone||s.user.phone)} <span style="color:var(--good)">✓</span></li>`:""}${p.join_note?`<li>“${esc(p.join_note)}”</li>`:""}</ul>
     <p class="small muted">Come back to this page any time and sign in with a code to see if you have been approved. You can read the whole site meanwhile.</p>
     <div class="row" style="margin-top:14px"><button class="btn" id="again">Check again</button><a class="btn ghost" href="./">Go to the site</a>${out}</div><div class="out" style="margin-top:10px"></div>`;
     $("#again").onclick=async()=>{const n=await S.session();if(SPC.approved(n))return goOn(n);$("#signed .out").innerHTML='<div class="msg">Not approved yet. Please check again later.</div>'}}
