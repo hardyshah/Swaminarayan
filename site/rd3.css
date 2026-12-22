@@ -78,6 +78,8 @@ html.rd-full main :is(section,.block,.card){container-type:inline-size}
 html[data-rd-dark="1"] .rd-dock button[aria-pressed="true"],html[data-rd-dark="1"] .rd-dock button[aria-expanded="true"]{color:#1A0F08}
 .rd-dock .rd-i{width:21px;height:21px}
 .rd-dock .rd-badge{position:absolute;right:1px;bottom:3px;min-width:18px;height:16px;padding:0 4px;border-radius:8px;background:var(--rd-ink);color:var(--rd-card);font:700 9.5px/16px system-ui,sans-serif;letter-spacing:.02em;pointer-events:none}
+.rd-dock .rd-sw3{position:absolute;right:5px;bottom:5px;width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--rd-acc) 0 120deg,var(--rd-acc2) 0 240deg,var(--rd-ink) 0);box-shadow:0 0 0 2px var(--rd-card);transition:transform .3s var(--rd-spring)}
+.rd-dock button[data-act="themes"]:hover .rd-sw3{transform:scale(1.25) rotate(120deg)}
 .rd-dock .rd-sep{width:1px;height:22px;background:var(--rd-line);margin:0 2px}
 .rd-dock button[data-tip]:hover::after,.rd-dock button[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
   white-space:nowrap;background:var(--rd-ink);color:var(--rd-card);padding:6px 9px;border-radius:8px;font:500 12.5px/1.2 var(--f-ui,system-ui,sans-serif);pointer-events:none;animation:rdTip .18s var(--rd-ease)}

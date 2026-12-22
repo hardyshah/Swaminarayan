@@ -135,6 +135,9 @@ html .sp-tm.rd-gal{width:min(468px,calc(100vw - 28px))!important}
 .rd-gal .g-make>b{font-size:14px;color:var(--rd-ink);text-transform:none;letter-spacing:normal}
 .rd-gal [hidden]{display:none!important}
 html.rd-previewing *{transition:none!important}
+/* two views of one menu: the dock's Themes button shows the gallery, its Display button shows seeing and reading */
+.sp-tm.rd-gal[data-rd-view="themes"]>.grp:not(.g-theme):not(.g-keep){display:none!important}
+.sp-tm.rd-gal[data-rd-view="display"]>:is(.g-bar,.g-theme,.g-keep.g-ac){display:none!important}
 @media (max-width:420px){.rd-gal .g-mini{height:64px}}
 @media (prefers-reduced-motion:reduce){.rd-gal .g-grid>button:hover{transform:none}}
 html[data-rd-motion="paused"] .rd-gal .g-grid>button:hover{transform:none}`;
@@ -211,6 +214,7 @@ function enhance(m){if(m.classList.contains("rd-gal"))return;readPalettes();
   // light or dark and seeing-and-reading stay above the (long) gallery so they are one glance away
   const md=[...m.children].find(x=>x.classList&&x.classList.contains("grp")&&x.querySelector(".md")),rg=m.querySelector(".rd-grp");
   [rg,md].forEach(x=>{if(x&&x.parentNode===m)m.insertBefore(x,m.firstChild)});
+  if(md)md.classList.add("g-keep");const ac=[...m.children].find(x=>x.classList&&x.classList.contains("grp")&&x.querySelector(".ac"));if(ac){ac.classList.add("g-keep","g-ac");mg.after(ac)}
   paintCards();filter();
   // events: capture phase, so they run before the menu's own click handler
   m.addEventListener("click",e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();e.preventDefault();delMine(x.dataset.del);return}
