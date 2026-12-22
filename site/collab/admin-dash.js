@@ -70,7 +70,8 @@ window.SPCDash=function(X){
   const active=D.u.filter(u=>u.status==="active");
   const seenIn=(u,days)=>u.last_seen&&now-Date.parse(u.last_seen)<days*DAY;
   const pend=D.c.filter(x=>x.status==="pending"),od=D.cm.filter(SPC.isOverdue);
-  const ready=D.u.filter(u=>u.status==="pending"&&u.email_verified&&u.phone_verified),half=D.u.filter(u=>u.status==="pending"&&!(u.email_verified&&u.phone_verified));
+  const phOn=SPC.phoneRequired?SPC.phoneRequired():true,okV=u=>u.email_verified&&(u.phone_verified||!phOn);
+  const ready=D.u.filter(u=>u.status==="pending"&&okV(u)),half=D.u.filter(u=>u.status==="pending"&&!okV(u));
   const set=D.set||{},setup=set.setup||{};
   const days=n=>{const a=[];for(let i=n-1;i>=0;i--)a.push(addDays(t,-i));return a};
   const d30=days(30),d14=days(14);
@@ -95,7 +96,7 @@ window.SPCDash=function(X){
     ["comments","⏰",od.length,"comments overdue (24 h)",od.length?2:0],
     ["comments","💬",D.cm.length,"open comments",D.cm.length],
     ["queue","📥",pend.length,"edits and uploads to review",pend.length],
-    ["users","⏳",half.length,"people still confirming email or mobile",0]
+    ["users","⏳",half.length,phOn?"people still confirming email or mobile":"people still confirming their email",0]
   ];
 
   /* ---------- setup checklist ---------- */
@@ -109,7 +110,7 @@ window.SPCDash=function(X){
     {k:"tester1",t:"First tester has signed in",d:"Send the logins to your testers.",ok:testers.some(u=>u.last_seen),auto:1},
     {k:"smtp",t:"Email sender connected",d:"Gmail app password in Supabase → Authentication → Emails → SMTP Settings. Needed for email codes and Ask to join.",ok:!!setup.smtp},
     {k:"tpl",t:"Email code added to the email templates",d:"Add {{ .Token }} to Confirm sign up and Magic link (after the email sender).",ok:!!setup.tpl},
-    {k:"sms",t:"SMS sender for mobile codes",d:"Only needed when real members must confirm their mobile (Twilio or MSG91, India DLT).",ok:!!setup.sms},
+    {k:"sms",t:"SMS sender for mobile codes",d:phOn?"Members must confirm their mobile, so this is needed (Twilio or MSG91, India DLT). Or turn mobile confirmation off in Site controls.":"Optional: mobile confirmation is off in Site controls, so email is enough for now.",ok:!!setup.sms||!phOn,go:"site"},
     {k:"announce",t:"Write a welcome announcement",d:"A banner at the top of every page.",ok:!!(set.announcement&&set.announcement.on&&set.announcement.text),auto:1,go:"site"},
     {k:"pass",t:"Make a demo pass link to share",d:"Lets people look around without an account.",ok:otherPass,auto:1,go:"passes"},
     {k:"rules",t:"Check the satsang score rules",d:"Points for puja, mala, Vachanamrut and so on.",ok:!!setup.rules,go:"points"}

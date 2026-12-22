@@ -219,3 +219,10 @@ The voice menu offers Sonic 3.6 (default), Sonic 3.6 Indian male, Sonic 3.6 Indi
 
 `site/voice.js` cleans each sentence before it is spoken. It removes emoji, links and arrows, reads Vachanamrut references the way satsangis say them (Gadhada III-39 becomes "Gadhada Antya 39", and ગ.પ્ર. ૧ becomes "ગઢડા પ્રથમ ૧"), and respells Gujarati names in English sentences (the `SAYAS` table) so they come out right. It also asks for a calm tone (`window.SP_VOICE_STYLE` changes it for one page) and leaves a short breath after each sentence.
 Tune `SAYAS` by ear once the voice is live. For finer control, make a pronunciation dictionary in the Cartesia playground (play.cartesia.ai/pronunciation) and set its ID as the secret `CARTESIA_PRONUNCIATION_DICT_ID`.
+
+## Mobile confirmation on or off
+
+Admin → Site controls → **Members must confirm their mobile number** writes the setting `verify` = `{"phone": true|false}`.
+While it is off, `phone_required()` is false, so `is_active()`, `is_staff()`, `is_admin()` and `is_resolver()` accept a confirmed email alone;
+the join form's mobile field becomes optional, the SMS step and the "Mobile code" sign-in are hidden, and you still approve every new member.
+Turn it on only after connecting an SMS sender (Authentication → Sign In / Providers → Phone). Members without a confirmed mobile then lose access until they confirm one.

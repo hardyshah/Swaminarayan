@@ -29,6 +29,7 @@ const DEFAULT_SETTINGS={
   announcement:{on:false,text:"",tone:"info"},
   features:{comments:true,uploads:true,edits:true,tracker:true,gate:false,maintenance:false},
   join:{requests:true},
+  verify:{phone:true},
   uploads:{maxMB:50,types:["image/jpeg","image/png","image/webp","image/gif","application/pdf","audio/mpeg","audio/mp4","audio/x-m4a","audio/wav","video/mp4","text/plain"]},
   points:{puja:5,mala:1,vachanamrut:5,shikshapatri:0.5,darshan:5,sabha:5,seva:4,dhyaan:0.2,kirtan:2,ekadashi:10,quiz:1,upload:10,edit:10,comment:2,event:10},
   rate:{perHour:20}
@@ -48,8 +49,12 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function merge(a,b){const o=JSON.parse(JSON.stringify(a));for(const k in b||{}){o[k]=(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&o[k]&&typeof o[k]==="object")?merge(o[k],b[k]):b[k]}return o}
 function pageKey(href){const u=new URL(href||location.href);let p=u.pathname.replace(/\/index\.html$/,"/");const i=p.toLowerCase().indexOf("/swaminarayan/");if(i>=0)p=p.slice(i+13);return p||"/"}
 function inviteCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(10));for(const x of r)s+=a[x%a.length];return s.slice(0,5)+"-"+s.slice(5)}
+/* a mobile number is optional while mobile confirmation is off */
+function optPhone(p){const d=String(p||"").replace(/[^\d]/g,"");if(!PHONE_REQ&&d.length<=3)return"";return normPhone(p)}
 function normPhone(p){p=String(p||"").replace(/[\s\-().]/g,"");if(/^0\d{10}$/.test(p))p="+91"+p.slice(1);if(/^\d{10}$/.test(p))p="+91"+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error("Please enter a full mobile number with country code, for example +91 98765 43210.");return p}
-const verifiedOf=s=>!!(s&&s.verified&&s.verified.email&&s.verified.phone);
+/* mobile confirmation can be switched off by an admin (settings.verify.phone=false) until an SMS sender is connected */
+let PHONE_REQ=true;const phoneSet=st=>{PHONE_REQ=!(st&&st.verify&&st.verify.phone===false);return st};
+const verifiedOf=s=>!!(s&&s.verified&&s.verified.email&&(s.verified.phone||!PHONE_REQ));
 const code6=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
 const approvedOf=s=>!!s&&!!s.profile&&s.profile.status==="active"&&(verifiedOf(s)||!!s.profile.pass_code);
 /* a user name such as "admin001" signs in as admin001@member.local */
@@ -145,7 +150,7 @@ function Demo(){
   function overdueGuard(c){if(isOverdue(c))return;const od=db.contributions.filter(x=>x.id!==c.id&&isOverdue(x));if(od.length)throw new Error(`Please resolve the ${od.length} overdue comment${od.length>1?"s":""} (older than 24 hours) first.`)}
   function needIn(){const u=me();if(!u)throw new Error("Please sign in first.");if(u.status==="suspended")throw new Error("Your account is paused. Please contact the admin.");return u}
   const passOk=u=>{if(!u.pass_code)return false;const p=(db.passes||[]).find(x=>x.code===u.pass_code);return!!p&&!p.revoked&&!(p.expires_at&&Date.parse(p.expires_at)<Date.now())};
-  function need(){const u=needIn();if(u.pass_code){if(!passOk(u))throw new Error("This demo pass has been switched off. Please ask the admin for a new link.");return u}if(!u.email_ok||!u.phone_ok)throw new Error("Please verify your email and mobile number first.");if(u.status==="pending")throw new Error("Your request to join is waiting for the admin's approval.");if(u.status!=="active")throw new Error("Your request to join was not accepted. Please contact the admin.");return u}
+  function need(){const u=needIn();if(u.pass_code){if(!passOk(u))throw new Error("This demo pass has been switched off. Please ask the admin for a new link.");return u}if(!u.email_ok||(!u.phone_ok&&PHONE_REQ))throw new Error("Please verify your email and mobile number first.");if(u.status==="pending")throw new Error("Your request to join is waiting for the admin's approval.");if(u.status!=="active")throw new Error("Your request to join was not accepted. Please contact the admin.");return u}
   function needAdmin(){const u=need();if(!isAdmin())throw new Error("Admins only.");return u}
   const pub=u=>u&&({id:u.id,email:u.email,phone:u.phone||null,email_verified:!!u.email_ok,phone_verified:!!u.phone_ok,name:u.name,role:u.role,status:u.status,created_at:u.created_at,layout:u.layout,last_seen:u.last_seen||null,join_note:u.join_note||"",invite:u.invite||"",decided_at:u.decided_at||null,decided_by:u.decided_by||null,decision_note:u.decision_note||"",pass_code:u.pass_code||null});
   function rate(u){const hr=Date.now()-36e5;const n=db.contributions.filter(c=>c.user_id===u.id&&Date.parse(c.created_at)>hr).length;if(n>=(db.settings.rate.perHour||20)&&!isAdmin())throw new Error("You have sent many items in the last hour. Please try again later.")}
@@ -158,7 +163,7 @@ function Demo(){
       if(u&&!u.pw)throw new Error("This account signs in with a code. Choose Mobile code or Email code above.");
       if(!u||u.pw!==await sha(password))throw new Error("Email or password is not right.");if(!u.email_ok&&!u.pass_code){const e=new Error("Please confirm your email first: enter the code from the email we sent.");e.code="email_unconfirmed";throw e}if(u.status==="suspended")throw new Error("This account is paused. Please contact the admin.");
       db.session=u.id;u.last_seen=now();log(u.id,"sign-in",u.email);save();emit("auth",await this.session());return this.session()},
-    async signUp(email,password,name,code,phone,note){email=(email||"").trim().toLowerCase();code=(code||"").trim().toUpperCase();phone=normPhone(phone);
+    async signUp(email,password,name,code,phone,note){email=(email||"").trim().toLowerCase();code=(code||"").trim().toUpperCase();phone=optPhone(phone);
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error("Please enter a valid email address.");
       let inv=null;
       if(code){inv=db.invites.find(i=>i.code===code);
@@ -167,7 +172,7 @@ function Demo(){
       else if(!(await this.getSettings()).join.requests)throw new Error("Joining is by invite only right now. Please ask the admin for an invite code.");
       if(db.users.some(u=>u.email===email))throw new Error("An account with this email already exists. Please sign in.");
       if(password&&password.length<8)throw new Error("Please use at least 8 characters for the password, or leave it blank and sign in with codes.");
-      if(db.users.some(u=>u.phone===phone))throw new Error("This mobile number is already used by another member.");
+      if(phone&&db.users.some(u=>u.phone===phone))throw new Error("This mobile number is already used by another member.");
       const u={id:uid(),email,phone_pending:phone,email_ok:false,phone_ok:false,name:(name||"").trim().slice(0,80)||email.split("@")[0],role:inv?inv.role||"member":"member",status:inv?"active":"pending",
         join_note:(note||"").trim().slice(0,500),invite:inv?code:"",pw:password?await sha(password):null,created_at:now(),layout:null};
       db.users.push(u);if(inv){inv.used_by=u.id;inv.used_at=now()}const tk=uid();db.tokens=db.tokens||{};db.tokens[tk]=u.id;db.ecodes=db.ecodes||{};const ec=code6();db.ecodes[email]={code:ec,at:Date.now(),tries:0};
@@ -292,7 +297,7 @@ function Live(){
       return this._after(s)},
     async _after(s){if(s&&s.profile&&s.profile.status==="suspended"){await sb.auth.signOut();throw new Error("This account is paused. Please contact the admin.")}
       if(s)sb.from("profiles").update({last_seen:now()}).eq("id",s.user.id).then(()=>{});return s},
-    async signUp(email,password,name,code,phone,note){phone=normPhone(phone);code=(code||"").trim().toUpperCase();
+    async signUp(email,password,name,code,phone,note){phone=optPhone(phone);code=(code||"").trim().toUpperCase();
       /* no password chosen: a long random one nobody knows, and the member signs in with SMS or email codes */
       const pw=password||Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("")+"Aa1!";
       const d=ok(await sb.auth.signUp({email:email.trim(),password:pw,options:{data:{name:(name||"").trim(),invite:code,phone,join_note:(note||"").trim().slice(0,500)},emailRedirectTo:redirect()}}));return{needsConfirm:!d.session,pending:!code}},
@@ -359,7 +364,7 @@ function Live(){
 
 const impl=LIVE?Live():Demo();
 const api=Object.assign(impl,{KINDS,LEVELS,DEFAULT_SETTINGS,BASE,on,emit,score,streak,checkFile,scanText,pageKey,today,
-  normPhone,verified:verifiedOf,approved:approvedOf,COMMENT_LIMIT,DUE_MS,isOpenComment,isOverdue,isAdmin:p=>!!p&&(p.role==="admin"||p.role==="moderator"),isResolver:p=>!!p&&(p.role==="admin"||p.role==="moderator"||p.role==="resolver")});
+  normPhone,phoneRequired:()=>PHONE_REQ,verified:verifiedOf,approved:approvedOf,COMMENT_LIMIT,DUE_MS,isOpenComment,isOverdue,isAdmin:p=>!!p&&(p.role==="admin"||p.role==="moderator"),isResolver:p=>!!p&&(p.role==="admin"||p.role==="moderator"||p.role==="resolver")});
 /* GUEST: the daily tracker without an account. Everything stays on this device (localStorage "sp-my-v1").
    Same activity calls as the backends, so My Satsang and the home page card work for every visitor.
    When someone signs in, their device entries can be copied to the account with guestImport(). */
@@ -369,7 +374,7 @@ function gSave(g){try{localStorage.setItem(GKEY,JSON.stringify(g))}catch(e){}}
 const guestApi={mode:"guest",guest:true,
   async ready(){return this},
   async session(){const g=gLoad();return{guest:true,user:{id:"guest",email:""},profile:{name:g.name||"",role:"guest",layout:g.layout,created_at:null},verified:{email:true,phone:true}}},
-  async getSettings(){try{return await impl.getSettings()}catch(e){return JSON.parse(JSON.stringify(DEFAULT_SETTINGS))}},
+  async getSettings(){try{return phoneSet(await impl.getSettings())}catch(e){return JSON.parse(JSON.stringify(DEFAULT_SETTINGS))}},
   async saveProfile(p){const g=gLoad();if(p.name!=null)g.name=String(p.name).slice(0,80);if(p.layout)g.layout=p.layout;gSave(g);return(await this.session()).profile},
   async listMine(){return[]},
   async listActivities(from,to){return gLoad().acts.filter(a=>(!from||a.day>=from)&&(!to||a.day<=to))},
@@ -381,6 +386,7 @@ api.guest=()=>guestApi;
 /* the store for "my own" daily entries: the account when signed in and verified, otherwise this device */
 api.mine=async()=>{try{await api.whenReady();const s=await impl.session();if(s&&approvedOf(s))return impl}catch(e){}return guestApi};
 api.guestImport=async()=>{const g=gLoad();if(!g.acts.length)return 0;let n=0;for(const a of g.acts){try{await impl.addActivity({day:a.day,kind:a.kind,qty:a.qty,note:a.note});n++}catch(e){break}}if(n===g.acts.length){g.acts=[];gSave(g)}return n};
-let readyP=null;api.whenReady=()=>readyP||(readyP=impl.ready());
+let readyP=null;api.whenReady=()=>readyP||(readyP=impl.ready().then(async r=>{try{phoneSet(await impl.getSettings())}catch(e){}return r}));
+on("settings",phoneSet);
 window.SPC=api;
 })();
