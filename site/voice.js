@@ -46,6 +46,33 @@ const API={
   prefetch(text,lang,rate){if(API.cloud()&&text)audioFor(text,langOf({text,lang}),rate).catch(()=>{})}};
 window.SPVoice=API;
 
+/* ---------- making text sound natural before it is spoken ---------- */
+// Vachanamrut sections as satsangis say them
+const SEC_EN={"I":"Pratham","II":"Madhya","III":"Antya"};
+const SEC_GU=[[/ગ\.\s*પ્ર\.\s*(?=[૦-૯0-9])/g,"ગઢડા પ્રથમ "],[/ગ\.\s*મ\.\s*(?=[૦-૯0-9])/g,"ગઢડા મધ્ય "],[/ગ\.\s*અં\.\s*(?=[૦-૯0-9])/g,"ગઢડા અંત્ય "],
+  [/(^|\s)સા\.\s*(?=[૦-૯0-9])/g,"$1સારંગપુર "],[/(^|\s)કા\.\s*(?=[૦-૯0-9])/g,"$1કારિયાણી "],[/(^|\s)લો\.\s*(?=[૦-૯0-9])/g,"$1લોયા "],
+  [/(^|\s)પં\.\s*(?=[૦-૯0-9])/g,"$1પંચાળા "],[/(^|\s)વ\.\s*(?=[૦-૯0-9])/g,"$1વરતાલ "],[/(^|\s)અ\.\s*(?=[૦-૯0-9])/g,"$1અમદાવાદ "],[/(^|\s)જે\.\s*(?=[૦-૯0-9])/g,"$1જેતલપુર "]];
+// Gujarati words in English sentences, spelt the way they sound. Tune by ear once the voice is live (see supabase/README.md).
+const SAYAS=[["Vachanamrut","Vachanaamrut"],["Vachanamrit","Vachanaamrut"],["Shikshapatri","Shikshaa-patri"],["Swaminarayan","Swaami-naaraayan"],
+  ["Shriji Maharaj","Shreeji Mahaaraaj"],["Maharaj","Mahaaraaj"],["Gadhada","Gadh-daa"],["Akshardham","Akshar-dhaam"],["Gunatitanand","Gunaateetaanand"],
+  ["Muktanand","Muktaanand"],["Brahmanand","Brahmaanand"],["Premanand","Premaanand"],["Nishkulanand","Nishkulaanand"],["Ramanand","Raamaanand"],
+  ["Nilkanth","Neel-kanth"],["Chhapaiya","Chhapaiyaa"],["Ghanshyam","Ghan-shyaam"],["Gopinathji","Gopinaath-ji"],["Lakshminarayan","Lakshmi-naaraayan"],
+  ["Junagadh","Joonaa-gadh"],["Kalupur","Kaalupur"],["Vadtal","Vadtaal"],["Sarangpur","Saarangpur"],["Kariyani","Kaariyaani"],["Panchala","Panchaalaa"],
+  ["ekantik","ekaantik"],["satsangi","satsangee"],["paramhansa","param-hansa"],["murti","moorti"],["darshan","darshan"],["aarti","aarti"],
+  ["Ekadashi","Ekaadashi"],["Kaal Patrak","Kaal Patrak"],["Charanarvind","Charanaarvind"],["Vicharan","Vichaaran"],["Bhaktachintamani","Bhakta-chintaamani"]];
+const SAYRE=SAYAS.filter(([a,b])=>a!==b).map(([a,b])=>[new RegExp("\\b"+a.replace(/ /g,"\\s+")+"\\b","gi"),b]);
+function clean(text,lang){let t=String(text||"");
+  t=t.replace(/https?:\/\/\S+/g,"").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"")
+     .replace(/\s*[•·|→←↗⟶»«▶►✓✔︎]+\s*/g,", ").replace(/[⟦⟧〔〕]/g,"").replace(/\.{3,}|…/g,". ").replace(/\s*[–—]\s*/g,", ");
+  if(lang==="gu")SEC_GU.forEach(([re,s])=>t=t.replace(re,s));
+  if(lang==="en"){t=t.replace(/\bGadhada\s+(I{1,3})\s*[-–]\s*(\d+)/g,(m,r,n)=>`Gadhada ${SEC_EN[r]} ${n}`).replace(/\b(Sarangpur|Kariyani|Loya|Panchala|Vartal|Vadtal|Amdavad|Ahmedabad|Ashlali|Jetalpur)\s*[-–]\s*(\d+)/g,"$1 $2")
+     .replace(/\s&\s/g," and ");SAYRE.forEach(([re,s])=>t=t.replace(re,s))}
+  else t=t.replace(/\s&\s/g,lang==="gu"?" અને ":lang==="hi"?" और ":" & ");
+  return t.replace(/(,\s*){2,}/g,", ").replace(/^[\s,.;:]+/,"").replace(/\s+/g," ").trim()}
+// tone: calm for scripture and reading, lighter on the games page (a page can set window.SP_VOICE_STYLE)
+const styleOf=()=>window.SP_VOICE_STYLE||"calm";
+API.clean=clean;
+
 /* ---------- fetching Sonic audio (cached per text, language and speed) ---------- */
 const cache=new Map(),MAXC=60;
 function langOf(u){const l=(u.lang||(u.voice&&u.voice.lang)||document.documentElement.lang||"en").toLowerCase();
@@ -55,11 +82,12 @@ function langOf(u){const l=(u.lang||(u.voice&&u.voice.lang)||document.documentEl
 const speedOf=r=>Math.min(1.5,Math.max(.6,Math.round((+r||DEFAULT_RATE)*100)/100));
 function audioFor(text,lang,rate){
   const voice=engineInfo(API.engine()).voice||"default";
-  const k=voice+"|"+lang+"|"+speedOf(rate)+"|"+text;
+  text=clean(text,lang);const emotion=styleOf();
+  const k=voice+"|"+emotion+"|"+lang+"|"+speedOf(rate)+"|"+text;
   if(cache.has(k)){const p=cache.get(k);cache.delete(k);cache.set(k,p);return p}
   const p=config().then(()=>{const url=fnUrl();if(!url)throw new Error("no voice service");const c=cfg();
     return fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(c.supabaseAnonKey||""),"apikey":c.supabaseAnonKey||""},
-      body:JSON.stringify({text,lang,speed:speedOf(rate),voice})})})
+      body:JSON.stringify({text,lang,speed:speedOf(rate),voice,emotion})})})
     .then(r=>{if(!r.ok){const e=new Error("voice "+r.status);e.status=r.status;throw e}return r.blob()})
     .then(b=>{if(!b.size||!/audio/.test(b.type))throw new Error("no audio");return URL.createObjectURL(b)});
   p.catch(()=>cache.delete(k));
@@ -89,7 +117,9 @@ function native(u){try{N.speak.call(ss,u)}catch(e){}}
 function next(){if(S.cur)return;const u=S.q.shift();if(!u)return;S.cur=u;const my=u;
   const lang=langOf(u),rate=u.rate;
   audioFor(u.text,lang,rate).then(src=>{if(S.cur!==my)return;const a=el();
-    a.onended=()=>{if(S.cur!==my)return;S.cur=null;ev(my,"end",{elapsedTime:(a.currentTime||0)*1000});next()};
+    // a short breath after each sentence, like a person reading
+    a.onended=()=>{if(S.cur!==my)return;const gap=/[.!?।॥:]["'”’)]*\s*$/.test(my.text||"")?260:120;
+      setTimeout(()=>{if(S.cur!==my)return;S.cur=null;ev(my,"end",{elapsedTime:(a.currentTime||0)*1000});next()},gap)};
     a.onerror=()=>{if(S.cur!==my)return;fallback(my)};
     a.src=src;a.playbackRate=1;a.volume=Math.max(0,Math.min(1,u.volume==null?1:u.volume));
     const p=a.play();

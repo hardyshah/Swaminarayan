@@ -214,3 +214,8 @@ Cartesia bills by characters spoken. Set a spending limit in the Cartesia dashbo
 
 The voice menu offers Sonic 3.6 (default), Sonic 3.6 Indian male, Sonic 3.6 Indian female and the device's own voices. Visitors can switch from the voice menu in the Listen box or the Vachanamrut reader; more voices will be added to
 `ENGINES` in `site/voice.js`. To switch the site voice off entirely, set `voice: false` in `site/collab/config.js`.
+
+### Making the voice sound natural
+
+`site/voice.js` cleans each sentence before it is spoken. It removes emoji, links and arrows, reads Vachanamrut references the way satsangis say them (Gadhada III-39 becomes "Gadhada Antya 39", and ગ.પ્ર. ૧ becomes "ગઢડા પ્રથમ ૧"), and respells Gujarati names in English sentences (the `SAYAS` table) so they come out right. It also asks for a calm tone (`window.SP_VOICE_STYLE` changes it for one page) and leaves a short breath after each sentence.
+Tune `SAYAS` by ear once the voice is live. For finer control, make a pronunciation dictionary in the Cartesia playground (play.cartesia.ai/pronunciation) and set its ID as the secret `CARTESIA_PRONUNCIATION_DICT_ID`.
