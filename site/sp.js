@@ -206,7 +206,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* Copyright notice at the foot of every page (site/copyright.js). */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPCopyright)return;var s=document.createElement("script");s.src=new URL("copyright.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* One grouped navigation and one floating dock on every page (site/nav.js). */
-(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPNav)return;var s=document.createElement("script");s.src=new URL("nav.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
+(function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPNav)return;var s=document.createElement("script");s.src=new URL("nav.js?v=2",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* Visit counts without cookies (site/stats.js; off until its GoatCounter code is set). */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPStats)return;var s=document.createElement("script");s.src=new URL("stats.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* Self-playing walkthrough on every page (site/walk.js; film button in the tool dock, or SPWalk.start()). */
