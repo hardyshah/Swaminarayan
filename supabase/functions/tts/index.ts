@@ -20,7 +20,7 @@ const KREA = Deno.env.get("KREA_API_KEY") ?? "";
 // Krea Seed TTS 3.0 voices the site offers: a male and a female voice for USA, UK and Indian English and for Gujarati.
 // en = the accent code used for English text; say = extra delivery instruction. Pin another voice with a secret
 // such as KREA_VOICE_GU_M=<voice_id> after listening on voices.html.
-const KREA_VOICES: Record<string, { id: string; en: string; say?: string }> = {
+const KREA_VOICES: Record<string, { id: string; en: string; say?: string; style?: string }> = {
   "us-m": { id: "owen_en", en: "en" },
   "us-f": { id: "kayla_en", en: "en" },
   "uk-m": { id: "alistair_en", en: "en-GB" },
@@ -28,14 +28,21 @@ const KREA_VOICES: Record<string, { id: string; en: string; say?: string }> = {
   "in-m": { id: "dean_en", en: "en", say: "Speak English with a natural, warm Indian accent, like an educated Gujarati man." },
   "in-f": { id: "meera_gu", en: "en", say: "Speak English with a natural, warm Indian accent." },
   "gu-m": { id: "dean_en", en: "en", say: "Read as a native Gujarati man would, with natural Gujarati pronunciation." },
-  "gu-f": { id: "hetal_gu", en: "en", say: "Speak English with a natural Indian accent." },
+  // meera_gu with the expressive "katha" style: about twice the pitch movement of hetal_gu (11 vs 6 semitones), which sounded flat
+  "gu-f": { id: "meera_gu", en: "en", style: "katha" },
+};
+// delivery styles (voice_instruction). "katha" = expressive storytelling, so the voice is not flat.
+const STYLES: Record<string, string> = {
+  calm: "Calm, warm and unhurried, like reading scripture aloud to a family.",
+  katha: "Expressive katha storyteller reading to a family. Let the pitch rise and fall naturally through each sentence, give key words a little extra stress and loudness, soften at the end of sentences, take short breaths at commas and a fuller pause at full stops, rise on questions, and articulate every Gujarati syllable clearly. Warm and devotional, never flat or robotic.",
+  katha2: "Lively, engaging narrator with rich intonation: clear ups and downs in pitch, varied loudness, slight slowing on important phrases, natural pauses at commas and full stops, crisp articulation. Warm, devotional and alive, like a sant giving katha.",
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function krea(choice: string, text: string, lang: string, speed: number, calm: boolean): Promise<Response> {
+async function krea(choice: string, text: string, lang: string, speed: number, style: string): Promise<Response> {
   const v = KREA_VOICES[choice];
   const id = Deno.env.get("KREA_VOICE_" + choice.replace("-", "_").toUpperCase()) ?? v.id;
   const code = lang === "en" ? v.en : lang;
-  const say = [v.say, calm ? "Calm, warm and unhurried, like reading scripture aloud to a family." : ""].filter(Boolean).join(" ");
+  const say = [v.say, STYLES[v.style ?? style] ?? ""].filter(Boolean).join(" ");
   const h = { "Authorization": `Bearer ${KREA}`, "Content-Type": "application/json" };
   const r = await fetch("https://api.krea.ai/generate/audio/bytedance/seed-tts-3.0", {
     method: "POST", headers: h,
@@ -124,7 +131,7 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
   if (limited(ip)) return Response.json({ error: "too many" }, { status: 429, headers: cors });
 
-  let body: { text?: string; lang?: string; speed?: number; voice?: string; emotion?: string };
+  let body: { text?: string; lang?: string; speed?: number; voice?: string; emotion?: string; style?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad request" }, { status: 400, headers: cors }); }
   const text = String(body.text ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
   if (!text) return Response.json({ error: "no text" }, { status: 400, headers: cors });
@@ -140,7 +147,9 @@ Deno.serve(async (req) => {
     if (!Object.hasOwn(KREA_VOICES, k)) return Response.json({ error: "unknown voice" }, { status: 400, headers: cors });
     if (!KREA) return Response.json({ error: "voice not set up" }, { status: 503, headers: cors });
     try {
-      const a = await krea(k, text, lang, speed, emotion === "calm" || emotion === "peaceful" || emotion === "serene");
+      const st = Object.hasOwn(STYLES, String(body.style)) ? String(body.style)
+        : (emotion === "calm" || emotion === "peaceful" || emotion === "serene") ? "calm" : "";
+      const a = await krea(k, text, lang, speed, st);
       if (!a.ok) throw new Error(`krea audio ${a.status}`);
       return new Response(a.body, {
         headers: { ...cors, "Content-Type": /^audio\//.test(a.headers.get("content-type") ?? "") ? a.headers.get("content-type")! : "audio/mpeg", "Cache-Control": "public, max-age=604800" },

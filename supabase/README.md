@@ -205,7 +205,7 @@ The site's read-aloud uses eight Krea Seed TTS 3.0 voices: a female and a male v
 3. The function `tts` is already deployed. Once the secret is saved, the voices start working.
 
 The voices are set in `KREA_VOICES` in [`functions/tts/index.ts`](functions/tts/index.ts). After listening, you can pin a different Krea voice for any slot with a secret such as `KREA_VOICE_GU_M=<voice_id>`.
-Krea has only female Gujarati voices (`hetal_gu`, `meera_gu`). The Gujarati male and Indian English male slots use an English male voice with an instruction to sound Indian, so check those two by ear first.
+Krea has only female Gujarati voices (`hetal_gu`, `meera_gu`). Gujarati female uses `meera_gu` with the expressive `katha` style, because `hetal_gu` sounded flat. A request may also ask for `style: calm | katha | katha2`. The Gujarati male and Indian English male slots use an English male voice with an instruction to sound Indian, so check those two by ear first.
 
 ## Older option: Cartesia Sonic 3.6
 
