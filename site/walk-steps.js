@@ -72,6 +72,9 @@ const DOCK27=[
   tx:"Aa opens text size, sepia or darshan reading mode, high contrast and pause motion. Your choice is kept for next time.",
   act:async W=>{await W.tap(r27A);await W.sleep(500);const p=$("#r27-panel");if(p&&W.vis(p))W.ring(p)},
   after:async W=>{close27()},leave:()=>close27()}];
+DOCK27.push({sel:".sp-lb",gu:"ભાષા · અવાજ · રંગ",en:"Language, sound and colours",hold:5200,
+  tx:"These round buttons on the right switch the page language (Gujarati with English, Gujarati only, English only), turn sound on or off, and choose a colour theme.",
+  act:async W=>{await W.show(".sp-lb");W.ring(".sp-lb")}});
 function stop27(){const b=$(r27L);if(b&&b.getAttribute("aria-pressed")==="true")b.click()}
 function close27(){const b=$(r27A);if(b&&b.getAttribute("aria-expanded")==="true")b.click()}
 function closeCmd(){if(window.SPRD3&&SPRD3.close)try{SPRD3.close()}catch(e){}const c=$(".rd-cmd");if(c)c.remove()}
@@ -290,6 +293,37 @@ P["murti-3d/"]={name:"Murti 3D",steps:W=>[
  {sel:'[data-m="ghanshyam"]',gu:"મૂર્તિ",en:"Choose a murti",hold:4200,tx:"Choose a murti: Gopinathji Maharaj of Gadhada, Ghanshyam Maharaj of Rangmahol, Harikrishna Maharaj of Vadtal. Drag the model to turn it.",
   act:async W=>{await W.tap('[data-m="ghanshyam"]');await W.sleep(2500);await W.tap('[data-m="gopinathji"]')}},
  ...sections(W,[],4)]};
+
+/* claude.ai Dinacharya book (SP_WALK_PAGE="dinacharya"): pages are #pN */
+const dGo=async(W,n)=>{const b=$(`main.book [data-go="${n}"]`);if(b){await W.tap(b);await W.sleep(700)}else{location.hash="p"+n;await W.sleep(700)}};
+const dYear=y=>[...document.querySelectorAll("main.book .ycell")].find(b=>b.innerText.includes(String(y)));
+P["dinacharya"]={name:"Dinacharya · દિનચર્યા",
+ save:()=>location.hash,restore:async s=>{if(location.hash!==(s||"")){if(s)location.hash=s;else{const h=$("#home");if(h)h.click();else location.hash=""}}scrollTo(0,0)},
+ steps:W=>[
+ {sel:"main.book",gu:"દિનચર્યા ગ્રંથ",en:"A book of his life, day by day",hold:5200,
+  tx:"Every recorded day of Shriji Maharaj's life, from his birth in Chhapaiya in 1781 to Gadhada in 1830, one page per day, with the tithi first.",
+  act:async W=>{const h=$("#home");if(h)await W.tap(h);await W.sleep(500);await W.top()}},
+ {sel:'main.book [data-go="1"]',gu:"અનુક્રમણિકા",en:"The contents",hold:5000,
+  tx:"Open the contents: one box per samvat year, with his age and how many days are recorded that year.",
+  act:async W=>{await dGo(W,1);await W.show("main.book .ycell")}},
+ {sel:"main.book .ycell",gu:"એક વર્ષ",en:"Open a year",hold:5600,
+  tx:"Each year opens with a summary page: what happened that year, its pictures, and a list of every recorded day. Here, 1826, the year of the Shikshapatri.",
+  act:async W=>{const c=dYear(1826)||$("main.book .ycell");if(c){await W.show(c);await W.tap(c);await W.sleep(800)}await W.top()}},
+ {sel:"main.book [data-go] .dt",gu:"એક દિવસ",en:"Open a day",hold:6400,
+  tx:"Tap a day to read it: tithi, samvat and weekday, his age, the place, what he did through the day, and the source, such as the Vachanamrut of that day.",
+  act:async W=>{const d=$("main.book [data-go] .dt");if(d){await W.show(d);await W.tap(d.closest("[data-go]"));await W.sleep(800)}await W.top()}},
+ {sel:"#next",gu:"આગળ · પાછળ",en:"Turn the pages",hold:3800,
+  tx:"Next and Prev turn one page at a time. On a computer the arrow keys do the same.",
+  act:async W=>{await W.tap("#next");await W.sleep(1400);await W.tap("#prev")}},
+ {sel:"#year",gu:"વર્ષ પસંદ કરો",en:"Go to a year",hold:4200,
+  tx:"Year jumps straight to any samvat year of his life.",
+  act:async W=>{await W.pick("#year","1805");await W.sleep(1200);const s=$("#year");if(s)s.value=""}},
+ {sel:"#jump",gu:"તારીખ",en:"Go to a date",hold:4600,
+  tx:"Or choose a date: the book opens at that day, or at the nearest recorded day.",
+  act:async W=>{const j=$("#jump");if(!j)return;await W.tapEl(j,{noclick:1});j.value="1830-06-01";j.dispatchEvent(new Event("input",{bubbles:true}));j.dispatchEvent(new Event("change",{bubbles:true}));await W.sleep(900);j.value=""}},
+ {sel:"#home",gu:"શરૂઆત",en:"Back to the cover",hold:3200,
+  tx:"The title at the top left always brings you back to the cover.",
+  act:async W=>{await W.tap("#home");await W.sleep(500);await W.top()}}]};
 
 P["learn.html"]={name:"Learn · શીખો",steps:W=>[...sections(W,[],6)]};
 P["start.html"]={name:"Start here · શરૂઆત",steps:W=>[...sections(W,[],6)]};
