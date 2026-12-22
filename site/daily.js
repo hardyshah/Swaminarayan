@@ -140,7 +140,7 @@ function maybePeek(){if(get("sp-daily-seen","")===TODAY||get("sp-daily-open","")
   peek=document.createElement("div");peek.className="spd-peek sp-lang-keep";peek.innerHTML=`<b>${T("Today in "+(it?it.y:"history"),"આજના દિવસે",true)}</b><br>${esc(line.length>120?line.slice(0,118)+"…":line)}`;
   peek.addEventListener("click",()=>toggle(true));document.body.appendChild(peek);setTimeout(peekOff,9000)}
 paintBtn();
-new MutationObserver(()=>{paintBtn();if(!pan.hidden)paint()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-sp-lang"]});
+let lastLang=lang();new MutationObserver(()=>{const l=lang();if(l===lastLang)return;lastLang=l;paintBtn();if(!pan.hidden)paint()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-sp-lang"]});
 const j=u=>fetch(ROOT+u).then(r=>r.ok?r.json():null).catch(()=>null);
 j("data/play/facts.json").then(d=>{F=d;if(!F)return;if(!pan.hidden)paint();setTimeout(maybePeek,2500)});
 j("data/play/utsav.json").then(d=>{U=d;if(!pan.hidden)paint()});

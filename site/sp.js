@@ -101,7 +101,7 @@ function applyPairs(el){// an element holding a short Gujarati label and its sho
   if(lg>140||ll>160||ll>lg*4+24||lg>ll*4+24)return;
   const drop=L.mode==="gu"?"l":"g";kids.forEach((n,i)=>{if(ks[i]!==drop)return;if(n.nodeType===1)hide(n);else setText(n,"")})}
 function applyLang(root){if(L.busy)return;L.busy=true;
-  try{document.documentElement.setAttribute("data-sp-lang",L.mode);document.documentElement.lang=L.mode==="en"?"en":"gu";
+  try{const de=document.documentElement,lg=L.mode==="en"?"en":"gu";if(de.getAttribute("data-sp-lang")!==L.mode)de.setAttribute("data-sp-lang",L.mode);if(de.lang!==lg)de.lang=lg; // set only on change: observers (Fact of the day) repaint on every write
     if(root===document.body){L.hidden.forEach(el=>el.classList.remove("sp-lh"));L.hidden.clear()}
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
     const texts=[];while(w.nextNode())texts.push(w.currentNode);
@@ -201,7 +201,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPBooks)return;var s=document.createElement("script");s.src=new URL("books.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* floating "Fact of the day" (site/daily.js) on every page that loads this file */
 (function(){try{const me=document.currentScript&&document.currentScript.src;if(!me||window.SP_NO_DAILY)return;
-  const s=document.createElement("script");s.src=new URL("daily.js?v=1",me).href;s.defer=true;
+  const s=document.createElement("script");s.src=new URL("daily.js?v=2",me).href;s.defer=true;
   (document.body?Promise.resolve():new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}))).then(()=>document.head.appendChild(s))}catch(e){}})();
 /* One grouped navigation and one floating dock on every page (site/nav.js). */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPNav)return;var s=document.createElement("script");s.src=new URL("nav.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
