@@ -23,6 +23,7 @@ const I={
  listen:'<path d="M3 13.5v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/>',
  lang:'<path d="M4 5h9M8.5 3v2M6 5c.6 3.6 3 6.4 6 8"/><path d="M11 5c-.8 4-3.6 7.2-7 9"/><path d="m13 21 4-10 4 10M14.4 17.5h5.2"/>',
  sound:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path class="wv" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="wv" d="M18.2 7a7 7 0 0 1 0 10"/>',
+ themes:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/>',
  display:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',
  play:'<path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.4-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8z"/>',
  pause:'<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>',
@@ -64,7 +65,7 @@ const svg=(n,cls)=>`<svg class="rd-i${cls?" "+cls:""}" viewBox="0 0 24 24" aria-
 
 /* ---------------- interface words in English, Gujarati and Hindi ---------------- */
 const W={
- search:["Search","શોધો","खोजें"],listen:["Listen","સાંભળો","सुनें"],lang:["Language","ભાષા","भाषा"],sound:["Sound","ધ્વનિ","ध्वनि"],display:["Display","દેખાવ","प्रदर्शन"],
+ search:["Search","શોધો","खोजें"],listen:["Listen","સાંભળો","सुनें"],lang:["Language","ભાષા","भाषा"],sound:["Sound","ધ્વનિ","ध्वनि"],display:["Display","દેખાવ","प्रदर्शन"],themes:["Themes","રંગ થીમ","थीम"],
  cmdPh:["Search Vachanamrut, kirtans, words, pages or a date…","વચનામૃત, કીર્તન, શબ્દ, પાનું કે તારીખ શોધો…","वचनामृत, कीर्तन, शब्द, पृष्ठ या तिथि खोजें…"],
  recent:["Continue","ફરી ચાલુ કરો","जारी रखें"],pages:["Pages","પાનાં","पृष्ठ"],vach:["Vachanamrut","વચનામૃત","वचनामृत"],kirtan:["Kirtans","કીર્તનો","कीर्तन"],
  words:["Words in the Vachanamrut","વચનામૃતના શબ્દો","वचनामृत के शब्द"],books:["Books","પુસ્તકો","पुस्तकें"],date:["Date","તારીખ","तिथि"],onPage:["On this page","આ પાને","इस पृष्ठ पर"],
@@ -157,22 +158,24 @@ function applyHindi(){
 function setUi(v){S.ui=v;put("rd-ui",v||null);if(v==="hi")setSpLang("en");apply();applyHindi();relabel()}
 
 /* ---------------- the dock ---------------- */
-const ACTS=[["search","search"],["listen","listen"],["lang","lang"],["sound","sound"],["display","display"]];
+const ACTS=[["search","search"],["listen","listen"],["lang","lang"],["sound","sound"],["themes","themes"],["display","display"]];
+let VIEW="display";// which half of the theme menu a dock button opened: "themes" (the gallery) or "display" (seeing and reading)
 function buildDock(){
   dock=document.createElement("div");dock.className="rd-dock rd-glass";dock.setAttribute("role","toolbar");dock.setAttribute("aria-label","Site controls");
-  dock.innerHTML=ACTS.map(([a,ic],i)=>`${i===2?'<span class="rd-sep" aria-hidden="true"></span>':""}<button type="button" data-act="${a}">${svg(ic)}${a==="lang"?'<span class="rd-badge" aria-hidden="true"></span>':""}</button>`).join("");
+  dock.innerHTML=ACTS.map(([a,ic],i)=>`${i===2?'<span class="rd-sep" aria-hidden="true"></span>':""}<button type="button" data-act="${a}">${svg(ic)}${a==="lang"?'<span class="rd-badge" aria-hidden="true"></span>':""}${a==="themes"?'<span class="rd-sw3" aria-hidden="true"></span>':""}</button>`).join("");
   document.body.appendChild(dock);
   if(!document.querySelector(".sp-sb"))dock.querySelector('[data-act="sound"]').hidden=true;
   let wasOpen=false;
-  addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest('.rd-dock [data-act="display"]'))wasOpen=!!document.querySelector(".sp-tm")},true);
+  addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest('.rd-dock [data-act="display"],.rd-dock [data-act="themes"]');if(t){const m=document.querySelector(".sp-tm");wasOpen=!!m&&(m.dataset.rdView||"display")===t.dataset.act}},true);
   dock.addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act;
     if(a==="search")openCmd();
     else if(a==="listen")toggleSay();
     else if(a==="lang"){const order=["both","gu","en","hi"];const cur=S.ui==="hi"?"hi":langMode();const nx=order[(order.indexOf(cur)+1)%4];
       if(nx==="hi")setUi("hi");else{if(S.ui==="hi")setUi("");setSpLang(nx)}paintDock();relabel()}
     else if(a==="sound"){clickHidden(".sp-sb");setTimeout(paintDock,30)}
-    else if(a==="display"){if(wasOpen&&!document.querySelector(".sp-tm")){wasOpen=false;paintDock();return}
-      if(document.querySelector(".sp-tm")){document.querySelector(".sp-tm").remove()}else clickHidden(".sp-tb");setTimeout(paintDock,30)}});
+    else if(a==="display"||a==="themes"){const m=document.querySelector(".sp-tm");
+      if(wasOpen){wasOpen=false;if(m)m.remove();setTimeout(paintDock,30);return}
+      VIEW=a;if(m){setView(m)}else clickHidden(".sp-tb");setTimeout(paintDock,30)}});
   relabel();paintDock();
   // keep the dock in step with the menu (opened, closed with Esc) and give focus back to it
   new MutationObserver(ms=>{let gone=false;for(const m of ms){m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains("sp-tm"))gone=true})}
@@ -180,10 +183,13 @@ function buildDock(){
   const sb=document.querySelector(".sp-sb");if(sb)new MutationObserver(paintDock).observe(sb,{attributes:true,attributeFilter:["aria-pressed"]});
   new MutationObserver(()=>{paintDock();relabel()}).observe(R,{attributes:true,attributeFilter:["data-sp-lang"]});
 }
+function setView(m){m.dataset.rdView=VIEW;m.setAttribute("aria-label",t1(VIEW));m.scrollTop=0;
+  if(VIEW==="themes")requestAnimationFrame(()=>{const c=m.querySelector('.g-grid>button[aria-checked="true"]');if(c&&c.offsetParent){c.scrollIntoView({block:"nearest"});c.focus({preventScroll:true})}})}
 function relabel(){if(!dock)return;dock.querySelectorAll("button[data-act]").forEach(b=>{const k=b.dataset.act;const lbl=t1(k)+(k==="search"?" (Ctrl+K)":"");b.setAttribute("aria-label",lbl);b.dataset.tip=lbl})}
 function paintDock(){if(!dock)return;
   const sb=document.querySelector(".sp-sb");const snd=dock.querySelector('[data-act="sound"]');if(sb)snd.setAttribute("aria-pressed",sb.getAttribute("aria-pressed")==="true");
-  dock.querySelector('[data-act="display"]').setAttribute("aria-expanded",!!document.querySelector(".sp-tm"));
+  const tm=document.querySelector(".sp-tm"),vw=tm&&(tm.dataset.rdView||"display");
+  dock.querySelector('[data-act="display"]').setAttribute("aria-expanded",vw==="display");dock.querySelector('[data-act="themes"]').setAttribute("aria-expanded",vw==="themes");
   dock.querySelector('[data-act="listen"]').setAttribute("aria-pressed",!!(SAY.on));
   const badge=dock.querySelector(".rd-badge");badge.textContent=S.ui==="hi"?"हि":{both:"ગુ+En",gu:"ગુ",en:"EN"}[langMode()]||"ગુ+En"}
 
@@ -208,6 +214,7 @@ function paintPanel(){const g=document.querySelector(".sp-tm .rd-grp");if(!g)ret
 function setSize(v){S.size=Math.min(1.6,Math.max(.9,Math.round(v*20)/20));put("rd-size",S.size===1?null:String(S.size));apply()}
 function setRead(v){S.read=v;put("rd-read",v==="normal"?null:v);apply();
   if(v==="darshan"&&R.hasAttribute("data-rd-nomedia"))toast(t1("noMedia"))}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList.contains("sp-tm")){setView(n);setTimeout(()=>setView(n),60)}}}).observe(document.documentElement,{childList:true,subtree:true});
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!n.classList.contains("sp-tm")||n.querySelector(".rd-grp"))continue;
   const g=document.createElement("div");g.className="grp rd-grp sp-lang-keep";g.innerHTML=panelHtml();n.insertBefore(g,n.firstChild);
   // order: Rangdock3 themes, light or dark, seeing and reading, then language, sound and the other theme groups
@@ -291,7 +298,8 @@ function search(q){
   const A=actions().filter(a=>hit(norm(a.b+" "+a.s)));if(A.length)out.push({g:t("actions"),list:A});
   return out}
 function actions(){return[
-  {ic:"display",b:t1("openTheme"),s:t1("display"),run:()=>{closeCmd();setTimeout(()=>clickHidden(".sp-tb"),60)}},
+  {ic:"display",b:t1("openTheme"),s:t1("display"),run:()=>{closeCmd();VIEW="display";setTimeout(()=>clickHidden(".sp-tb"),60)}},
+  {ic:"themes",b:t1("themes"),s:t1("themes"),run:()=>{closeCmd();VIEW="themes";setTimeout(()=>clickHidden(".sp-tb"),60)}},
   {ic:"contrast",b:t1("contrast"),s:R.getAttribute("data-rd-hc")==="1"?"on":"off",run:()=>{S.contrast=R.getAttribute("data-rd-hc")==="1"?(HCQ.matches?"off":"auto"):"more";put("rd-contrast",S.contrast==="auto"?null:S.contrast);apply();closeCmd()}},
   {ic:"sepia",b:t1("sepia"),s:t1("read"),run:()=>{setRead(S.read==="sepia"?"normal":"sepia");closeCmd()}},
   {ic:"diya",b:t1("darshan"),s:t1("read"),run:()=>{setRead(S.read==="darshan"?"normal":"darshan");closeCmd()}},
@@ -425,11 +433,11 @@ function entrance(){// header and navigation settle in once per visit, with GSAP
   let n=0;const w=setInterval(()=>{if(window.gsap||++n>20){clearInterval(w);go()}},100)}
 
 /* ---------------- start ---------------- */
-function gallery(){if(window.SPGallery||!BASE||document.getElementById("rd3-gallery"))return;const g=document.createElement("script");g.id="rd3-gallery";g.src=BASE+"rd3-gallery.js?v=1";g.defer=true;document.head.appendChild(g)}
+function gallery(){if(window.SPGallery||!BASE||document.getElementById("rd3-gallery"))return;const g=document.createElement("script");g.id="rd3-gallery";g.src=BASE+"rd3-gallery.js?v=2";g.defer=true;document.head.appendChild(g)}
 function start(){buildDock();gallery();watchA11y();ripples();spotlight();entrance();if(S.ui==="hi")applyHindi();
   contStrip();restoreJump();
   const main=document.querySelector("main");if(main&&FULL){let ct=null;new MutationObserver(()=>{clearTimeout(ct);ct=setTimeout(contStrip,250)}).observe(main,{childList:true})}
   addEventListener("hashchange",()=>setTimeout(contStrip,300));apply()}
-window.SPRD3={open:openCmd,close:closeCmd,say:toggleSay,set(k,v){if(k==="size")setSize(v);else if(k==="read")setRead(v);else if(k==="motion")setMotion(v==="paused");else if(k==="ui")setUi(v);else if(k==="contrast"){S.contrast=v;put("rd-contrast",v==="auto"?null:v);apply()}},state:S,icons:I,svg,toast};
+window.SPRD3={open:openCmd,close:closeCmd,say:toggleSay,set(k,v){if(k==="size")setSize(v);else if(k==="read")setRead(v);else if(k==="motion")setMotion(v==="paused");else if(k==="ui")setUi(v);else if(k==="contrast"){S.contrast=v;put("rd-contrast",v==="auto"?null:v);apply()}},state:S,icons:I,svg,toast,themes(){VIEW="themes";const m=document.querySelector(".sp-tm");if(m)setView(m);else clickHidden(".sp-tb")}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
