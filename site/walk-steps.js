@@ -17,7 +17,7 @@ const WELCOME=name=>({gu:"જય સ્વામિનારાયણ!",en:"Welc
 
 /* ---------- any page: one step per section heading ---------- */
 function sections(W,skip,max){const out=[];let k=0;
-  const hs=$$("main h2, h2").filter((h,j,a)=>a.indexOf(h)===j&&W.vis(h)&&!h.closest(".rd-dock,.rd-cmd,.sp-tm,.porto-pan,.vw-card,nav,footer,[hidden]")&&!(skip||[]).some(s=>h.closest(s)));
+  const hs=$$("main h2, h2").filter((h,j,a)=>a.indexOf(h)===j&&W.vis(h)&&!h.closest(".rd-dock,.r27-dock,.r27-panel,.rd-cmd,.sp-tm,.porto-pan,.vw-card,nav,footer,[hidden]")&&!(skip||[]).some(s=>h.closest(s)));
   for(const h of hs){if(out.length>=(max||8))break;const id="s"+(k++);h.setAttribute("data-vw-s",id);
     const lines=(h.innerText||"").split("\n").map(x=>x.trim()).filter(Boolean);
     let gu=(lines[0]||txt(h)).replace(/^\d+\s+/,""),en=lines.slice(1).join(" ")||"";if(/^\d+$/.test((lines[0]||"").trim())){gu=lines[1]||gu;en=lines.slice(2).join(" ")}
@@ -25,6 +25,7 @@ function sections(W,skip,max){const out=[];let k=0;
     let p=null;for(let e=h.nextElementSibling,n=0;e&&n<4;e=e.nextElementSibling,n++){if(/^H[12]$/.test(e.tagName))break;const q=e.matches("p")?e:e.querySelector("p");if(q&&txt(q).length>25){p=q;break}}
     if(!p){const box=h.closest("section,article");if(box){const q=[...box.querySelectorAll("p")].find(x=>txt(x).length>25);if(q)p=q}}
     const tx=p?cut(txt(p),230):`This part of the page: ${en||gu}.`;
+    const G=/[\u0A80-\u0AFF]/;if(en&&!G.test(gu)&&G.test(en)){const t=gu;gu=en;en=t}else if(!en&&!G.test(gu)){en=gu;gu="આ વિભાગ"}
     gu=gu.replace(/[\s·|:–-]+$/,"");en=en.replace(/^[\s·|:–-]+|[\s·|:–-]+$/g,"");
     out.push({sel:`[data-vw-s="${id}"]`,gu:cut(gu,48),en:cut(en||"This section",60),tx,hold:Math.min(7000,2600+tx.length*18),
       act:async W=>{const box=h.closest("section,article")||h;await W.show(box.getBoundingClientRect().height<innerHeight*.9?box:h);W.ring(h)}})}
@@ -57,13 +58,29 @@ const DOCK=[
   act:async W=>{more(false);if(!W.vis(".porto-fab"))return;await W.tap(".porto-fab");await W.sleep(400);const p=$(".porto-pan");if(p&&W.vis(p))W.ring(p)},
   after:async W=>{closePorto()},leave:()=>closePorto()}
 ];
+/* claude.ai pages carry the rd27 dock (Listen + Aa) instead: window.SP_WALK_DOCK=".r27-dock" */
+const R27=()=>/r27/.test(window.SP_WALK_DOCK||"");
+const r27L='.r27-dock button[aria-pressed]',r27A='.r27-dock button[aria-controls="r27-panel"]';
+const DOCK27=[
+ {sel:".r27-dock",gu:"વાંચન સાધનો",en:"Reading tools",hold:4000,
+  tx:"These buttons at the bottom left are on every page: read aloud, and text size with reading modes. Watch each one.",
+  act:async W=>{await W.show(".r27-dock")}},
+ {sel:r27L,gu:"સાંભળો",en:"Read the page aloud",hold:5200,
+  tx:"Listen reads this page aloud, part by part. Press it again to stop.",
+  act:async W=>{await W.tap(r27L)},after:async W=>{stop27()},leave:()=>stop27()},
+ {sel:r27A,gu:"જોવું અને વાંચવું",en:"Seeing and reading",hold:5600,
+  tx:"Aa opens text size, sepia or darshan reading mode, high contrast and pause motion. Your choice is kept for next time.",
+  act:async W=>{await W.tap(r27A);await W.sleep(500);const p=$("#r27-panel");if(p&&W.vis(p))W.ring(p)},
+  after:async W=>{close27()},leave:()=>close27()}];
+function stop27(){const b=$(r27L);if(b&&b.getAttribute("aria-pressed")==="true")b.click()}
+function close27(){const b=$(r27A);if(b&&b.getAttribute("aria-expanded")==="true")b.click()}
 function closeCmd(){if(window.SPRD3&&SPRD3.close)try{SPRD3.close()}catch(e){}const c=$(".rd-cmd");if(c)c.remove()}
 function stopListen(){const b=$(dk("listen"));if(b&&b.getAttribute("aria-pressed")==="true")b.click()}
 function closeDisplay(){const b=$(dk("display"));if($(".sp-tm")){if(b&&b.getAttribute("aria-expanded")==="true")b.click();else $(".sp-tm").remove()}}
 function closePorto(){if(window.PORTO&&PORTO.close)try{PORTO.close()}catch(e){}}
 const langNow=()=>{let ui="";try{ui=localStorage.getItem("rd-ui")||""}catch(e){}return (document.documentElement.getAttribute("data-sp-lang")||"both")+"|"+ui};
 function dockSave(){return {lang:langNow(),more:document.documentElement.classList.contains("spg-more")}}
-function dockRestore(s){closeCmd();stopListen();closeDisplay();closePorto();
+function dockRestore(s){if(R27()){stop27();close27();return}closeCmd();stopListen();closeDisplay();closePorto();
   if(s){for(let k=0;k<4&&langNow()!==s.lang;k++){const b=$(dk("lang"));if(!b)break;b.click()}
     document.documentElement.classList.toggle("spg-more",!!s.more)}}
 
@@ -277,13 +294,14 @@ P["murti-3d/"]={name:"Murti 3D",steps:W=>[
 P["learn.html"]={name:"Learn · શીખો",steps:W=>[...sections(W,[],6)]};
 P["start.html"]={name:"Start here · શરૂઆત",steps:W=>[...sections(W,[],6)]};
 
-function forPage(key,W){const d=P[key]||P[key.replace(/index\.html$/,"")]||{};
+function forPage(key,W){key=window.SP_WALK_PAGE!=null?window.SP_WALK_PAGE:key;const d=P[key]||P[key.replace(/index\.html$/,"")]||{};
   const name=d.name||(document.title||"This page").split(/\s[·|–—-]\s/)[0].trim();
   let own=[];try{own=d.steps?d.steps(W):sections(W,[],8)}catch(e){console.warn(e);own=sections(W,[],8)}
-  const end={sel:".rd-dock .vw-dock",gu:"બસ, આટલું જ!",en:"That is this page",end:true,
+  const D=R27()?".r27-dock":".rd-dock";
+  const end={sel:D+" .vw-dock",gu:"બસ, આટલું જ!",en:"That is this page",end:true,
     tx:"Now try it yourself. Watch this walkthrough again any time with the film button in the tool dock, on every page. Jay Swaminarayan!",
-    act:async W=>{await W.restore();await W.top();more(true);await W.sleep(200);await W.show(".rd-dock .vw-dock")}};
-  const steps=[WELCOME(name),...own,...DOCK.filter(s=>!s.sel||$(s.sel)),end];
+    act:async W=>{await W.restore();await W.top();more(true);await W.sleep(200);await W.show(D+" .vw-dock")}};
+  const steps=[WELCOME(name),...own,...(R27()?DOCK27:DOCK).filter(s=>!s.sel||$(s.sel)),end];
   return {name,steps,save:d.save,restore:async(s,W)=>{if(d.restore)await d.restore(s,W);else scrollTo(0,0)},halt:d.halt}}
 
 window.SPWalkSteps={forPage,dockSave,dockRestore,pages:P};

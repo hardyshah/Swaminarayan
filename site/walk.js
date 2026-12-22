@@ -169,13 +169,13 @@ function teardown(){cancelAnimationFrame(raf);[ring,ptr,card].forEach(n=>n&&n.re
 /* the steps file is loaded only when a walkthrough starts */
 let stepsP=null;
 function loadSteps(){if(window.SPWalkSteps)return Promise.resolve(window.SPWalkSteps);
-  if(!stepsP)stepsP=new Promise((res,rej)=>{const s=document.createElement("script");s.src=ROOT+"site/walk-steps.js?v=1";s.onload=()=>window.SPWalkSteps?res(window.SPWalkSteps):rej(new Error("no steps"));s.onerror=()=>{stepsP=null;rej(new Error("steps file did not load"))};document.head.appendChild(s)});
+  if(!stepsP)stepsP=window.SPWalkSteps?Promise.resolve(window.SPWalkSteps):new Promise((res,rej)=>{const s=document.createElement("script");s.src=ROOT+"site/walk-steps.js?v=1";s.onload=()=>window.SPWalkSteps?res(window.SPWalkSteps):rej(new Error("no steps"));s.onerror=()=>{stepsP=null;rej(new Error("steps file did not load"))};document.head.appendChild(s)});
   return stepsP}
 
 async function start(at){if(on){jump(at||0);return}
   const t=document.querySelector(".spt-card .spt-x");if(t)t.click(); // the site tour gives way
   let L;try{L=await loadSteps()}catch(e){console.warn(e);return}
-  PAGE=L.forPage(here(),W);S=PAGE.steps;if(!S.length)return;
+  PAGE=L.forPage(window.SP_WALK_PAGE!=null?window.SP_WALK_PAGE:here(),W);S=PAGE.steps;if(!S.length)return;
   on=true;paused=false;i=Math.max(0,Math.min(S.length-1,at||0));
   saved={page:PAGE.save?PAGE.save(W):null,dock:L.dockSave?L.dockSave(W):null};build();loop()}
 function stop(){if(!on)return;gen++;try{speechSynthesis.cancel()}catch(e){}cleanStep(S[i]);on=false;
@@ -186,13 +186,18 @@ function stop(){if(!on)return;gen++;try{speechSynthesis.cancel()}catch(e){}clean
 const FILM='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg>';
 const LBL="Walkthrough · જુઓ કેમ વાપરવું";
 /* in the floating tool dock (site/rd3.js builds it; no data-act, so the dock's own code leaves this button alone) */
-function addDock(n){const dock=document.querySelector(".rd-dock");
-  if(!dock){if(n<60)setTimeout(()=>addDock(n+1),200);return}
+const DOCKSEL=()=>window.SP_WALK_DOCK||".rd-dock";
+function addDock(n){const dock=document.querySelector(DOCKSEL());
+  if(!dock){if(n<60)setTimeout(()=>addDock(n+1),200);else if(window.SP_WALK_FAB)addFab();return}
   if(dock.querySelector(".vw-dock"))return;
   const b=document.createElement("button");b.type="button";b.className="vw-dock";b.innerHTML=FILM;b.setAttribute("aria-label",LBL);b.dataset.tip=LBL;
   b.onclick=e=>{e.stopPropagation();document.documentElement.classList.remove("spg-more");start(0)};
   dock.insertBefore(b,dock.firstChild);
-  if(!addDock.mo){addDock.mo=new MutationObserver(()=>{if(document.querySelector(".rd-dock")&&!document.querySelector(".rd-dock .vw-dock"))addDock(0)});addDock.mo.observe(document.body,{childList:true})}}
+  if(!addDock.mo){addDock.mo=new MutationObserver(()=>{const d=document.querySelector(DOCKSEL());if(d&&!d.querySelector(".vw-dock"))addDock(0)});addDock.mo.observe(document.body,{childList:true})}}
+/* pages with no dock at all (window.SP_WALK_FAB): a small round button of its own, bottom left */
+function addFab(){if($(".vw-fab"))return;css();const b=document.createElement("button");b.type="button";b.className="vw-fab";b.innerHTML=FILM;b.setAttribute("aria-label",LBL);b.title=LBL;
+  b.style.cssText="position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:2147482000;width:46px;height:46px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#fffdf8;color:#9a4507;box-shadow:0 6px 18px rgba(0,0,0,.22);display:grid;place-items:center;cursor:pointer;padding:0";
+  b.onclick=()=>start(0);document.body.appendChild(b)}
 /* a page's own button: <button data-sp-walk> anywhere starts it; the Vicharan map gets one next to Play the journey */
 function addInline(){const play=document.querySelector(".play #playBtn");if(play&&!$("#vwBtn")){css();
   const b=document.createElement("button");b.type="button";b.className="btn vw-btn";b.id="vwBtn";b.setAttribute("data-sp-walk","");
