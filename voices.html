@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<script src="vachanamrut-concordance/theme.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voices · Shri Swaminarayan</title>
+<meta name="description" content="Listen to the site's read-aloud voices (Gujarati, Indian, UK and US English, female and male) and choose the one that reads every page to you.">
+<style>
+.vx{max-width:880px;margin:0 auto;padding:16px}
+.vx h1{margin:.2em 0}
+.vx .lead{color:var(--muted,#6e6050);max-width:60ch}
+.vx .samp{display:grid;gap:8px;margin:14px 0}
+.vx textarea{width:100%;min-height:64px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#eadfcf);background:var(--card,#fff);color:inherit;box-sizing:border-box}
+.vx .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.vx .card{border:1px solid var(--line,#eadfcf);border-radius:14px;padding:12px;background:var(--card,#fff);display:grid;gap:8px}
+.vx .card.on{outline:3px solid var(--acc,#c2410c)}
+.vx .card b{font-size:1.05em}.vx .card small{color:var(--muted,#6e6050)}
+.vx .row{display:flex;gap:8px;flex-wrap:wrap}
+.vx button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line,#eadfcf);background:var(--c1,#fbf0e3);color:inherit;font:inherit;cursor:pointer}
+.vx button.pri{background:var(--acc,#c2410c);color:#fff;border-color:transparent}
+.vx .st{min-height:1.4em;color:var(--muted,#6e6050)}
+.vx .note{margin-top:20px;font-size:.92em;color:var(--muted,#6e6050)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><span class="gu">શ્રી સ્વામિનારાયણ</span><span class="en">Home</span></a></div></header>
+<main class="vx">
+  <h1>અવાજ પસંદ કરો · Choose a voice</h1>
+  <p class="lead">Every page on the site can be read aloud. Listen to each voice and pick the one you like. Your choice is used on every page, at 1.2x speed.</p>
+  <div class="samp">
+    <label for="tx">Text to try (Gujarati or English)</label>
+    <textarea id="tx">જય સ્વામિનારાયણ. શ્રીજી મહારાજ ગઢડામાં દાદા ખાચરના દરબારમાં વિરાજમાન હતા. Shriji Maharaj was seated in Dada Khachar's darbar in Gadhada.</textarea>
+    <div class="row"><button type="button" data-s="gu">Gujarati sample</button><button type="button" data-s="en">English sample</button></div>
+  </div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="st" id="st"></p>
+  <p class="note">Voices: Krea Seed TTS 3.0 (<a href="https://www.krea.ai/apps/ai-voice-generator">krea.ai</a>), played through the site's own voice service so no key is in the page. The first play of a sentence takes a few seconds while it is made; after that it is instant for your visit. Without the internet, pages read with your device's own voice.</p>
+</main>
+<script>
+(function(){
+const SAMPLES={gu:"જય સ્વામિનારાયણ. શ્રીજી મહારાજ ગઢડામાં દાદા ખાચરના દરબારમાં વિરાજમાન હતા. Shriji Maharaj was seated in Dada Khachar's darbar in Gadhada.",
+  en:"Jay Swaminarayan. In the Vachanamrut, Shriji Maharaj explains that true devotion is service with love, and that the company of the sant brings peace to the mind."};
+const $=s=>document.querySelector(s),grid=$("#grid"),st=$("#st"),tx=$("#tx");
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{tx.value=SAMPLES[b.dataset.s]}));
+function draw(){const V=window.SPVoice;if(!V){st.textContent="Loading voices…";return setTimeout(draw,300)}
+  const cur=V.engine();grid.textContent="";
+  V.engines.filter(e=>e.cloud).forEach(e=>{
+    const c=document.createElement("div");c.className="card"+(e.id===cur?" on":"");
+    const b=document.createElement("b");b.textContent=e.label;const g=document.createElement("small");g.textContent=e.gu;
+    const r=document.createElement("div");r.className="row";
+    const p=document.createElement("button");p.type="button";p.textContent="▶ Listen";
+    const u=document.createElement("button");u.type="button";u.className="pri";u.textContent=e.id===cur?"✓ In use":"Use this voice";
+    p.addEventListener("click",()=>play(e,p));u.addEventListener("click",()=>{V.set(e.id);draw();st.textContent=e.label+" will now read every page."});
+    r.append(p,u);c.append(b,g,r);grid.append(c)});
+  const d=document.createElement("div");d.className="card"+(cur==="device"?" on":"");
+  const db=document.createElement("b");db.textContent="Device voice";const ds=document.createElement("small");ds.textContent="ઉપકરણનો અવાજ · works offline";
+  const du=document.createElement("button");du.type="button";du.className="pri";du.textContent=cur==="device"?"✓ In use":"Use this voice";
+  du.addEventListener("click",()=>{V.set("device");draw()});const dr=document.createElement("div");dr.className="row";dr.append(du);d.append(db,ds,dr);grid.append(d)}
+let busy=null;
+async function play(e,btn){const V=window.SPVoice;if(busy){try{V._pv&&V._pv.pause()}catch(x){}}
+  busy=btn;st.textContent="Making "+e.label+"…";btn.disabled=true;
+  const parts=tx.value.split(/(?<=[.!?।])\s+/).filter(Boolean);
+  try{for(const s of parts){if(busy!==btn)break;await V.preview(e.id,s);st.textContent="Playing "+e.label}st.textContent=busy===btn?"":st.textContent}
+  catch(x){st.textContent="This voice could not be played. The voice service may not be switched on yet."}
+  finally{btn.disabled=false;if(busy===btn)busy=null}}
+draw();
+})();
+</script>
+</body>
+</html>

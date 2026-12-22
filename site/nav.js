@@ -11,7 +11,7 @@ if(window.SPNav||window.SP_NO_NAV)return;
 const me=document.currentScript&&document.currentScript.src;if(!me)return;
 const ROOT=new URL("../",me).href; // site root
 const G=[
- {k:"today",gu:"આજ",en:"Today",ic:"sun",pages:[["","આજનો સત્સંગ","Today"],["me.html","મારો સત્સંગ","My Satsang"],["news.html","સમાચાર","News"],["start.html","શરૂઆત","Start here"]]},
+ {k:"today",gu:"આજ",en:"Today",ic:"sun",pages:[["","આજનો સત્સંગ","Today"],["me.html","મારો સત્સંગ","My Satsang"],["news.html","સમાચાર","News"],["start.html","શરૂઆત","Start here"],["voices.html","અવાજ","Voices"]]},
  {k:"read",gu:"વાંચો",en:"Read",ic:"book",pages:[["vachanamrut-concordance/","વચનામૃત","Vachanamrut"],["vachanamrut-concordance/library.html","ગ્રંથાલય","Library"],["vachanamrut-concordance/ebooks.html","ઈ-પુસ્તકો","E-books"],["mindmap.html","સંપ્રદાય","Sampraday mindmap"]]},
  {k:"life",gu:"શ્રીજી",en:"Shriji's life",ic:"path",pages:[["kaal-patrak/","કાળ પત્રક","Kaal Patrak"],["vicharan/","વિચરણ","Vicharan map"],["vachanamrut-concordance/timeline.html","રોજનીશી","Logbook"]]},
  {k:"darshan",gu:"દર્શન",en:"Darshan",ic:"diya",pages:[["vachanamrut-concordance/live.html","લાઇવ દર્શન","Live darshan"],["audio.html","ભજન કીર્તન","Bhajan and Kirtan"],["studio.html","સંગીત સ્ટુડિયો","Music studio"],["murti-3d/","મૂર્તિ 3D","Murti 3D"],["shangaar.html","શણગાર","Shangaar"]]},
