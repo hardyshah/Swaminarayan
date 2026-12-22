@@ -207,9 +207,10 @@ Until the key is set, or whenever the voice service fails, pages read with the d
 2. In Supabase: **Edge Functions → Secrets → Add new secret**, name `CARTESIA_API_KEY`, value = the key. (Or `supabase secrets set CARTESIA_API_KEY=...`.)
 3. The function is deployed as `tts` with JWT checking off (`supabase functions deploy tts --no-verify-jwt`), since visitors who are not signed in listen too.
 
-Optional secrets: `CARTESIA_VOICE_ID` (one voice from the Cartesia library for every language; default = the first Hindi voice there),
+Optional secrets: `CARTESIA_VOICE_ID` (the default voice, for every language; default = the first Hindi voice in the library; set it to the project's own cloned voice once made),
+`CARTESIA_VOICE_ID_MALE` and `CARTESIA_VOICE_ID_FEMALE` (the "Indian male" and "Indian female" choices in the voice menu; default = the first Hindi masculine / feminine library voice),
 `CARTESIA_MODEL` (default `sonic-3.6`), `ALLOWED_ORIGINS` (default `https://hardyshah.github.io`), `TTS_PER_MINUTE` (default 40 per visitor).
 Cartesia bills by characters spoken. Set a spending limit in the Cartesia dashboard. The site caches each sentence's audio in the browser for the visit.
 
-Visitors can switch to their device's voices from the voice menu in the Listen box or the Vachanamrut reader; more voices will be added to
+The voice menu offers Sonic 3.6 (default), Sonic 3.6 Indian male, Sonic 3.6 Indian female and the device's own voices. Visitors can switch from the voice menu in the Listen box or the Vachanamrut reader; more voices will be added to
 `ENGINES` in `site/voice.js`. To switch the site voice off entirely, set `voice: false` in `site/collab/config.js`.
