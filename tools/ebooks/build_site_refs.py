@@ -43,6 +43,8 @@ P = {
     "log": ("Logbook of the 273 Vachanamruts", "નોંધપોથી", "timeline.html"),
     "lib": ("Satsang Library", "ગ્રંથાલય", "library.html"),
     "live": ("Live darshan", "લાઇવ", "live.html"),
+    "audio": ("Bhajan and Kirtan", "ભજન કીર્તન", "../audio.html"),
+    "charan": ("Charanarvind: the sixteen marks", "ચરણારવિંદ", "../charanarvind.html"),
     "panchang": ("Panchang", "પંચાંગ", "../panchang.html"),
     "vtime": ("Vedic time", "વૈદિક સમય", "../vedic-time.html"),
     "solar": ("Solar system", "સૂર્યમંડળ", "../solar-system.html"),
@@ -186,6 +188,37 @@ for id_, t, gu, by, yr, m, d, links in [
 ]:
     BOOKS.append(dict(id=id_, g=t, t=t, gu=gu, l="Sanskrit", c=JYOT, u=links[0][1], m=m, by=by, yr=yr, d=d, rd=links))
 
+# ---- Vadtal Gadi (svg.org): free PDFs, linked and not copied ----
+VADTAL_PUB = "Shree Swaminarayan Vadtal Gadi (svg.org)"
+_SVG = "https://www.svg.org/wp-content/"
+_SARDHAR = "Shree Swaminarayan Mandir, Sardhar (Vadtal diocese)"
+BOOKS += [
+    dict(id=f"vadtal-satsangi-jivan-{i}", g="Satsangi Jivan (Vadtal)", t=f"Satsangi Jivan (Vadtal) · Prakaran {i}", gu=f"સત્સંગિજીવન {'૧૨૩૪૫'[i-1]}", v=str(i), l="Gujarati", c="Satsangi Jivan",
+         u=f"{_SVG}uploads/book/satsangijivan/Satsangi-Jivan-Prakaran-{i}.pdf", m="mandala", by="Sadguru Shatanand Muni · Gujarati by Harijivandas", pub="Salangpur mandir, for the Vadtal Managing Trustee Board", vg=True, mb=mb,
+         d="Shri Hari's life and teachings in Sanskrit shlokas with a Gujarati translation, in five prakarans. Scanned from the printed edition.",
+         rd=[["Scriptures on svg.org", "https://www.svg.org/literature/scripture/"]])
+    for i, mb in ((1, 25), (2, 31), (3, 24), (4, 29), (5, 24))
+] + [
+    dict(id="vadtal-bhaktachintamani", g="Bhakta Chintamani (Vadtal)", t="Bhakta Chintamani (Vadtal)", gu="ભક્તચિંતામણિ", l="Gujarati", c="Life & leela of Shriji",
+         u=_SVG + "uploads/book/bhaktachintamani/bhaktachintamani-full.pdf", m="sun", by="Sadguru Nishkulanand Swami", pub=VADTAL_PUB, vg=True, mb=1,
+         d="The leela of Shri Hari in verse, from his birth to his return to his abode. The complete text in one small file."),
+    dict(id="vadtal-nishkulanand-kavya", g="Nishkulanand Kavya (Vadtal)", t="Shree Nishkulanand Kavya (Vadtal)", gu="નિષ્કુળાનંદ કાવ્ય", l="Gujarati", c="Nishkulanand Kavya",
+         u=_SVG + "themes/svg-new/book/Nishkulanand%20Kavya.pdf", m="leaf", by="Sadguru Nishkulanand Swami; ed. Swami Anandswarupdasji", pub=_SARDHAR, vg=True, mb=13,
+         d="A collection of 22 granths by Nishkulanand Swami in one volume."),
+    dict(id="vadtal-kirtanamrut", g="Kirtanamrut (Vadtal)", t="Kirtanamrut (Vadtal)", gu="કીર્તનામૃત", l="Gujarati", c="Kirtan & prayer",
+         u=_SVG + "themes/svg-new/book/Kirtavali.pdf", m="tanpura", by="Kirtans of the Nand sants", pub=VADTAL_PUB, vg=True, mb=40,
+         d="Kirtans by Premanand Swami, Muktanand Swami, Brahmanand Swami and other Nand sants. The Vadtal Gadi also lists this book as its Kirtanavali."),
+    dict(id="vadtal-shikshapatri", g="Shikshapatri (Vadtal)", t="Shikshapatri (Vadtal)", gu="શિક્ષાપત્રી", l="Gujarati", c="Shikshapatri",
+         u=_SVG + "themes/svg-new/book/Shikshpatri.pdf", m="scroll", by="Compiled by Swami Anandswarupdasji", pub=_SARDHAR, vg=True, mb=43,
+         d="The Shikshapatri with a section on how haribhaktas should conduct themselves."),
+    dict(id="vadtal-shikshamrut", g="Shikshamrut (Vadtal)", t="Shikshamrut (Vadtal)", gu="શિક્ષામૃત", l="Gujarati", c="Shikshapatri",
+         u=_SVG + "themes/svg-new/book/Shikshamrut.pdf", m="scroll", by="Compiled by Swami Anandswarupdasji", pub=_SARDHAR, yr="2013 (6th edition)", vg=True, mb=3,
+         d="A handbook of the Shikshapatri with the conduct of haribhaktas, nitya vidhi and the Janmangal Stotra and Namavali."),
+    dict(id="vadtal-mahamantra", g="Shree Swaminarayan Mahamantra (Vadtal)", t="Shree Swaminarayan Mahamantra (Vadtal)", gu="સ્વામિનારાયણ મહામંત્ર", l="Gujarati", c="Teachings & commentary",
+         u=_SVG + "themes/svg-new/book/Shree-Swaminarayan-Mahamantra.pdf", m="om", pub=VADTAL_PUB, vg=True, mb=393,
+         d="A book on the Swaminarayan mahamantra. The file is very large (393 MB), so open it on Wi-Fi."),
+]
+
 for b in BOOKS:
     b.setdefault("hw", False)
     b.setdefault("v", None)
@@ -260,7 +293,7 @@ NOT_ORIGINAL = re.compile(r"swaminarayan\.nu|swaminarayanbhagwan\.org|baps|anird
 
 
 def kind(u):
-    if re.search(r"swaminarayan\.(in|info|faith)|sksst\.org|vadtal|nnd\.media", u):
+    if re.search(r"swaminarayan\.(in|info|faith)|sksst\.org|svg\.org|vadtal|nnd\.media", u):
         return "sampraday"
     if "youtube" in u:
         return "video"
@@ -311,6 +344,8 @@ SITE = [
     ("lib", "vachanamrut-concordance/library.html", bk("vachanamrut-nondh", "shrimad-bhagwat-mahapuran", "ashtako-ane-kirtano", "nimit-matra-1", "amrutvarsha-1",
                                                        "satsang-prabha-1", "smruti-ank-satsang-pradeep")),
     ("live", "vachanamrut-concordance/live.html", []),
+    ("audio", "audio.html", []),
+    ("charan", "charanarvind.html", bk("Vachanamrut")),
     ("panchang", "panchang.html", bk("surya-siddhanta", "aryabhatiya")),
     ("vtime", "vedic-time.html", bk("shatapatha-brahmana", "vedanga-jyotisha", "surya-siddhanta", "aryabhatiya", "siddhanta-shiromani")),
     ("solar", "solar-system.html", bk("surya-siddhanta", "aryabhatiya", "vedanga-jyotisha", "brihat-samhita", "brihat-parashara-hora-shastra")),

@@ -5,8 +5,8 @@
 <script src="vachanamrut-concordance/theme.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bhajan and Kirtan</title>
-<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Bhajan and Kirtan · Shri Swaminarayan"><meta property="og:description" content="Listen to bhajans, kirtans, dhun and katha from BhaktiSound, the audio library of Shree Swaminarayan Mandir Bhuj (Nar Narayan Dev Gadi). Search by title or album and play straight through."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/audio.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
-<meta name="description" content="Listen to bhajans, kirtans, dhun and katha from BhaktiSound, the audio library of Shree Swaminarayan Mandir Bhuj (Nar Narayan Dev Gadi). Search by title or album and play straight through.">
+<!-- share --><meta property="og:type" content="website"><meta property="og:site_name" content="Shri Swaminarayan"><meta property="og:title" content="Bhajan and Kirtan · Shri Swaminarayan"><meta property="og:description" content="Listen to bhajans, kirtans, dhun and katha from the mandir libraries of Bhuj (BhaktiSound) and the Vadtal Gadi. Search by title or album and play straight through."><meta property="og:url" content="https://hardyshah.github.io/Swaminarayan/audio.html"><meta property="og:image" content="https://hardyshah.github.io/Swaminarayan/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b9560c"><!-- /share -->
+<meta name="description" content="Listen to bhajans, kirtans, dhun and katha from the mandir libraries of Bhuj (BhaktiSound) and the Vadtal Gadi. Search by title or album and play straight through.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600;700&family=Rasa:wght@400;500;600&family=Shrikhand&family=Noto+Serif+Devanagari:wght@400;500;600&family=Noto+Serif+Gujarati:wght@400;500&display=swap">
@@ -71,7 +71,7 @@ main{padding-block:22px 64px}
 .btn:hover{background:var(--sunk)}.btn.pri{background:var(--saffron);border-color:var(--saffron);color:#fff}
 .view{padding:18px;margin-top:14px;scroll-margin-top:130px}
 .vh{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.vh .cv{width:132px;aspect-ratio:1;border-radius:10px;background:var(--sunk) center/cover no-repeat;flex:none}
+.vh .cv{width:132px;aspect-ratio:1;border-radius:10px;background:var(--sunk) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:44px;color:var(--saffron)}
 .vh h2{font-family:var(--f-read);font-size:clamp(22px,4vw,28px);margin:2px 0 4px;line-height:1.2}
 .vh p{margin:0 0 10px;color:var(--ink-2);font-size:14px}
 .tr{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -91,6 +91,7 @@ main{padding-block:22px 64px}
 .player input[type=range]{flex:1;accent-color:var(--saffron)}
 body.playing main{padding-bottom:140px}
 .hidden{display:none!important}
+.gone{padding:14px 16px;margin-top:18px;color:var(--ink-2);font-size:14.5px}.gone summary{cursor:pointer;font-weight:500;color:var(--ink)}.gone ul{margin:8px 0 0;padding-left:20px;columns:2 220px}.gone p{margin:8px 0 0}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--ink-3);font-size:13px}footer p{margin:0 0 6px;max-width:80ch}
 body.playing footer{padding-bottom:130px}
 /* the player sits above the floating buttons: lift PORTO, the dock and the Today toast while it shows */
@@ -143,7 +144,7 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
     <div class="om" aria-hidden="true">ॐ</div>
     <div class="eyebrow">ભજન · કીર્તન · ધૂન</div>
     <h1 class="ttl"><span class="gu">ભજન અને કીર્તન</span>Bhajan and Kirtan</h1>
-    <p class="sub">Bhajans, kirtans, dhun and katha from <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a>, the audio library of Shree Swaminarayan Mandir Bhuj (Nar Narayan Dev Gadi). Pick an album and it plays straight through. The recordings stay on the mandir's server; this page only lists and plays them.</p>
+    <p class="sub">Bhajans, kirtans, dhun and katha from two mandir libraries: <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a> of Shree Swaminarayan Mandir Bhuj (Nar Narayan Dev Gadi), and the <a href="https://www.svg.org/media-gallery/audio-gallery/" target="_blank" rel="noopener">audio gallery</a> of the Vadtal Gadi (Laxmi Narayan Dev). Pick an album and it plays straight through.</p>
     <div class="stats" id="stats"></div>
   </section>
 
@@ -151,16 +152,18 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
 
   <div class="tools" id="tools">
     <input id="q" type="search" placeholder="Search albums and tracks (Gujarati or English)" aria-label="Search">
+    <select id="src" aria-label="Library"><option value="">Bhuj and Vadtal</option><option value="bhuj">Bhuj · BhaktiSound</option><option value="vadtal">Vadtal Gadi</option></select>
     <select id="ar" aria-label="Artist"><option value="">All artists</option></select>
   </div>
   <section class="card view hidden" id="view" aria-live="polite"></section>
   <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
+  <div id="gone"></div>
   <button class="btn more hidden" id="more">Show more albums</button>
 </main>
 
 <footer><div class="wrap">
-  <p><b>Source.</b> All recordings, album names and covers: <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a>, Shree Swaminarayan Mandir Bhuj. The list is refreshed every week.</p>
+  <p><b>Source.</b> All recordings, album names and covers: <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a>, Shree Swaminarayan Mandir Bhuj; and the <a href="https://www.svg.org/media-gallery/audio-gallery/" target="_blank" rel="noopener">audio gallery</a>, Shree Swaminarayan Vadtal Gadi. Recordings play from their own sites and are not copied. The lists are refreshed every week.</p>
   <p id="built"></p>
 </div></footer>
 
@@ -180,31 +183,34 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
 const fold=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"");
+let GONE=[]; // Vadtal albums whose files are missing at the source
+const BASE=a=>a.v?D.vbase:D.base,MAND=a=>a.v?"Vadtal Gadi":"BhaktiSound";
 let D=null,LIST=[],SHOWN=60,CUR=null; // CUR={a,i}
 const au=$("au");
 function artistNames(a){return a.ar.map(id=>D.artists[id]).filter(Boolean).join(", ")}
 function cover(a,cls){return `<div class="${cls}" ${a.img?`style="background-image:url('${esc(a.img)}')"`:""}>${a.img?"":"ॐ"}</div>`}
 function filter(){
-  const q=fold($("q").value.trim()),ar=$("ar").value;
-  LIST=D.albums.filter(a=>(!ar||a.ar.includes(+ar)||a.ar.includes(ar))&&(!q||fold(a.n).includes(q)||fold(artistNames(a)).includes(q)||a.t.some(t=>fold(t[0]).includes(q))));
+  const q=fold($("q").value.trim()),ar=$("ar").value,sr=$("src").value;
+  LIST=D.albums.filter(a=>(!sr||(a.v?"vadtal":"bhuj")===sr)&&(!ar||a.ar.includes(+ar)||a.ar.includes(ar))&&(!q||fold(a.n).includes(q)||fold(artistNames(a)).includes(q)||(a.v&&fold(a.k+" vadtal").includes(q))||a.t.some(t=>fold(t[0]).includes(q))));
   SHOWN=60;draw();
 }
 function draw(){
   $("count").textContent=`${LIST.length.toLocaleString("en-IN")} album${LIST.length===1?"":"s"}`;
-  $("grid").innerHTML=LIST.slice(0,SHOWN).map(a=>`<button class="alb" data-id="${a.id}">${cover(a,"cv")}<span class="tx"><b>${esc(a.n)}</b><small>${a.t.length} tracks${a.y?" · "+esc(a.y):""}${a.ar.length?" · "+esc(artistNames(a)):""}</small></span></button>`).join("")||`<div class="empty">No album matches that search.</div>`;
+  $("grid").innerHTML=LIST.slice(0,SHOWN).map(a=>`<button class="alb" data-id="${a.id}">${cover(a,"cv")}<span class="tx"><b>${esc(a.n)}</b><small>${a.t.length} tracks${a.y?" · "+esc(a.y):""}${a.v?" · Vadtal Gadi":a.ar.length?" · "+esc(artistNames(a)):""}</small></span></button>`).join("")||`<div class="empty">No album matches that search.</div>`;
   $("more").classList.toggle("hidden",LIST.length<=SHOWN);
+  $("gone").innerHTML=$("src").value==="vadtal"&&GONE.length?`<details class="card gone"><summary>${GONE.reduce((s,m)=>s+m.c,0)} Vadtal recordings are listed on svg.org but their files are missing there</summary><p>They will appear here on their own if the Vadtal Gadi restores them. Albums affected:</p><ul>${GONE.map(m=>`<li><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.n)}</a> · ${m.c===m.of?`all ${m.of}`:`${m.c} of ${m.of}`}</li>`).join("")}</ul></details>`:"";
 }
 function open(id,scroll){
   const a=D.albums.find(x=>String(x.id)===String(id));if(!a)return;
   const tot=a.t.reduce((s,t)=>s+(t[1]||0),0);
-  $("view").innerHTML=`<div class="vh">${cover(a,"cv")}<div><div class="eyebrow">Album</div><h2>${esc(a.n)}</h2><p>${a.t.length} tracks${tot?" · "+mmss(tot):""}${a.y?" · "+esc(a.y):""}${a.ar.length?" · "+esc(artistNames(a)):""}</p><button class="btn pri" id="playall">▶ Play album</button> <button class="btn" id="close">Close</button> <a class="btn" href="studio.html#a${a.id}/0">🎛 Music studio</a></div></div>
+  $("view").innerHTML=`<div class="vh">${cover(a,"cv")}<div><div class="eyebrow">${a.v?"Vadtal Gadi · "+esc(a.k):"Album"}</div><h2>${esc(a.n)}</h2><p>${a.t.length} tracks${tot?" · "+mmss(tot):""}${a.y?" · "+esc(a.y):""}${a.ar.length?" · "+esc(artistNames(a)):""}</p><button class="btn pri" id="playall">▶ Play album</button> <button class="btn" id="close">Close</button> ${a.v?`<a class="btn" href="${esc(a.u)}" target="_blank" rel="noopener">On svg.org ↗</a>`:`<a class="btn" href="studio.html#a${a.id}/0">🎛 Music studio</a>`}</div></div>
   <div class="deck" id="deck" role="group" aria-label="Music controls for this album"></div>
-  <ol class="tr" id="tr">${a.t.map((t,i)=>`<li data-i="${i}"><span class="n">${i+1}</span><span>${esc(t[0])}</span><button class="mi" data-mi="${i}" title="Sur, raag, taal, instruments and notation">♪ Music details</button><span class="d">${t[1]?mmss(t[1]):""}</span></li>`).join("")}</ol><div class="mxd hidden" id="mxd"></div>`;
+  <ol class="tr" id="tr">${a.t.map((t,i)=>`<li data-i="${i}"><span class="n">${i+1}</span><span>${esc(t[0])}</span>${a.v?"<span></span>":`<button class="mi" data-mi="${i}" title="Sur, raag, taal, instruments and notation">♪ Music details</button>`}<span class="d">${t[1]?mmss(t[1]):""}</span></li>`).join("")}</ol><div class="mxd hidden" id="mxd"></div>`;
   $("view").classList.remove("hidden");$("view").dataset.id=a.id;
   $("playall").onclick=()=>play(a,SHUF?Math.floor(Math.random()*a.t.length):0);$("close").onclick=()=>{$("view").classList.add("hidden");history.replaceState(null,"",location.pathname)};
   $("tr").onclick=e=>{const mi=e.target.closest(".mi");if(mi){e.stopPropagation();showMusic(a,+mi.dataset.mi,true);return}const li=e.target.closest("li");if(li)play(a,+li.dataset.i)};
   deck();mark();history.replaceState(null,"","#a"+a.id);
-  if(window.SPMusic)SPMusic.album(a.id).then(m=>{$("tr")&&$("tr").querySelectorAll(".mi").forEach(b=>{const r=(m.t||{})[a.t[+b.dataset.mi][2]];if(r&&!r.err)b.classList.add("has")})});
+  if(window.SPMusic&&!a.v)SPMusic.album(a.id).then(m=>{$("tr")&&$("tr").querySelectorAll(".mi").forEach(b=>{const r=(m.t||{})[a.t[+b.dataset.mi][2]];if(r&&!r.err)b.classList.add("has")})});
   if(scroll)$("view").scrollIntoView({behavior:"smooth",block:"start"});
 }
 /* ---- music details panel (site/studio/music.js) ---- */
@@ -214,7 +220,7 @@ function showMusic(a,i,scroll){
   box.classList.remove("hidden");box.innerHTML=`<p class="count">Loading music details…</p>`;
   Promise.all([SPMusic.load(),SPMusic.rec(a.id,a.t[i][2]),SPMusic.index()]).then(([T,r,ix])=>{
     if(!MX||MX.a!==a||MX.i!==i)return;
-    const prog=ix&&ix.tracks?`So far ${ix.tracks.toLocaleString("en-IN")} of ${D.albums.reduce((s,x)=>s+x.t.length,0).toLocaleString("en-IN")} tracks are done.`:"";
+    const prog=ix&&ix.tracks?`So far ${ix.tracks.toLocaleString("en-IN")} of ${D.albums.reduce((s,x)=>s+(x.v?0:x.t.length),0).toLocaleString("en-IN")} Bhuj tracks are done.`:"";
     box.innerHTML=SPMusic.details(r,{title:`${a.t[i][0]} · ${a.n}`,studioHref:`studio.html#a${a.id}/${i}`,progress:prog});
     SPMusic.bindScript(box,()=>showMusic(a,i,false));
     if(scroll)box.scrollIntoView({behavior:"smooth",block:"start"});
@@ -245,8 +251,8 @@ function deck(){
     <button class="rb" id="dkShuf" aria-pressed="${SHUF}" title="Shuffle">🔀 Shuffle</button>
     <label>Repeat <select id="dkRep" aria-label="Repeat"><option value="off"${REP==="off"?" selected":""}>Off</option><option value="all"${REP==="all"?" selected":""}>Album</option><option value="one"${REP==="one"?" selected":""}>This track</option></select></label>
     <label>Sleep <select id="dkSleep" aria-label="Sleep timer"><option value="0">Off</option>${[10,20,30,45,60].map(m=>`<option value="${m}"${SLEEP===m?" selected":""}>${m} min</option>`).join("")}</select></label>
-    <button class="rb" id="dkMx" title="Sur, raag, taal, instruments and notation">♪ Music details</button>
-    <a class="rb" id="dkSt" href="studio.html#a${viewA.id}/${mine?CUR.i:0}" style="display:inline-flex;align-items:center;text-decoration:none" title="Sing along, change the music, change the voice">🎛 Studio</a>
+    ${viewA.v?"":`<button class="rb" id="dkMx" title="Sur, raag, taal, instruments and notation">♪ Music details</button>
+    <a class="rb" id="dkSt" href="studio.html#a${viewA.id}/${mine?CUR.i:0}" style="display:inline-flex;align-items:center;text-decoration:none" title="Sing along, change the music, change the voice">🎛 Studio</a>`}
   </div>`;
   const go=f=>()=>{if(!mine){play(viewA,0);return}f()};
   $("dkPP").onclick=()=>{if(!mine)play(viewA,0);else au.paused?au.play():au.pause()};
@@ -261,7 +267,7 @@ function deck(){
   $("dkShuf").onclick=e=>{SHUF=!SHUF;e.currentTarget.setAttribute("aria-pressed",SHUF);saveDeck();syncBar()};
   $("dkRep").onchange=e=>{REP=e.target.value;saveDeck();syncBar()};
   $("dkSleep").onchange=e=>{SLEEP=+e.target.value;clearTimeout(sleepT);if(SLEEP)sleepT=setTimeout(()=>{au.pause();SLEEP=0;deck()},SLEEP*60000)};
-  $("dkMx").onclick=()=>showMusic(viewA,mine?CUR.i:0,true);
+  if($("dkMx"))$("dkMx").onclick=()=>showMusic(viewA,mine?CUR.i:0,true);
 }
 function step(d){
   if(!CUR)return;const n=CUR.a.t.length;
@@ -274,10 +280,10 @@ function mark(){const tr=$("tr");if(!tr)return;tr.querySelectorAll("li").forEach
 function play(a,i){
   if(i<0||i>=a.t.length)return;
   CUR={a,i};const t=a.t[i];
-  au.src=D.base+t[2];au.play().catch(()=>{});
+  au.src=BASE(a)+t[2];au.play().catch(()=>{});
   $("pT").textContent=t[0];$("pA").textContent=`${a.n} · ${i+1} of ${a.t.length}`;
   $("player").classList.remove("hidden");document.body.classList.add("playing");
-  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t[0],artist:artistNames(a)||"BhaktiSound",album:a.n,artwork:a.img?[{src:a.img}]:[]});
+  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t[0],artist:artistNames(a)||MAND(a),album:a.n,artwork:a.img?[{src:a.img}]:[]});
     navigator.mediaSession.setActionHandler("previoustrack",()=>play(a,i-1));navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
     try{navigator.mediaSession.setActionHandler("seekbackward",()=>au.currentTime=Math.max(0,au.currentTime-10));navigator.mediaSession.setActionHandler("seekforward",()=>au.currentTime+=10)}catch(e){}}
   au.playbackRate=au.defaultPlaybackRate||1;
@@ -303,18 +309,19 @@ addEventListener("keydown",e=>{if(!CUR||e.target.closest("input,select,textarea,
   if(e.key===" "){e.preventDefault();au.paused?au.play():au.pause()}
   else if(e.key==="ArrowRight"){e.preventDefault();e.shiftKey?step(1):au.currentTime+=10}
   else if(e.key==="ArrowLeft"){e.preventDefault();e.shiftKey?play(CUR.a,CUR.i-1):au.currentTime=Math.max(0,au.currentTime-10)}});
-au.onerror=()=>{if(CUR){$("pA").textContent="This track could not be loaded from BhaktiSound. Skipping…";setTimeout(()=>step(1),1500)}};
+au.onerror=()=>{if(CUR){$("pA").textContent="This track could not be loaded from "+MAND(CUR.a)+". Skipping…";setTimeout(()=>step(1),1500)}};
 $("seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
-$("q").oninput=filter;$("ar").onchange=filter;
+$("q").oninput=filter;$("ar").onchange=()=>{if($("ar").value)$("src").value="";filter()};$("src").onchange=()=>{$("ar").value="";filter()};
 $("more").onclick=()=>{SHOWN+=60;draw()};
 $("grid").onclick=e=>{const b=e.target.closest(".alb");if(b)open(b.dataset.id,true)};
-fetch("data/audio/bhaktisound.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  D=d;const n=d.albums.reduce((s,a)=>s+a.t.length,0),secs=d.albums.reduce((s,a)=>s+a.t.reduce((x,t)=>x+(t[1]||0),0),0);
-  $("stats").innerHTML=`<span class="pill"><b>${d.albums.length.toLocaleString("en-IN")}</b> albums</span><span class="pill"><b>${n.toLocaleString("en-IN")}</b> tracks</span><span class="pill"><b>${Math.round(secs/3600).toLocaleString("en-IN")}</b> hours</span><span class="pill"><b>${Object.keys(d.artists).length}</b> artists</span>`;
+Promise.all([fetch("data/audio/bhaktisound.json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("data/audio/vadtal.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,v])=>{
+  D=d;if(v){D.vbase=v.base;GONE=v.missing||[];D.albums=D.albums.concat(v.albums.map(a=>({...a,v:1})))}else $("src").classList.add("hidden");
+  const n=d.albums.reduce((s,a)=>s+a.t.length,0),secs=d.albums.reduce((s,a)=>s+a.t.reduce((x,t)=>x+(t[1]||0),0),0);
+  $("stats").innerHTML=`<span class="pill"><b>${d.albums.length.toLocaleString("en-IN")}</b> albums</span><span class="pill"><b>${n.toLocaleString("en-IN")}</b> tracks</span><span class="pill"><b>${Math.round(secs/3600).toLocaleString("en-IN")}</b> hours from Bhuj</span><span class="pill"><b>${Object.keys(d.artists).length}</b> artists</span>`;
   $("ar").innerHTML+=Object.entries(d.artists).sort((x,y)=>x[1].localeCompare(y[1])).map(([id,nm])=>`<option value="${esc(id)}">${esc(nm)}</option>`).join("");
   $("built").textContent=d.built?`List last refreshed ${d.built}.`:"";
   filter();
-  const m=location.hash.match(/^#a([^/]+)(?:\/(\d+))?$/);if(m){open(decodeURIComponent(m[1]),true);if(m[2]!=null){const a=D.albums.find(x=>String(x.id)===m[1]);if(a)showMusic(a,+m[2],false)}}
+  const m=location.hash.match(/^#a([^/]+)(?:\/(\d+))?$/);if(m){open(decodeURIComponent(m[1]),true);if(m[2]!=null&&!/^v-/.test(m[1])){const a=D.albums.find(x=>String(x.id)===m[1]);if(a)showMusic(a,+m[2],false)}}
 }).catch(()=>{
   $("tools").classList.add("hidden");
   $("grid").innerHTML=`<div class="card empty" style="grid-column:1/-1">The audio list is being built and will appear here shortly. Meanwhile you can listen on <a href="https://www.swaminarayan.faith/bhaktisound/" target="_blank" rel="noopener">BhaktiSound</a>.</div>`;

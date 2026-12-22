@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - tools/audio_build.py
+      - tools/audio_vadtal.py
       - .github/workflows/audio.yml
 permissions:
   contents: write
@@ -17,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/audio_build.py
+      - name: Vadtal Gadi audio gallery
+        run: python3 tools/audio_vadtal.py
+        continue-on-error: true  # svg.org being down must not stop the Bhuj list
       - name: Summary
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"

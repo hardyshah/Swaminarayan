@@ -367,7 +367,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 36px;color:var(--ink-
 </div></div>
 
 <main class="wrap" id="view" tabindex="-1"></main>
-<footer class="wrap">E-books © Shree Swaminarayan Temple Bhuj, all rights reserved. Titles, languages and series are as listed on <a href="https://www.swaminarayan.faith/scriptures/ebooks" target="_blank" rel="noopener">swaminarayan.faith/scriptures/ebooks</a>; the publisher's cover photos are shown from their site, not copied. The other books are the ones this site's pages are built from or quote, each with its publisher and link; sampraday books come only from the original NarNarayan Dev (Kalupur) and LaxmiNarayan Dev (Vadtal) dioceses, and books kept in the <a href="library.html">Satsang Library</a> stay the copyright of their publishers. Covers and categories are drawn by this page. The list is built by tools/ebooks/build_site_refs.py.</footer>
+<footer class="wrap">E-books © Shree Swaminarayan Temple Bhuj, all rights reserved. Titles, languages and series are as listed on <a href="https://www.swaminarayan.faith/scriptures/ebooks" target="_blank" rel="noopener">swaminarayan.faith/scriptures/ebooks</a>; the publisher's cover photos are shown from their site, not copied. Books marked Vadtal open from <a href="https://www.svg.org/literature/scripture/" target="_blank" rel="noopener">svg.org</a>, © Shree Swaminarayan Vadtal Gadi and their publishers. The other books are the ones this site's pages are built from or quote, each with its publisher and link; sampraday books come only from the original NarNarayan Dev (Kalupur) and LaxmiNarayan Dev (Vadtal) dioceses, and books kept in the <a href="library.html">Satsang Library</a> stay the copyright of their publishers. Covers and categories are drawn by this page. The list is built by tools/ebooks/build_site_refs.py.</footer>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
@@ -484,13 +484,13 @@ function rowHTML(g,bs){
 }
 /* ---------- state → view ---------- */
 const langOK=b=>!S.lang||(S.lang==="other"?!LMAIN.includes(b.l):b.l===S.lang);
-function inTab(g,t){return t==="all"||t==="featured"?true:t==="hw"?g.hw:t==="site"?g.cites.length>0||g.own:g.cat===t}
+function inTab(g,t){return t==="all"||t==="featured"?true:t==="hw"?g.hw:t==="site"?g.cites.length>0||g.own:t==="vadtal"?g.bs.some(b=>b.vg):g.cat===t}
 function list(t){
   return GROUPS.filter(g=>inTab(g,t)&&(!S.q||hit(g,S.q))).map(g=>({g,bs:g.bs.filter(langOK)})).filter(x=>x.bs.length);
 }
 function tabs(){
   const n=t=>list(t).length;
-  const T=[["featured","★ Featured",null,null],["all","All books",null,n("all")],["site","◆ Used on this site",null,n("site")],["sources","Sources by page",null,S.q?null:SB.pages.length],...D.cats.filter(c=>CAT[c]).map(c=>[c,c,CAT[c].c1,n(c)]),["hw","Manuscripts",HW.c1,n("hw")]];
+  const T=[["featured","★ Featured",null,null],["all","All books",null,n("all")],["site","◆ Used on this site",null,n("site")],["vadtal","Vadtal Gadi",null,n("vadtal")],["sources","Sources by page",null,S.q?null:SB.pages.length],...D.cats.filter(c=>CAT[c]).map(c=>[c,c,CAT[c].c1,n(c)]),["hw","Manuscripts",HW.c1,n("hw")]];
   $("#tabs").innerHTML=T.filter(([t,,,k])=>t==="featured"&&!S.q||t==="all"||t==="sources"&&!S.q||k||S.tab===t).map(([t,l,col,k])=>`<button class="tab" role="tab" data-t="${esc(t)}" aria-selected="${S.tab===t}" tabindex="${S.tab===t?0:-1}">${col?`<i style="background:${col}"></i>`:""}${esc(l)}${k!=null?`<small>${k}</small>`:""}</button>`).join("");
   const on=$("#tabs [aria-selected=true]");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});
 }
@@ -509,7 +509,7 @@ function shelf(title,gu,keys,t){
 function featured(){
   const cats=[...D.cats.filter(c=>CAT[c]).map(c=>({t:c,l:c,gu:CAT[c].gu,c1:CAT[c].c1,c2:CAT[c].c2,m:CAT[c].m,n:GROUPS.filter(g=>g.cat===c).length,b:GROUPS.filter(g=>g.cat===c).reduce((a,g)=>a+g.bs.length,0)})),
     {t:"hw",l:"Handwritten manuscripts",gu:"હસ્તપ્રતો",...HW,n:GROUPS.filter(g=>g.hw).length,b:B.filter(b=>b.hw).length}];
-  return shelf("Used to build this site","આ સાઇટ જેના આધારે બની",USED,"site")+shelf("Core scriptures","મુખ્ય શાસ્ત્રો",CORE,"all")+
+  return shelf("From the Vadtal Gadi","વડતાલ ગાદી",GROUPS.filter(g=>g.bs.some(b=>b.vg)).map(g=>g.k),"vadtal")+shelf("Used to build this site","આ સાઇટ જેના આધારે બની",USED,"site")+shelf("Core scriptures","મુખ્ય શાસ્ત્રો",CORE,"all")+
     `<section class="shelf"><div class="vhead"><h2>Browse by category <small>વિભાગ પ્રમાણે</small></h2><button class="linkb" data-go="all">All ${GROUPS.length} titles ›</button></div>
      <div class="cats">${cats.map(c=>`<button class="cat" data-go="${esc(c.t)}" style="--c1:${c.c1};--c2:${c.c2}"><span class="sw"><svg><use href="#m-${c.m}"/></svg></span><span><b>${esc(c.l)}</b><span>${esc(c.gu)}</span></span><em>${c.b}</em></button>`).join("")}</div></section>`+
     shelf("Daily prayer and for children","નિત્ય નિયમ અને બાળકો",DAILY,"Kirtan & prayer");
@@ -532,8 +532,8 @@ function render(keepScroll){
   const xs=sorted(list(S.tab));
   const books=xs.reduce((a,x)=>a+x.bs.length,0);
   const c=CAT[S.tab]||(S.tab==="hw"?HW:null);
-  const intro=S.tab==="site"?`<p class="lede">Every book the pages of this site are built from or quote, with where each one is used. A <span class="sealx">${SEAL}</span> marks books kept on this site. Sampraday books come only from the original NarNarayan Dev (Kalupur) and LaxmiNarayan Dev (Vadtal) dioceses.</p>`:"";
-  const title=S.tab==="all"||S.tab==="featured"?(S.q?"Search results":"All books"):S.tab==="hw"?"Handwritten manuscripts":S.tab==="site"?"Used on this site":S.tab;
+  const intro=S.tab==="vadtal"?`<p class="lede">Free PDFs from <a href="https://www.svg.org/literature/scripture/" target="_blank" rel="noopener">svg.org</a>, the site of the Shree Swaminarayan Vadtal Gadi (Laxmi Narayan Dev). They open from there, and the rights stay with their publishers.</p>`:S.tab==="site"?`<p class="lede">Every book the pages of this site are built from or quote, with where each one is used. A <span class="sealx">${SEAL}</span> marks books kept on this site. Sampraday books come only from the original NarNarayan Dev (Kalupur) and LaxmiNarayan Dev (Vadtal) dioceses.</p>`:"";
+  const title=S.tab==="all"||S.tab==="featured"?(S.q?"Search results":"All books"):S.tab==="hw"?"Handwritten manuscripts":S.tab==="site"?"Used on this site":S.tab==="vadtal"?"Vadtal Gadi":S.tab;
   const filt=[S.q?`“${S.q}”`:"",S.lang?$("#lang").selectedOptions[0]?.textContent.replace(/\s*\(\d+\)$/,""):""].filter(Boolean).join(" · ");
   const head=`<div class="vhead"><h2>${c?`<i style="background:${c.c1}"></i>`:""}${esc(title)} <small>${xs.length} ${xs.length===1?"title":"titles"} · ${books} books${filt?" · "+esc(filt):""}</small></h2>
     <div class="r">${S.q||S.lang||S.tab!=="all"?`<button class="linkb" id="clearall">Clear</button>`:""}</div></div>`;
@@ -589,7 +589,7 @@ function srcOf(g){
 }
 function detailInfo(g,one){
   const i=(one&&one.d?one:null)||g.info;const img=(one||g.bs[0]).img;
-  const rows=i?[["By",i.by],["Publisher",i.pub],["Year",i.yr],["Pages",i.pages&&i.pages.toLocaleString()]].filter(r=>r[1]):[];
+  const rows=i?[["By",i.by],["Publisher",i.pub],["Year",i.yr],["Pages",i.pages&&i.pages.toLocaleString()],["File size",(one||g.bs[0]).mb&&(one||g.bs.length===1)&&(one||g.bs[0]).mb+" MB"]].filter(r=>r[1]):[];
   return `${i||g.cites.length||img?`<div class="dinfo">
     ${i?`<p class="desc">${esc(i.d)}</p>`:""}
     ${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
@@ -645,7 +645,7 @@ async function boot(){
   SB.books.forEach(b=>{b.site=true});
   for(const c of SB.cats)if(!D.cats.includes(c))D.cats.splice(D.cats.length-1,0,c);  // before "Other"
   B=[...D.books,...SB.books];buildGroups();
-  $("#sub").innerHTML=`<b>${D.books.length}</b> free e-books from <b>Shree Swaminarayan Temple Bhuj</b> (<a href="https://www.swaminarayan.faith/scriptures/ebooks" target="_blank" rel="noopener">swaminarayan.faith</a>, all rights theirs), and <b>${SB.books.length}</b> more books this site is built from: <b>${GROUPS.length}</b> titles in ${new Set(B.map(b=>b.l)).size} languages. <button class="linkb" data-go="sources">Sources by page ›</button>`;
+  $("#sub").innerHTML=`<b>${D.books.length}</b> free e-books from <b>Shree Swaminarayan Temple Bhuj</b> (<a href="https://www.swaminarayan.faith/scriptures/ebooks" target="_blank" rel="noopener">swaminarayan.faith</a>, all rights theirs), and <b>${SB.books.length}</b> more from the Vadtal Gadi and the books this site is built from: <b>${GROUPS.length}</b> titles in ${new Set(B.map(b=>b.l)).size} languages. <button class="linkb" data-go="sources">Sources by page ›</button>`;
   render();
   let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fitShelves,120)});
   $("#q").addEventListener("input",e=>setQ(e.target.value));
