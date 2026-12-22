@@ -16,12 +16,14 @@ transcriptions, translations and writing.
 
 ## What needs written permission
 
-- Copying, forking or republishing this project, or any large part of it, on another site, app or book.
+- Copying or republishing this project, or any large part of it, on another site, app or book,
+  including running a copy of the website from a fork.
 - Selling it, or using it in anything that is sold.
 - Removing or changing this notice or the credits on any page.
 
-That the project can be viewed on GitHub does not give permission to reuse it.
-No open-source licence is granted.
+Because the project is public on GitHub, GitHub's Terms of Service let any GitHub user view it
+and fork it on GitHub. That is the only use they allow: it does not give permission to reuse,
+republish or sell the work anywhere else. No open-source licence is granted.
 
 ## Other people's work used on the site
 
