@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shri Swaminarayanam – interactive life book</title>
+<meta name="claude:search" content="A page-turning illustrated book of the whole life of Shri Swaminarayan, day by day, from the Gujarati register Shri Swaminarayanam, with a prologue before the birth and the days after the antardhan. Readers turn the pages, read each day's charitra in brief, and tap a charitra to open a short animated film and infographic: the book's own painting, the date and tithi, a map of the route, people met and sources. Also called a flipbook, life calendar or charitra book.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gujarati:wght@400;600;800&family=Hind+Vadodara:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#7A1F1F,#160c0b);--bg2:light-dark(#5E1414,#0f0807);
+--paper:light-dark(#FBF3E2,#2A1D18);--paper2:light-dark(#F3E6C8,#221713);
+--ink:light-dark(#2B1B12,#F3E6D2);--mute:light-dark(#7A5E48,#BFA58C);
+--k:#E8730C;--k2:light-dark(#B8520A,#F59A45);--gold:#E9B949;--line:light-dark(#E3D2B0,#3E2C24);
+--on:#FFF5E6;--row:light-dark(#fffaf0,#2f211b);--hi:light-dark(#FFE5C2,#4A2E1C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);font:16px/1.5 "Hind Vadodara","Noto Serif Gujarati",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gu{font-family:"Noto Serif Gujarati","Hind Vadodara",serif}
+header{color:var(--on);padding:14px 16px 8px;max-width:1400px;margin:auto;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+header h1{margin:0;font:800 clamp(26px,4vw,40px)/1.05 "Noto Serif Gujarati",serif;letter-spacing:.01em}
+header h1 small{display:block;font:500 15px/1.3 "Cormorant Garamond",Georgia,serif;font-size:17px;opacity:.85;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.tools input,.tools select{height:44px;border-radius:22px;border:1px solid #ffffff40;background:#ffffff18;color:var(--on);padding:0 16px;font-size:16px}
+.tools select option{color:#2B1B12}
+.tools input::placeholder{color:#ffe9cfaa}
+.tools input{width:min(280px,60vw)}
+.pill{height:44px;border-radius:22px;border:1px solid #ffffff40;background:#ffffff14;color:var(--on);padding:0 16px}
+.pill[aria-pressed=true]{background:var(--k);border-color:var(--k)}
+nav.ch{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin}
+nav.ch button{flex:none;border:0;border-radius:10px;padding:6px 12px;background:#ffffff12;color:var(--on);text-align:start;min-height:44px}
+nav.ch button b{display:block;font:600 15px/1.2 "Noto Serif Gujarati",serif}
+nav.ch button small{font-size:12.5px;opacity:.8}
+nav.ch button.on{background:var(--gold);color:#3A1A08}
+#res{position:absolute;z-index:30;right:16px;top:66px;width:min(520px,92vw);max-height:60vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:0 18px 50px #0008;display:none}
+#res.show{display:block}
+#res button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 14px;min-height:44px}
+#res button:hover{background:var(--hi)}
+#res small{color:var(--mute);display:block;font-size:13px}
+main{max-width:1400px;margin:auto;padding:8px 16px 20px;position:relative}
+.stage{position:relative;perspective:2600px;margin:auto;aspect-ratio:1.42;max-height:calc(100vh - 235px);min-height:520px}
+.book{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 24px 40px #0007)}
+.pg{position:relative;background:var(--paper);overflow:hidden;padding:18px 20px 30px;display:flex;flex-direction:column}
+.pg.l{border-radius:10px 2px 2px 10px;box-shadow:inset -26px 0 30px -18px #0004}
+.pg.r{border-radius:2px 10px 10px 2px;box-shadow:inset 26px 0 30px -18px #0004}
+.pg .fol{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute)}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:5;transition:transform .75s cubic-bezier(.45,.05,.3,1)}
+.leaf>.pg{position:absolute;inset:0;backface-visibility:hidden}
+.leaf>.back{transform:rotateY(180deg)}
+.leaf.fwd{left:50%;transform-origin:left center}
+.leaf.bwd{left:0;transform-origin:right center}
+.leaf .pg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 40%,#0002);pointer-events:none}
+.ctrl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;color:var(--on)}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff50;background:#ffffff18;color:var(--on);font-size:22px}
+.ctrl input[type=range]{flex:1;max-width:620px;accent-color:var(--gold);height:44px}
+.ctrl output{min-width:150px;text-align:center;font-size:15px}
+/* month page */
+.mh{display:flex;align-items:flex-end;justify-content:space-between;border-top:5px solid var(--k);padding-top:6px;margin-bottom:6px;gap:8px}
+.mh .vs{font:800 clamp(18px,2vw,26px)/1 "Noto Serif Gujarati",serif;color:var(--k2)}
+.mh .vs small{font:500 13px "Hind Vadodara";color:var(--mute);margin-inline-start:6px}
+.mh .en{font:700 clamp(16px,1.7vw,22px)/1 "Cormorant Garamond",Georgia,serif;text-align:end}
+.mh .brand{font:600 13px "Noto Serif Gujarati",serif;color:var(--mute);display:block}
+.rows{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.rw{flex:1 1 0;display:grid;grid-template-columns:2.4em 4.6em 5.4em 1fr auto;align-items:center;gap:6px;border-bottom:1px solid var(--line);font-size:clamp(11.5px,1.02vw,14px);line-height:1.2;padding:0 4px;min-height:0}
+.rw:nth-child(odd){background:var(--row)}
+.rw .n{color:var(--mute);font-size:.85em}
+.rw .d{color:var(--mute);font-size:.88em}
+.rw .t{font-weight:600;color:var(--k2);white-space:nowrap}
+.rw .x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rw.has{cursor:pointer}
+.rw.has:hover,.rw.has.sel{background:var(--hi)}
+.rw.ms .x{font-weight:700}
+.rw .ic{display:flex;gap:3px;align-items:center}
+.rw .ic i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rw .ic .th{width:30px;height:22px;border-radius:3px;background-size:cover;box-shadow:0 0 0 1px #0002}
+.rw .ic .st{color:var(--gold);font-style:normal;width:auto;height:auto;font-size:13px}
+.rw.sun .d{color:#C0392B}
+/* chapter + cover pages */
+.cv{justify-content:center;text-align:center;background:linear-gradient(160deg,#8B2323,#5A1010);color:var(--on)}
+.cv h2{font:800 clamp(30px,4vw,52px)/1.05 "Noto Serif Gujarati",serif;margin:0 0 10px;color:#FFE3A8}
+.cv p{max-width:34em;margin:6px auto;font-size:clamp(14px,1.2vw,16px)}
+.mandala{width:min(60%,260px);margin:10px auto 16px;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.chp{gap:10px}
+.chp .kick{font:600 14px "Hind Vadodara";color:var(--k2)}
+.chp h2{margin:0;font:800 clamp(26px,3vw,40px)/1.05 "Noto Serif Gujarati",serif}
+.chp h3{margin:0;font:600 clamp(16px,1.5vw,20px)/1.2 "Cormorant Garamond",Georgia,serif;color:var(--mute)}
+.chp p{margin:0;font-size:clamp(13.5px,1.15vw,16px)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0}
+.stats div{font-size:13px;color:var(--mute)}
+.stats b{display:block;font:800 clamp(22px,2.4vw,32px)/1 "Hind Vadodara";color:var(--k2)}
+.evl{display:flex;flex-direction:column;gap:4px;overflow:auto}
+.evl button{display:grid;grid-template-columns:auto 1fr;gap:10px;text-align:start;border:0;background:var(--row);border-radius:8px;padding:6px 10px;min-height:44px;align-items:center}
+.evl button:hover{background:var(--hi)}
+.evl .dt{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.pro{gap:8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.card{border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--paper2);text-align:start;display:flex;flex-direction:column}
+.card .pic{flex:1;min-height:60px;background:#e8d9b8}
+.card .pic svg{width:100%;height:100%;display:block}
+.card span{padding:6px 10px;font-size:13.5px;line-height:1.25}
+.card span b{display:block;font-family:"Noto Serif Gujarati",serif}
+.card:hover{outline:3px solid var(--gold)}
+.tip{position:fixed;z-index:40;pointer-events:none;background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 12px;max-width:340px;box-shadow:0 10px 30px #0006;font-size:14px;display:none}
+/* film modal */
+dialog{border:0;padding:0;background:transparent;max-width:min(1100px,96vw);width:100%;max-height:96vh;color:var(--ink)}
+dialog::backdrop{background:#120806d9;backdrop-filter:blur(3px)}
+.fm{background:var(--paper);border-radius:16px;overflow:auto;max-height:96vh}
+.scr{position:relative;aspect-ratio:16/9;background:#1a0f0b;overflow:hidden;color:#fff}
+.shot{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+.shot.on{opacity:1}
+.s1{display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#9A2B1A,#3A0E08)}
+.s1 .ring{position:absolute;left:50%;top:46%;width:70%;aspect-ratio:1;translate:-50% -50%;opacity:.22;animation:spin 40s linear infinite}
+.s1 .big{font:800 clamp(28px,5.4vw,62px)/1.05 "Noto Serif Gujarati",serif;color:#FFE3A8;position:relative}
+.s1 .sub{font-size:clamp(14px,2vw,22px);opacity:.9;position:relative;margin-top:10px}
+.s1 .age{position:relative;margin-top:14px;font-size:clamp(12px,1.5vw,16px);opacity:.8}
+.on .rise{animation:rise .9s both}
+.on .rise2{animation:rise .9s .35s both}.on .rise3{animation:rise .9s .7s both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.s2 .art{position:absolute;inset:0;background-color:#2a1a12;background-repeat:no-repeat;transform-origin:50% 40%}
+.s2 .art svg{width:100%;height:100%;display:block}
+.s2.on .art{animation:kb 7s ease-out both}
+@keyframes kb{from{transform:scale(1.02) translate(1%,1%)}to{transform:scale(1.16) translate(-2%,-2%)}}
+.s2 .blur{position:absolute;inset:-20px;background-size:cover;filter:blur(18px) brightness(.55)}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:22px 5% 18px;background:linear-gradient(#0000,#000c 45%);font:600 clamp(16px,2.6vw,28px)/1.35 "Noto Serif Gujarati",serif}
+.cap small{display:block;font:500 clamp(11px,1.3vw,14px) "Hind Vadodara";opacity:.8;margin-top:6px}
+.badge{position:absolute;top:12px;left:12px;background:#000a;border-radius:6px;padding:3px 8px;font-size:12.5px}
+.s3{background:#F3E6C8}
+.s3 svg{width:100%;height:100%}
+.s3 .route{fill:none;stroke:#B8520A;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.s3.on .route{animation:draw 3s ease-in-out both}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.s3 .pulse{animation:pul 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pul{from{transform:scale(1);opacity:.8}to{transform:scale(3.4);opacity:0}}
+.s3 .plab{position:absolute;right:4%;top:6%;background:#2B1B12e6;color:#fff;border-radius:10px;padding:10px 14px;max-width:46%}
+.s3 .plab b{display:block;font:800 clamp(18px,2.6vw,30px)/1.1 "Noto Serif Gujarati",serif;color:#FFE3A8}
+.s4{background:linear-gradient(160deg,#5A1010,#2A0A06);display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:3%;align-items:center;padding:4%}
+.s4 .c{background:#fff1;border-radius:12px;padding:12px;font:500 clamp(12px,1.5vw,17px)/1.35 "Noto Serif Gujarati",serif;opacity:.65}
+.s4 .c.me{opacity:1;background:#E8730C;transform:scale(1.04)}
+.s4 .c small{display:block;font:500 12px "Hind Vadodara";opacity:.85;margin-bottom:4px}
+.s4.on .c{animation:rise .8s both}.s4.on .c:nth-child(2){animation-delay:.3s}.s4.on .c:nth-child(3){animation-delay:.6s}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);width:0}
+.fc{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fc button{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--paper2);padding:0 14px}
+.fc .sp{flex:1}
+.fc h3{margin:0;font:700 18px/1.2 "Noto Serif Gujarati",serif;flex:1 1 220px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;padding:14px}
+.box{background:var(--paper2);border-radius:12px;padding:12px 14px}
+.box h4{margin:0 0 6px;font:600 13px "Hind Vadodara";color:var(--mute)}
+.box .big{font:800 26px/1.1 "Noto Serif Gujarati",serif;color:var(--k2)}
+.box p{margin:4px 0;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a,.chips span{display:inline-block;border-radius:14px;padding:3px 10px;background:var(--paper);border:1px solid var(--line);font-size:13.5px;color:inherit;text-decoration:none}
+.chips a:hover{border-color:var(--k)}
+.strip{display:grid;grid-template-columns:repeat(31,1fr);gap:2px;margin-top:6px}
+.strip i{height:22px;border-radius:3px;background:var(--line)}
+.strip i.t{background:#E8B04A}.strip i.me{background:var(--k);box-shadow:0 0 0 2px var(--ink)}
+.life{position:relative;height:30px;border-radius:6px;overflow:hidden;display:flex;margin-top:8px}
+.life span{height:100%}
+.life .mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.src{font-size:13.5px;color:var(--mute)}
+.src a{color:var(--k2)}
+footer{max-width:1400px;margin:auto;padding:10px 16px 30px;color:#ffe9cfcc;font-size:13.5px}
+footer a{color:#FFE3A8}
+#load{position:fixed;inset:0;display:grid;place-content:center;color:var(--on);text-align:center;z-index:50;background:var(--bg2)}
+#load .b{width:260px;height:6px;border-radius:3px;background:#fff2;overflow:hidden;margin:12px auto}
+#load .b i{display:block;height:100%;width:0;background:var(--gold)}
+@media(max-width:900px){
+ .stage{aspect-ratio:auto;max-height:none;min-height:0}
+ .book{position:relative;inset:auto}
+ .pg.r{min-height:76vh}
+ .rows{overflow:visible}
+ .rw{flex:none;min-height:30px;padding:4px}
+ .rw .x{white-space:normal}
+ .rw:not(.has){min-height:22px}
+ .book{grid-template-columns:1fr}
+ .book .pg.l{display:none}
+ .pg.r{border-radius:10px}
+ .leaf{width:100%}.leaf.fwd{left:0}
+ header{grid-template-columns:1fr}.tools{justify-content:flex-start}
+ .s4{grid-template-columns:1fr;gap:8px}.s4 .c:not(.me){display:none}
+ .rw{grid-template-columns:2em 3.8em 4.6em 1fr auto;font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load"><div class="gu" style="font-size:28px">શ્રી સ્વામિનારાયણમ્</div><div class="b"><i id="lbar"></i></div><div id="ltxt">Opening the book…</div></div>
+<header>
+ <h1>શ્રી સ્વામિનારાયણમ્<small>The whole life of Shri Hari, day by day – turn the pages, tap a charitra</small></h1>
+ <div class="tools">
+  <input id="q" type="search" placeholder="શોધો · search a charitra or place" aria-label="Search charitras">
+  <select id="jump" aria-label="Go to year"></select>
+  <button class="pill" id="listen" aria-pressed="false" title="Read each charitra aloud in the film">Listen</button>
+ </div>
+ <nav class="ch" id="chs" aria-label="Chapters"></nav>
+</header>
+<div id="res" role="listbox"></div>
+<main>
+ <div class="stage" id="stage"><div class="book" id="book"><section class="pg l" id="L"></section><section class="pg r" id="R"></section></div></div>
+ <div class="ctrl">
+  <button id="prev" aria-label="Previous page">‹</button>
+  <input id="slider" type="range" min="0" value="0" aria-label="Page">
+  <output id="where"></output>
+  <button id="next" aria-label="Next page">›</button>
+ </div>
+</main>
+<footer>
+ <p><b>Sources.</b> Day lines and paintings: <span class="gu">શ્રી સ્વામિનારાયણમ્</span>, ed. Shastri Swami Nirgundasji, Shri Sahajanand Gurukul, Asarva, Ahmedabad (V.S. 2067 Fagan sud 3, 8 March 2011), published with the agna of Acharya Shri Koshalendraprasadji Maharaj. The pages before the birth follow <a href="https://www.swaminarayan.faith/media/3902/bhakta-chintamni.pdf">Bhaktachintamani (Nishkulanand Swami), prakarans 4–16</a>. Places and their positions: <a href="https://claude.ai/artifact/LZocjUdGTUGcoW9K638qa1">Shri Hari Vicharan map</a> (<a href="../vicharan/">site copy</a>). People: <a href="https://claude.ai/artifact/XsPJr5UEvdNiADmw5RkMo3">Satsang Parichay</a>. Vachanamrut: <a href="https://hardyshah.github.io/vachanamrut-concordance/">Vachanamrut concordance</a>.</p>
+ <p>Gregorian dates are the book's own. Paintings were cut out of the page scans automatically, so a few are missing or cropped. Drawn scenes marked "Illustration" are not from the book.</p>
+</footer>
+<div class="tip" id="tip"></div>
+<dialog id="dlg" aria-label="Charitra film">
+ <div class="fm">
+  <div class="fc"><h3 id="ftitle"></h3>
+   <button id="fprev" aria-label="Previous charitra">‹</button><button id="fplay" aria-label="Pause">❚❚</button><button id="freplay">Replay</button><button id="fnext" aria-label="Next charitra">›</button><button id="fclose" aria-label="Close">✕</button></div>
+  <div class="scr" id="scr"><div class="shot s1" id="s1"></div><div class="shot s2" id="s2"></div><div class="shot s3" id="s3"></div><div class="shot s4" id="s4"></div><div class="bar" id="fbar"></div></div>
+  <div class="info" id="info"></div>
+ </div>
+</dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GD='૦૧૨૩૪૫૬૭૮૯',gd=s=>String(s).replace(/\d/g,d=>GD[d]);
+const GM={Chaitra:'ચૈત્ર',Vaishakh:'વૈશાખ',Jeth:'જેઠ',Ashadh:'અષાઢ',Shravan:'શ્રાવણ',Bhadarvo:'ભાદરવો',Aso:'આસો',Kartak:'કારતક',Magshar:'માગશર',Posh:'પોષ',Maha:'મહા',Fagan:'ફાગણ',Adhik:'અધિક',Nij:'નિજ'};
+const gmon=m=>m.split(' ').map(w=>GM[w]||w).join(' ');
+const PK={sud:'સુદ',vad:'વદ'};
+const WD=['રવિવાર','સોમવાર','મંગળવાર','બુધવાર','ગુરુવાર','શુક્રવાર','શનિવાર'],WE=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const D0=Date.UTC(1781,3,1),dOf=n=>new Date(D0+n*864e5);
+const fmt=n=>{const d=dOf(n);return `${WE[d.getUTCDay()]} ${d.getUTCDate()} ${MEN[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+const tith=r=>`${gmon(r[1])} ${PK[r[2]]||r[2]} ${gd(r[3])}`;
+const age=n=>{if(n<1)return 'the day before the birth';const d=dOf(n),b=dOf(1);let y=d.getUTCFullYear()-b.getUTCFullYear(),m=d.getUTCMonth()-b.getUTCMonth(),dd=d.getUTCDate()-b.getUTCDate();if(dd<0){m--;dd+=30}if(m<0){y--;m+=12}return `Shri Hari's age: ${y} years ${m} months ${dd} days`};
+const CH=[
+ {k:'pre',gu:'પૂર્વભૂમિકા',en:'Before the birth',a:-1,b:-1,col:'#7D6B9E',
+  sum:'Bhaktachintamani opens before the birth: rishis at Badrikashram, Durvasa’s curse, Dharmadev and Bhaktimata, their diksha from Ramanand Swami, and Shri Krishna’s promise to be born as their son.',
+  gs:'બદરિકાશ્રમમાં ઋષિઓ, દુર્વાસાનો શાપ, ધર્મ-ભક્તિ, રામાનંદ સ્વામી પાસે દીક્ષા અને શ્રીકૃષ્ણનું વરદાન.'},
+ {k:'child',gu:'પ્રાગટ્ય અને બાળપણ',en:'Birth and childhood, Chhapaiya and Ayodhya',a:0,b:4106,col:'#E8730C',
+  sum:'Born on Chaitra sud 9, V.S. 1837 at Chhapaiya. The book follows Ghanshyam day by day: childhood leelas in Chhapaiya, the move to Ayodhya, the sacred thread (Fagan sud 10, 1788) and Bhaktimata’s passing (Kartak sud 10, 1791).',
+  gs:'છપૈયામાં પ્રાગટ્ય, બાળલીલાઓ, અયોધ્યા નિવાસ, જનોઈ અને ભક્તિમાતાનો અક્ષરવાસ.'},
+ {k:'van',gu:'વન વિચરણ',en:'Nilkanth Varni’s forest journey',a:4107,b:6715,col:'#2E8B57',
+  sum:'At eleven Ghanshyam leaves Ayodhya at dawn on Ashadh sud 10, V.S. 1849 and walks for seven years as Nilkanth Varni: the Himalaya, Nepal, the east, the south and the west, until Loj in Saurashtra.',
+  gs:'અષાઢ સુદ ૧૦, સંવત ૧૮૪૯ના રોજ ગૃહત્યાગ; સાત વર્ષ નીલકંઠ વર્ણી રૂપે વન વિચરણ, લોજ સુધી.'},
+ {k:'loj',gu:'લોજ, દીક્ષા અને ગાદી',en:'Loj, diksha and the gadi',a:6716,b:7578,col:'#B03A2E',
+  sum:'At Loj he meets Muktanand Swami, writes to Ramanand Swami, meets him at Piplana, takes bhagvati diksha as Sahajanand Swami and Narayan Muni, and receives the gadi before Ramanand Swami passes away.',
+  gs:'લોજમાં મુક્તાનંદ સ્વામી, પીપલાણામાં રામાનંદ સ્વામીનું મિલન, ભાગવતી દીક્ષા અને ગાદી.'},
+ {k:'guj',gu:'સૌરાષ્ટ્ર-ગુજરાતમાં વિચરણ',en:'Saurashtra, Kutch and Gujarat',a:7579,b:14112,col:'#2E6DA4',
+  sum:'The new mantra Swaminarayan, Gadhada from 1805, yagnas at Jetalpur and Dabhan, diksha of hundreds of paramhansas and constant travel among satsangis across Saurashtra, Kutch and Gujarat.',
+  gs:'સ્વામિનારાયણ મહામંત્ર, ગઢપુર, જેતલપુર અને ડભાણના યજ્ઞો, પરમહંસોની દીક્ષા અને સતત વિચરણ.'},
+ {k:'vach',gu:'વચનામૃત અને મંદિરો',en:'Vachanamrut, mandirs and Shikshapatri',a:14113,b:17956,col:'#8E5BB0',
+  sum:'The Vachanamrut discourses, mandirs at Ahmedabad, Bhuj, Vadtal, Dholera, Junagadh and Gadhada, the two Acharyas, the Shikshapatri and the meetings with Bishop Heber and Sir John Malcolm.',
+  gs:'વચનામૃત, અમદાવાદ, વડતાલ, ગઢપુર વગેરે મંદિરો, બે આચાર્યો, શિક્ષાપત્રી.'},
+ {k:'end',gu:'અંતર્ધાન અને પછી',en:'Antardhan and the days after',a:17957,b:99999,col:'#C79A2E',
+  sum:'On Jeth sud 10, V.S. 1886 at Gadhpur Shri Hari leaves for Akshardham. The book goes on for three more weeks: the saints and the Dharmakul in grief, Brahmanand Swami arriving from Junagadh.',
+  gs:'જેઠ સુદ ૧૦, સંવત ૧૮૮૬ ગઢપુરમાં અંતર્ધાન; પછીના દિવસોમાં સંતો અને ધર્મકુળનો વિયોગ.'}];
+const PRO=[
+ ['pre-badri','બદરિકાશ્રમમાં ઋષિઓ','Rishis gather at Badrikashram','હિમાલયમાં બદરિકાશ્રમે અનેક ઋષિઓ નરનારાયણના દર્શને આવે છે અને પૂજા કરે છે.','Many rishis come to Badrikashram in the Himalaya for darshan and puja of Nar-Narayan.','4–5',58],
+ ['pre-curse','દુર્વાસાનો શાપ','Durvasa’s curse','ઋષિઓ પૃથ્વી પરના અધર્મની વાત કરે છે; નારાયણ અવતાર લેવાનો નિશ્ચય કરે છે. સભામાં સન્માન ન મળતાં દુર્વાસા સૌને મૃત્યુલોકમાં જન્મનો શાપ આપે છે.','The rishis describe adharma on earth and Narayan resolves to take birth. Durvasa, unwelcomed in the assembly, curses all to be born on earth.','6–7',65],
+ ['pre-asura','અસુરોનો ઉપાય','The asuras’ plan','શાપથી સૌ દુઃખી થાય છે, નારાયણ આશ્વાસન આપે છે. અસુરો ગુરુનું રૂપ ધરી ઘરોમાં પ્રવેશવાનો ઉપાય કરે છે અને અધર્મ વધે છે.','Narayan consoles all. The asuras plan to enter homes disguised as gurus, and adharma spreads over the earth.','8–9',72],
+ ['pre-dharma','ઈટારમાં ધર્મદેવ','Dharmadev at Itar','સરવાર દેશમાં ઈટાર ગામના પાંડે કુળમાં બાલશર્માના પુત્ર ધર્મ વેદ-શાસ્ત્ર ભણી પંડિત થાય છે.','In Itar village of the Sarvar region, Dharma, son of Balsharma Pande, studies the Vedas and shastras.','10',79],
+ ['pre-vivah','ધર્મ-ભક્તિનો વિવાહ','Marriage of Dharma and Bhakti','મનોરમા નદી પાસે છપૈયા ગામની ભક્તિ (પ્રેમવતી) સાથે ધર્મનો વિવાહ થાય છે.','Dharma marries Bhakti, called Premvati, of Chhapaiya near the Manorama river.','11',83],
+ ['pre-diksha','રામાનંદ સ્વામી પાસે દીક્ષા','Diksha from Ramanand Swami','પ્રયાગમાં રામાનંદ સ્વામી મળે છે; ધર્મ-ભક્તિ ભાગવતી દીક્ષા લે છે અને એકાંતિક ધર્મનો ઉપદેશ પામે છે.','At Prayag they meet Ramanand Swami, take bhagvati diksha and are taught ekantik dharma.','12–13',88],
+ ['pre-boon','શ્રીકૃષ્ણનું વરદાન','Shri Krishna’s boon','અસુરોથી પીડાતાં ધર્મ-ભક્તિ પ્રાર્થના કરે છે; શ્રીકૃષ્ણ કહે છે: “હરિનામે હું તમારે ઘેર બાળ થઈશ.”','Troubled by asuras, they pray; Shri Krishna promises: “I will be born in your home as a child named Hari.”','14–15',97],
+ ['pre-hanuman','હનુમાનજીનું આશ્વાસન','Hanumanji’s promise','હનુમાનજી વિપ્ર વેષે આવી રક્ષાનું વચન આપે છે. ચૈત્ર સુદ નવમી, સોમવારે, રાત્રે દસ ઘડી જતાં પ્રભુ પ્રગટ્યા.','Hanumanji comes as a brahmin and promises protection. On Chaitra sud 9, a Monday, ten ghadis into the night, the Lord is born.','16',101]];
+let B,ART=null,OUT=null,pages=[],byN=new Map(),txt=[],flat=[];
+const prog=(f,t)=>{$('#lbar').style.width=(f*100).toFixed(0)+'%';if(t)$('#ltxt').textContent=t};
+async function getJSON(u,w){const r=await fetch(u);const rd=r.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;prog(Math.min(.98,got/w),`Opening the book… ${(got/1e6).toFixed(1)} MB`)}return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))}
+const chOf=n=>CH.findIndex(c=>n>=c.a&&n<=c.b);
+function build(){
+ // page list: cover, prologue (2 pages), then chapters with openers
+ pages.push({t:'cover'});pages.push({t:'chap',c:0});pages.push({t:'pro',i:0});pages.push({t:'pro',i:4});
+ let cur=0;
+ B.pages.forEach((p,k)=>{const nE=p.r[p.r.length-1][0];
+  while(cur+1<CH.length&&CH[cur+1].a<=nE){cur++;pages.push({t:'chap',c:cur})}
+  pages.push({t:'m',k});
+  p.r.forEach(r=>{byN.set(r[0],{k,r});if(r[4]||B.x[r[0]]?.ms)flat.push(r[0])});
+ });
+ pages.push({t:'end'});
+}
+function pageOfN(n){const e=byN.get(n);return e?pages.findIndex(p=>p.t==='m'&&p.k===e.k):0}
+const thumb=(pid,w=30,h=22)=>{const p=B.pics[pid];const s=w/p[2];return `background-image:url(pics/y${p[0]}.jpg);background-size:${(maxW(p[0])*s).toFixed(1)}px auto;background-position:0 ${(-p[1]*s).toFixed(1)}px;width:${w}px;height:${(p[3]*s).toFixed(0)}px`};
+const MW={};const maxW=y=>MW[y]??=Math.max(...B.pics.filter(p=>p[0]===y).map(p=>p[2]));
+const CATC={utsav:'#E9B949',bal:'#E8730C',yagna:'#C0392B',mandir:'#8E5BB0',diksha:'#B03A2E',parcha:'#2E6DA4',upadesh:'#2E8B57',darshan:'#C79A2E'};
+function renderPage(i){
+ const p=pages[i];if(!p)return '<div></div>';const fol=`<div class="fol">${i}</div>`;
+ if(p.t==='cover')return `<div class="pg cv" style="padding:30px">${mandala()}<h2>શ્રી સ્વામિનારાયણમ્</h2><p class="gu">ભગવાન શ્રી સ્વામિનારાયણનું દિવસવાર જીવનચરિત્ર</p><p>The life of Shri Swaminarayan, day by day, from the book’s ${B.pages.length} register pages, ${flat.length.toLocaleString()} charitras and ${B.pics.length} paintings. Turn the page or tap ›.</p></div>`;
+ if(p.t==='end')return `<div class="pg cv">${mandala()}<h2>જય શ્રી સ્વામિનારાયણ</h2><p>End of the book. The register closes on 30 June 1830.</p></div>`;
+ if(p.t==='chap'){const c=CH[p.c],n=c.a<0?null:c;const ev=c.a<0?PRO.map((x,j)=>`<button data-pro="${j}"><span class="dt">BC ${x[5]}</span><span><b class="gu">${x[1]}</b> ${esc(x[2])}</span></button>`).join(''):Object.entries(B.x).filter(([k,v])=>v.ms&&+k>=c.a&&+k<=c.b).map(([k,v])=>`<button data-n="${k}"><span class="dt">${fmt(+k).slice(4)}</span><span><b class="gu">${esc(v.ms[1])}</b> ${esc(v.ms[0])}</span></button>`).join('');
+  let st='';if(c.a>=0){const ns=flat.filter(n=>n>=c.a&&n<=c.b);const pl=new Set();ns.forEach(n=>(B.x[n]?.pl||[]).forEach(q=>pl.add(q)));const pc=B.pics.filter(q=>q[5].some(n=>n>=c.a&&n<=c.b)).length;
+   st=`<div class="stats"><div><b>${ns.length.toLocaleString()}</b>charitras</div><div><b>${pl.size}</b>places</div><div><b>${pc}</b>paintings</div><div><b>${fmt(Math.max(c.a,0)).slice(-4)}–${fmt(Math.min(c.b,17986)).slice(-4)}</b>years</div></div>`}
+  return `<div class="pg chp" style="border-top:8px solid ${c.col}"><div class="kick">Chapter ${p.c+1}</div><h2>${c.gu}</h2><h3>${esc(c.en)}</h3><p class="gu">${c.gs}</p><p>${esc(c.sum)}</p>${st}<div class="evl">${ev}</div>${fol}</div>`}
+ if(p.t==='pro'){return `<div class="pg pro"><div class="mh"><div class="vs">પૂર્વભૂમિકા<small>Bhaktachintamani</small></div><div class="en">Before the birth</div></div><div class="cards">${PRO.slice(p.i,p.i+4).map((x,j)=>`<button class="card" data-pro="${p.i+j}"><div class="pic" data-art="${x[0]}"></div><span><b>${x[1]}</b>${esc(x[2])} · prakaran ${x[5]}</span></button>`).join('')}</div>${fol}</div>`}
+ const bp=B.pages[p.k],d=dOf(bp.r[Math.floor(bp.r.length/2)][0]);
+ const used=new Set();
+ const rows=bp.r.map(r=>{const x=B.x[r[0]]||{},has=!!r[4]||!!x.ms,dd=dOf(r[0]);let ic='';
+  if(x.ms)ic+='<i class="st">★</i>';if(r[4]&&x.c&&CATC[x.c])ic+=`<i style="background:${CATC[x.c]}" title="${x.c}"></i>`;
+  if(x.pi){const f=x.pi.find(q=>!used.has(q));if(f!=null){used.add(f);ic+=`<span class="th" style="${thumb(f,30)}"></span>`}}
+  return `<div class="rw${has?' has':''}${x.ms?' ms':''}${dd.getUTCDay()===0?' sun':''}" ${has?`data-n="${r[0]}" tabindex="0" role="button"`:''}><span class="n">${String(r[0]).padStart(3,'0')}</span><span class="d">${dd.getUTCDate()} ${WE[dd.getUTCDay()]}</span><span class="t">${PK[r[2]]||r[2]}-${gd(r[3])}</span><span class="x gu">${esc(r[4]||(x.ms?x.ms[1]:''))}</span><span class="ic">${ic}</span></div>`}).join('');
+ return `<div class="pg"><div class="mh"><div><span class="brand">શ્રી સ્વામિનારાયણમ્ · ${gmon(bp.r[0][1])}</span><span class="vs">વિ.સં. ${gd(bp.vs)}</span></div><div class="en">${d.getUTCFullYear()} ${MEN[d.getUTCMonth()]}</div></div><div class="rows">${rows}</div><div class="fol">book p. ${bp.p-34} · ${i}</div></div>`;
+}
+function mandala(){let s='<svg class="mandala" viewBox="-100 -100 200 200" aria-hidden="true">';for(let i=0;i<24;i++)s+=`<path d="M0,-92 Q12,-60 0,-30 Q-12,-60 0,-92Z" fill="#E9B949" opacity=".85" transform="rotate(${i*15})"/>`;for(let i=0;i<12;i++)s+=`<circle cx="0" cy="-48" r="9" fill="none" stroke="#FFE3A8" stroke-width="2" transform="rotate(${i*30})"/>`;return s+'<circle r="22" fill="#E8730C"/><circle r="10" fill="#FFE3A8"/></svg>'}
+const wide=()=>innerWidth>900;
+let at=1; // index of right page (wide) or page (narrow)
+const spreadOf=i=>wide()?(i%2?i:i+1):i;
+function fill(el,html){const t=document.createElement('div');t.innerHTML=html;const n=t.firstElementChild;el.className=el.className.split(' ').filter(c=>/^(l|r|front|back)$/.test(c)).join(' ')+' '+n.className;el.innerHTML=n.innerHTML;el.setAttribute('style',n.getAttribute('style')||'');hydrate(el)}
+function show(){fill($('#L'),renderPage(wide()?at-1:-5));fill($('#R'),renderPage(at));sync()}
+function sync(){$('#slider').max=pages.length-1;$('#slider').value=at;const p=pages[at];let w='';
+ if(p?.t==='m'){const bp=B.pages[p.k];const d=dOf(bp.r[10][0]);w=`${MEN[d.getUTCMonth()]} ${d.getUTCFullYear()} · વિ.સં. ${gd(bp.vs)}`}else if(p?.t==='chap')w=CH[p.c].en;else if(p?.t==='pro')w='Before the birth';else w='Cover';
+ $('#where').textContent=w;const c=curCh();document.querySelectorAll('#chs button').forEach((b,i)=>b.classList.toggle('on',i===c));
+ const p2=pages[at];if(p2?.t==='m'){const y=dOf(B.pages[p2.k].r[0][0]).getUTCFullYear();$('#jump').value=y}}
+function curCh(){for(let i=at;i>=0;i--){const p=pages[i];if(p.t==='chap')return p.c;if(p.t==='pro')return 0}return -1}
+let busy=false;
+function go(to,anim=true){to=Math.max(wide()?1:0,Math.min(pages.length-1,spreadOf(to)));if(to===at||busy)return;
+ const fwd=to>at;if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){at=to;show();return}
+ busy=true;const leaf=document.createElement('div');leaf.className='leaf '+(fwd?'fwd':'bwd');
+ const f=document.createElement('section'),bk=document.createElement('section');f.className='pg front '+(fwd?'r':'l');bk.className='pg back '+(fwd?'l':'r');leaf.append(f,bk);
+ if(wide()){
+  if(fwd){f.innerHTML='';fill(f,renderPage(at));fill(bk,renderPage(to-1));fill($('#R'),renderPage(to))}
+  else{fill(f,renderPage(at-1));fill(bk,renderPage(to));fill($('#L'),renderPage(to-1))}
+ }else{ if(fwd){fill(f,renderPage(at));fill(bk,renderPage(to));fill($('#R'),renderPage(to))}else{leaf.className='leaf fwd';fill(f,renderPage(to));fill(bk,renderPage(at));leaf.style.transform='rotateY(-180deg)';}}
+ $('#book').appendChild(leaf);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{leaf.style.transform=(wide()?(fwd?'rotateY(-180deg)':'rotateY(180deg)'):(fwd?'rotateY(-180deg)':'rotateY(0deg)'))}));
+ setTimeout(()=>{leaf.remove();at=to;show();busy=false;if(!wide()&&$('#stage').getBoundingClientRect().top<0)$('#stage').scrollIntoView({behavior:'smooth'})},800)}
+function hydrate(el){el.querySelectorAll('[data-art]').forEach(async d=>{await loadArt();d.innerHTML=uniq(ART[d.dataset.art])})}
+async function loadArt(){if(!ART)ART=await (await fetch('art.json')).json();if(!OUT)OUT=await (await fetch('outline.json')).json()}
+// ---- film
+let F={list:[],i:0,t0:0,paused:false,raf:0,dur:16000,el:0};
+const SH=[[0,2800],[2800,8800],[8800,12600],[12600,16000]];
+function listFor(kind){return kind==='pro'?PRO.map((x,j)=>'p'+j):flat}
+async function openN(id){await loadArt();F.list=String(id).startsWith('p')?listFor('pro'):listFor();F.i=Math.max(0,F.list.indexOf(String(id).startsWith('p')?id:+id));if(!$('#dlg').open)$('#dlg').showModal();play()}
+function cur(){return F.list[F.i]}
+function sceneFor(n,x){if(x.ms)return {svg:ART['ms-'+x.ms[2]],badge:'Illustration · main event'};const c=CH[chOf(n)]?.k;if(c==='child')return {svg:ART['pl-childhood'],badge:'Illustration · setting'};const pl=(x.pl||[])[0];const t=pl!=null?B.places[pl][4]:null;const k='pl-'+(t&&t!=='childhood'&&ART['pl-'+t]?t:(c==='van'?'forest':'village'));return {svg:ART[k],badge:'Illustration · setting'}}
+let UQ=0;const uniq=s=>{if(!s)return '';const u='u'+(++UQ);return s.replace(/id="([^"]+)"/g,`id="$1${u}"`).replace(/url\(#([^)]+)\)/g,`url(#$1${u})`).replace(/href="#([^"]+)"/g,`href="#$1${u}"`)};
+function play(){cancelAnimationFrame(F.raf);speechSynthesis?.cancel?.();const id=cur();const isP=String(id).startsWith('p');
+ let title,s1,s2,s3,s4,infoH,say;
+ if(isP){const j=+id.slice(1),x=PRO[j];title=`${x[1]} · ${x[2]}`;
+  s1=`<svg class="ring" viewBox="-100 -100 200 200">${mandala().replace(/^<svg[^>]*>/,'').replace('</svg>','')}</svg><div class="big rise">${x[1]}</div><div class="sub rise2">પૂર્વભૂમિકા · Before the birth</div><div class="age rise3">Bhaktachintamani, prakaran ${x[5]}</div>`;
+  s2=`<div class="art">${uniq(ART[x[0]])}</div><span class="badge">Illustration</span><div class="cap">${esc(x[3])}<small>${esc(x[4])}</small></div>`;
+  s3=mapShot(null,[]);s4=around(F.list,F.i,k=>{const y=PRO[+k.slice(1)];return [y[1],'BC '+y[5]]});
+  infoH=`<div class="box"><h4>Where it is told</h4><div class="big">પ્રકરણ ${gd(x[5])}</div><p>Bhaktachintamani by Nishkulanand Swami</p></div><div class="box"><h4>In brief</h4><p class="gu">${esc(x[3])}</p><p>${esc(x[4])}</p></div><div class="box src"><h4>Source</h4><p><a href="${B.bcurl}#page=${x[6]}">Bhaktachintamani, Bhuj PDF p. ${x[6]}</a>. Picture drawn for this page, not from the book.</p></div>`;say=x[3];
+ }else{const n=+id,e=byN.get(n),r=e.r,x=B.x[n]||{},bp=B.pages[e.k],d=dOf(n);
+  const text=r[4]||(x.ms?x.ms[1]:'');title=`${tith(r)} · ${fmt(n)}`;
+  s1=`<svg class="ring" viewBox="-100 -100 200 200">${mandala().replace(/^<svg[^>]*>/,'').replace('</svg>','')}</svg><div class="big rise">${tith(r)}</div><div class="sub rise2">${WD[d.getUTCDay()]} · વિ.સં. ${gd(bp.vs)} · ${fmt(n)}</div><div class="age rise3">${x.ms?'★ '+esc(x.ms[0])+' · ':''}${age(n)}</div>`;
+  let art,badge;if(x.pi?.length){const p=B.pics[x.pi[0]];art=`<div class="blur" style="background-image:url(pics/y${p[0]}.jpg)"></div><div class="art" style="background-image:url(pics/y${p[0]}.jpg);background-size:${(maxW(p[0])/p[2]*100).toFixed(2)}% auto;background-position:0 ${(p[1]/(sprH(p[0])-p[3])*100).toFixed(3)}%;aspect-ratio:${p[2]}/${p[3]};inset:auto;height:100%;left:50%;translate:-50% 0"></div>`;badge='Painting from the book, p. '+(p[4]-34)}
+  else{const sc=sceneFor(n,x);art=`<div class="art">${uniq(sc.svg)}</div>`;badge=sc.badge}
+  s2=`${art}<span class="badge">${badge}</span><div class="cap">${esc(text)}<small>${x.ms?esc(x.ms[0])+' · ':''}${fmt(n)}</small></div>`;
+  s3=mapShot(n,x.pl||[]);s4=around(F.list,F.i,k=>{const q=byN.get(+k).r;return [q[4]||'',tith(q)+' · '+fmt(+k).slice(4)]});
+  infoH=info(n,r,x,bp);say=text}
+ $('#ftitle').textContent=title;$('#s1').innerHTML=s1;$('#s2').innerHTML=s2;$('#s3').innerHTML=s3;$('#s4').innerHTML=s4;$('#info').innerHTML=infoH;
+ $('#s3').querySelectorAll('.route').forEach(p=>{const L=p.getTotalLength?.()||1000;p.style.setProperty('--len',L);p.style.strokeDasharray=L});
+ document.querySelectorAll('.shot').forEach(s=>s.classList.remove('on'));F.t0=performance.now();F.paused=false;F.el=0;F.cur=-1;$('#fplay').textContent='❚❚';
+ if($('#listen').getAttribute('aria-pressed')==='true'&&'speechSynthesis'in window){const u=new SpeechSynthesisUtterance(say);u.lang='gu-IN';const v=speechSynthesis.getVoices().find(v=>/^gu/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^hi/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+ tick()}
+const SPH={};const sprH=y=>SPH[y]??=Math.max(...B.pics.filter(p=>p[0]===y).map(p=>p[1]+p[3]));
+function tick(){F.raf=requestAnimationFrame(tick);if(F.paused)return;const t=performance.now()-F.t0;const k=SH.findIndex(([a,b])=>t>=a&&t<b);const s=k<0?3:k;
+ if(s!==F.cur){F.cur=s;document.querySelectorAll('.shot').forEach((e,i)=>e.classList.toggle('on',i===s))}
+ $('#fbar').style.width=Math.min(100,t/F.dur*100)+'%';if(t>F.dur)cancelAnimationFrame(F.raf)}
+function around(list,i,get){return [i-1,i,i+1].map((j,m)=>{const k=list[j];if(k==null)return '<div class="c" style="visibility:hidden"></div>';const [a,b]=get(k);return `<div class="c${m===1?' me':''}"><small>${esc(b)}</small>${esc(a)}</div>`}).join('')}
+function prj(lo,la){const P=OUT.proj;return [(lo-P.lon0)*P.k*P.cs,(P.lat0-la)*P.k]}
+function mapShot(n,pl){if(!OUT)return '';let pts=[];if(n!=null){const seen=[];for(let j=flat.indexOf(n);j>=0&&seen.length<10;j--){const q=B.x[flat[j]]?.pl;if(q)for(const a of q.slice().reverse()){const P=B.places[a];if(P[2]!=null&&seen[0]!==a)seen.unshift(a)}if(flat[j]<n-400)break}pts=seen.slice(-10)}
+ const here=pl.map(a=>B.places[a]).find(P=>P[2]!=null);
+ if(!here){return `<svg viewBox="0 0 1240 1240" preserveAspectRatio="xMidYMid meet"><path d="${OUT.india}" fill="#E7D3A8" stroke="#9B7B52" stroke-width="2"/><path d="${OUT.nepal}" fill="#E0CFA9" stroke="#9B7B52" stroke-width="2"/></svg><div class="plab"><b>${n==null?'બદરિકાશ્રમ · છપૈયા':'—'}</b>${n==null?'The story moves from the Himalaya to Chhapaiya':'The book names no place for this day'}</div>`}
+ const xy=pts.map(a=>prj(B.places[a][3],B.places[a][2]));const [hx,hy]=prj(here[3],here[2]);xy.push([hx,hy]);
+ let x0=Math.min(...xy.map(p=>p[0])),x1=Math.max(...xy.map(p=>p[0])),y0=Math.min(...xy.map(p=>p[1])),y1=Math.max(...xy.map(p=>p[1]));
+ const w=Math.max(260,x1-x0)*1.6,h=w*9/16,cx=(x0+x1)/2,cy=(y0+y1)/2;const vb=`${cx-w/2} ${cy-h/2} ${w} ${h}`;const sc=w/900;
+ let km=0;if(pts.length){const a=B.places[pts[pts.length-1]];if(a!==here)km=hav(a[2],a[3],here[2],here[3])}
+ return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><rect x="-2000" y="-2000" width="6000" height="6000" fill="#BFD7E6"/><path d="${OUT.india}" fill="#F1E3C2" stroke="#9B7B52" stroke-width="${2*sc}"/><path d="${OUT.nepal}" fill="#E8D9B4" stroke="#9B7B52" stroke-width="${2*sc}"/>${xy.length>1?`<path class="route" style="stroke-width:${5*sc}" d="M${xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}"/>`:''}${pts.map(a=>{const [x,y]=prj(B.places[a][3],B.places[a][2]);return `<circle cx="${x}" cy="${y}" r="${5*sc}" fill="#7A1F1F"/><text x="${x+8*sc}" y="${y-6*sc}" font-size="${17*sc}" fill="#3A1A08" font-family="Noto Serif Gujarati">${esc(B.places[a][1])}</text>`}).join('')}<circle class="pulse" cx="${hx}" cy="${hy}" r="${9*sc}" fill="#E8730C"/><circle cx="${hx}" cy="${hy}" r="${9*sc}" fill="#E8730C" stroke="#fff" stroke-width="${3*sc}"/></svg><div class="plab"><b>${esc(here[1])}</b>${esc(here[0])}${km>2?`<br><small>${Math.round(km)} km from the last named stop</small>`:''}</div>`}
+const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function info(n,r,x,bp){const d=dOf(n);const c=chOf(n);
+ const pl=(x.pl||[]).map(a=>B.places[a]);
+ const pe=(x.pe||[]).map(k=>{const p=B.people[k];return p[3]?`<a href="${B.dir}#p-${esc(p[3])}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`}).join('');
+ const vc=(x.v||[]).map(v=>`<a href="${B.conc}">${esc(v[0])}</a>`).join('');
+ const strip=bp.r.map(q=>`<i class="${q[0]===n?'me':q[4]?'t':''}" title="${q[0]}"></i>`).join('');
+ const life=CH.slice(1).map(h=>`<span style="flex:${Math.min(h.b,17986)-h.a+1};background:${h.col}" title="${esc(h.en)}"></span>`).join('')+`<i class="mk" style="left:${(n/17986*100).toFixed(2)}%"></i>`;
+ const kind=x.c?(B.leecat.find(k=>k[0]===x.c)||[]):[];
+ return `<div class="box"><h4>Date</h4><div class="big">${tith(r)}</div><p class="gu">${WD[d.getUTCDay()]} · વિક્રમ સંવત ${gd(bp.vs)}</p><p>${fmt(n)} · day ${n} of the book</p><p>${age(n)}</p></div>
+ <div class="box"><h4>Place</h4>${pl.length?pl.map(P=>`<div class="big" style="font-size:22px">${esc(P[1])}</div><p>${esc(P[0])}</p>`).join(''):'<p>The book names no place on this line.</p>'}${kind.length?`<h4 style="margin-top:8px">Kind of leela</h4><div class="chips"><span style="border-color:${CATC[x.c]||'var(--line)'}">${esc(kind[1])} · ${esc(kind[2])}</span></div>`:''}</div>
+ ${pe||vc?`<div class="box">${pe?`<h4>People named</h4><div class="chips">${pe}</div>`:''}${vc?`<h4 style="margin-top:8px">Vachanamrut this day</h4><div class="chips">${vc}</div>`:''}</div>`:''}
+ <div class="box"><h4>This month in the book</h4><div class="strip" style="grid-template-columns:repeat(${bp.r.length},1fr)">${strip}</div><p>${bp.r.filter(q=>q[4]).length} of ${bp.r.length} days have a charitra.</p><h4 style="margin-top:8px">Where in the life</h4><div class="life">${life}</div><p>Chapter ${c+1}: ${esc(CH[c]?.en||'')}</p></div>
+ <div class="box src"><h4>Sources</h4><p>Line: <span class="gu">શ્રી સ્વામિનારાયણમ્</span>, register page ${bp.p-34} (scan p. ${bp.p}).</p>${x.pi?.length?`<p>Painting: the same page of the book.</p>`:''}${x.bc?`<p>Also told in <a href="${B.bcurl}#page=${x.bc[1]}">Bhaktachintamani p. ${x.bc[1]}</a>: <span class="gu">${esc(x.bc[0])}</span></p>`:''}${pl.length?`<p>Place position: <a href="https://claude.ai/artifact/LZocjUdGTUGcoW9K638qa1">Shri Hari Vicharan map</a>.</p>`:''}${x.v?`<p><a href="${B.conc}">Vachanamrut concordance</a></p>`:''}</div>`}
+// ---- events
+function bind(){
+ $('#next').onclick=()=>go(at+(wide()?2:1));$('#prev').onclick=()=>go(at-(wide()?2:1));
+ $('#slider').oninput=e=>{at=spreadOf(+e.target.value);show()};
+ addEventListener('keydown',e=>{if($('#dlg').open){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);return}if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+ $('#book').addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-pro]');if(!t)return;if(t.dataset.pro!=null)openN('p'+t.dataset.pro);else openN(+t.dataset.n)});
+ $('#book').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-n]');if(t)openN(+t.dataset.n)}});
+ let sx=null;$('#stage').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});$('#stage').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)(dx<0?$('#next'):$('#prev')).click();sx=null});
+ const tip=$('#tip');$('#book').addEventListener('mousemove',e=>{const t=e.target.closest('.rw.has');if(!t){tip.style.display='none';return}const n=+t.dataset.n,q=byN.get(n).r,x=B.x[n]||{};tip.innerHTML=`<b>${tith(q)}</b> · ${fmt(n)}<div class="gu">${esc(q[4]||x.ms?.[1]||'')}</div>${x.pi?.length?`<div style="margin-top:6px;${thumb(x.pi[0],200)}"></div>`:''}<small style="color:var(--mute)">Tap to open the film</small>`;tip.style.display='block';tip.style.left=Math.min(innerWidth-360,e.clientX+16)+'px';tip.style.top=Math.min(innerHeight-260,e.clientY+16)+'px'});
+ $('#book').addEventListener('mouseleave',()=>tip.style.display='none');
+ $('#fclose').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>{cancelAnimationFrame(F.raf);speechSynthesis?.cancel?.();const id=cur();if(!String(id).startsWith('p')){const p=pageOfN(+id);if(Math.abs(spreadOf(p)-at)>0){at=spreadOf(p);show()}document.querySelectorAll('.rw.sel').forEach(r=>r.classList.remove('sel'));document.querySelector(`.rw[data-n="${id}"]`)?.classList.add('sel')}});
+ $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+ $('#freplay').onclick=play;$('#fnext').onclick=()=>step(1);$('#fprev').onclick=()=>step(-1);
+ $('#fplay').onclick=()=>{F.paused=!F.paused;$('#fplay').textContent=F.paused?'▶':'❚❚';if(F.paused){F.el=performance.now()-F.t0;document.querySelector('#scr').style.setProperty('--ps','paused');document.querySelectorAll('#scr *').forEach(e=>e.style.animationPlayState='paused')}else{F.t0=performance.now()-F.el;document.querySelectorAll('#scr *').forEach(e=>e.style.animationPlayState='');tick()}};
+ $('#listen').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');try{localStorage.setItem('ssb-listen',b.getAttribute('aria-pressed'))}catch{}};
+ try{if(localStorage.getItem('ssb-listen')==='true')$('#listen').setAttribute('aria-pressed','true')}catch{}
+ const ys=[...new Set(B.pages.map(p=>dOf(p.r[0][0]).getUTCFullYear()))];$('#jump').innerHTML='<option value="">Year…</option>'+ys.map(y=>`<option>${y}</option>`).join('');
+ $('#jump').onchange=e=>{const y=+e.target.value;if(!y)return;const k=B.pages.findIndex(p=>dOf(p.r[p.r.length-1][0]).getUTCFullYear()>=y);go(pages.findIndex(p=>p.t==='m'&&p.k===k),false)};
+ $('#chs').innerHTML=CH.map((c,i)=>`<button data-c="${i}"><b>${c.gu}</b><small>${c.a<0?'BC':fmt(Math.max(c.a,0)).slice(-4)+'–'+fmt(Math.min(c.b,17986)).slice(-4)}</small></button>`).join('');
+ $('#chs').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(pages.findIndex(p=>p.t==='chap'&&p.c===+b.dataset.c),false)};
+ let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>search(e.target.value.trim()),180)};
+ $('#res').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#res').classList.remove('show');const n=+b.dataset.n;go(pageOfN(n),false);openN(n)};
+ document.addEventListener('click',e=>{if(!e.target.closest('#res,#q'))$('#res').classList.remove('show')});
+ let rw=wide();addEventListener('resize',()=>{if(wide()!==rw){rw=wide();at=spreadOf(at);show()}});
+ addEventListener('hashchange',route);
+ addEventListener('claude:export',e=>e.detail.setRows('#book',flat.map(n=>{const q=byN.get(n).r;return {'Day':n,'Date':fmt(n),'Tithi':tith(q),'Charitra':q[4]}})));
+}
+function step(d){F.i=Math.max(0,Math.min(F.list.length-1,F.i+d));play()}
+function search(q){const R=$('#res');if(q.length<2){R.classList.remove('show');return}const ql=q.toLowerCase();const pm=new Set(B.places.map((p,i)=>(p[0].toLowerCase().includes(ql)||p[1].includes(q))?i:-1).filter(i=>i>=0));
+ const out=[];for(const n of flat){const r=byN.get(n).r,x=B.x[n]||{};if(r[4].includes(q)||(x.pl||[]).some(a=>pm.has(a))||(x.ms&&x.ms[0].toLowerCase().includes(ql))){out.push(n);if(out.length>=120)break}}
+ R.innerHTML=out.length?out.map(n=>{const r=byN.get(n).r;return `<button data-n="${n}"><small>${tith(r)} · ${fmt(n)}</small><span class="gu">${esc(r[4])}</span></button>`}).join(''):'<p style="padding:12px">No charitra found.</p>';R.classList.add('show')}
+function route(){const h=location.hash.slice(1);const m=h.match(/^d-(\d+)$/);if(m&&byN.has(+m[1])){go(pageOfN(+m[1]),false);openN(+m[1])}}
+(async()=>{try{B=await getJSON('book.json',1404530);prog(1,'');build();bind();at=spreadOf(1);show();$('#load').remove();route()}catch(e){$('#ltxt').textContent='The book could not open: '+e.message}})();
+}
+</script>
+<script>window.SP_WALK_PAGE="book";</script>
+<script src="../site/sp.js?v=2" defer></script>
+</body>
+</html>
