@@ -11,6 +11,7 @@
 //   CARTESIA_VOICE_ID_MALE / CARTESIA_VOICE_ID_FEMALE   the Indian male / female options (default: the first Hindi
 //                       masculine / feminine voice in Cartesia's library)
 //   CARTESIA_MODEL      default sonic-3.6
+//   CARTESIA_PRONUNCIATION_DICT_ID   a pronunciation dictionary made in the Cartesia playground (optional)
 //   ALLOWED_ORIGINS     comma separated, default https://hardyshah.github.io
 //   TTS_PER_MINUTE      requests per visitor per minute, default 40
 const KEY = Deno.env.get("CARTESIA_API_KEY") ?? "";
@@ -21,6 +22,8 @@ const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? Deno.env.get("ALLOWED_ORIGIN
   .split(",").map((s) => s.trim()).filter(Boolean);
 const PER_MIN = +(Deno.env.get("TTS_PER_MINUTE") ?? "40") || 40;
 const MAX_CHARS = 600; // the site sends one sentence or paragraph at a time
+// tones the site may ask for (devotional reading: calm by default)
+const EMOTIONS = new Set(["calm", "content", "peaceful", "serene", "neutral", "grateful", "contemplative", "happy"]);
 const LANGS = new Set(["en", "gu", "hi", "mr", "bn", "ta", "te", "kn", "ml", "pa", "ur", "ne", "sa", "fr", "de", "es", "pt", "it", "nl", "ja", "zh", "ko", "ru", "ar", "pl", "tr", "sv"]);
 
 const allowed = (origin: string | null) =>
@@ -82,13 +85,15 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
   if (limited(ip)) return Response.json({ error: "too many" }, { status: 429, headers: cors });
 
-  let body: { text?: string; lang?: string; speed?: number; voice?: string };
+  let body: { text?: string; lang?: string; speed?: number; voice?: string; emotion?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad request" }, { status: 400, headers: cors }); }
   const text = String(body.text ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
   if (!text) return Response.json({ error: "no text" }, { status: 400, headers: cors });
   const base = String(body.lang ?? "en").toLowerCase().slice(0, 2);
   const lang = LANGS.has(base) ? base : "en";
   const speed = Math.min(1.5, Math.max(0.6, +(body.speed ?? 1.2) || 1.2));
+  const emotion = EMOTIONS.has(String(body.emotion)) ? String(body.emotion) : "calm";
+  const dict = Deno.env.get("CARTESIA_PRONUNCIATION_DICT_ID");
 
   try {
     const r = await fetch(`${API}/tts/bytes`, {
@@ -100,7 +105,8 @@ Deno.serve(async (req) => {
         voice: { id: await voiceFor(String(body.voice ?? "default")) },
         language: lang,
         output_format: { container: "mp3", sample_rate: 44100, bit_rate: 128000 },
-        generation_config: { speed },
+        generation_config: { speed, emotion },
+        ...(dict ? { pronunciation_dict_id: dict } : {}),
       }),
     });
     if (!r.ok) {
