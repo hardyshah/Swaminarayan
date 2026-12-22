@@ -14,6 +14,8 @@ const DEFAULT_ENGINE="sonic-3.6",DEFAULT_RATE=1.2;
 // more voices will be added here; "cloud" ones are spoken by the tts function
 const ENGINES=[
   {id:"sonic-3.6",label:"Sonic 3.6",gu:"સોનિક 3.6",note:"Natural voice for Gujarati, Hindi and English (online)",cloud:true},
+  {id:"sonic-3.6-male",label:"Sonic 3.6 · Indian male",gu:"સોનિક · પુરુષ",note:"Indian male voice from Cartesia's library (online)",cloud:true,voice:"male"},
+  {id:"sonic-3.6-female",label:"Sonic 3.6 · Indian female",gu:"સોનિક · સ્ત્રી",note:"Indian female voice from Cartesia's library (online)",cloud:true,voice:"female"},
   {id:"device",label:"Device voice",gu:"ઉપકરણનો અવાજ",note:"The voices built into this phone or computer (works offline)",cloud:false}];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 // once: speeds saved before Sonic 3.6 became the default move to the new default 1.2x
@@ -52,11 +54,12 @@ function langOf(u){const l=(u.lang||(u.voice&&u.voice.lang)||document.documentEl
   if(/^(gu|hi|mr|ne|sa)$/.test(b)&&/[A-Za-z]/.test(t))return"en";return b}
 const speedOf=r=>Math.min(1.5,Math.max(.6,Math.round((+r||DEFAULT_RATE)*100)/100));
 function audioFor(text,lang,rate){
-  const k=lang+"|"+speedOf(rate)+"|"+text;
+  const voice=engineInfo(API.engine()).voice||"default";
+  const k=voice+"|"+lang+"|"+speedOf(rate)+"|"+text;
   if(cache.has(k)){const p=cache.get(k);cache.delete(k);cache.set(k,p);return p}
   const p=config().then(()=>{const url=fnUrl();if(!url)throw new Error("no voice service");const c=cfg();
     return fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(c.supabaseAnonKey||""),"apikey":c.supabaseAnonKey||""},
-      body:JSON.stringify({text,lang,speed:speedOf(rate)})})})
+      body:JSON.stringify({text,lang,speed:speedOf(rate),voice})})})
     .then(r=>{if(!r.ok){const e=new Error("voice "+r.status);e.status=r.status;throw e}return r.blob()})
     .then(b=>{if(!b.size||!/audio/.test(b.type))throw new Error("no audio");return URL.createObjectURL(b)});
   p.catch(()=>cache.delete(k));

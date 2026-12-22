@@ -6,7 +6,10 @@
 // Deploy:  supabase functions deploy tts --no-verify-jwt
 //          supabase secrets set CARTESIA_API_KEY=sk_car_...
 // Optional secrets:
-//   CARTESIA_VOICE_ID   one Cartesia voice for every language (default: the first Hindi voice in Cartesia's library)
+//   CARTESIA_VOICE_ID   the default voice, for every language (default: the first Hindi voice in Cartesia's library;
+//                       set it to the project's own cloned voice once it is made)
+//   CARTESIA_VOICE_ID_MALE / CARTESIA_VOICE_ID_FEMALE   the Indian male / female options (default: the first Hindi
+//                       masculine / feminine voice in Cartesia's library)
 //   CARTESIA_MODEL      default sonic-3.6
 //   ALLOWED_ORIGINS     comma separated, default https://hardyshah.github.io
 //   TTS_PER_MINUTE      requests per visitor per minute, default 40
@@ -43,18 +46,28 @@ function limited(ip: string): boolean {
   return list.length > PER_MIN;
 }
 
-let voiceId: string | null = Deno.env.get("CARTESIA_VOICE_ID") ?? null;
-async function defaultVoice(): Promise<string> {
-  if (voiceId) return voiceId;
-  const r = await fetch(`${API}/voices?language=hi&limit=20`, {
+// voice choices the site may ask for: "default" (the project's voice), "male", "female" (Indian voices from Cartesia's library)
+const VOICES: Record<string, { env: string; gender?: string }> = {
+  default: { env: "CARTESIA_VOICE_ID" },
+  male: { env: "CARTESIA_VOICE_ID_MALE", gender: "masculine" },
+  female: { env: "CARTESIA_VOICE_ID_FEMALE", gender: "feminine" },
+};
+const voiceIds = new Map<string, string>();
+async function voiceFor(choice: string): Promise<string> {
+  const key = Object.hasOwn(VOICES, choice) ? choice : "default";
+  const v = VOICES[key];
+  const known = voiceIds.get(key) ?? Deno.env.get(v.env);
+  if (known) return known;
+  const g = v.gender ? `&gender=${v.gender}` : "";
+  const r = await fetch(`${API}/voices?language=hi&limit=20${g}`, {
     headers: { "Authorization": `Bearer ${KEY}`, "Cartesia-Version": VERSION },
   });
   if (!r.ok) throw new Error(`voices ${r.status}`);
   const j = await r.json();
   const list: { id: string }[] = j.data ?? [];
   if (!list.length) throw new Error("no voices");
-  voiceId = list[0].id;
-  return voiceId;
+  voiceIds.set(key, list[0].id);
+  return list[0].id;
 }
 
 Deno.serve(async (req) => {
@@ -69,7 +82,7 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
   if (limited(ip)) return Response.json({ error: "too many" }, { status: 429, headers: cors });
 
-  let body: { text?: string; lang?: string; speed?: number };
+  let body: { text?: string; lang?: string; speed?: number; voice?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad request" }, { status: 400, headers: cors }); }
   const text = String(body.text ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
   if (!text) return Response.json({ error: "no text" }, { status: 400, headers: cors });
@@ -84,7 +97,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model_id: MODEL,
         transcript: text,
-        voice: { id: await defaultVoice() },
+        voice: { id: await voiceFor(String(body.voice ?? "default")) },
         language: lang,
         output_format: { container: "mp3", sample_rate: 44100, bit_rate: 128000 },
         generation_config: { speed },
