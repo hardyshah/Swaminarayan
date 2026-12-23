@@ -149,7 +149,7 @@ dialog::backdrop{background:#120806d9;backdrop-filter:blur(3px)}
 .fc button{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--paper2);padding:0 14px}
 .fc .sp{flex:1}
 .fc h3{margin:0;font:700 18px/1.2 "Noto Serif Gujarati",serif;flex:1 1 220px}
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;padding:14px}
+.info .spp{grid-column:1/-1;margin:0}.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;padding:14px}
 .box{background:var(--paper2);border-radius:12px;padding:12px 14px}
 .box h4{margin:0 0 6px;font:600 13px "Hind Vadodara";color:var(--mute)}
 .box .big{font:800 26px/1.1 "Noto Serif Gujarati",serif;color:var(--k2)}
@@ -223,6 +223,7 @@ footer a{color:#FFE3A8}
   <div class="info" id="info"></div>
  </div>
 </dialog>
+<script src="../site/shikshapatri-pics.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -383,7 +384,7 @@ function info(n,r,x,bp){const d=dOf(n);const c=chOf(n);
  <div class="box"><h4>Place</h4>${pl.length?pl.map(P=>`<div class="big" style="font-size:22px">${esc(P[1])}</div><p>${esc(P[0])}</p>`).join(''):'<p>The book names no place on this line.</p>'}${kind.length?`<h4 style="margin-top:8px">Kind of leela</h4><div class="chips"><span style="border-color:${CATC[x.c]||'var(--line)'}">${esc(kind[1])} · ${esc(kind[2])}</span></div>`:''}</div>
  ${pe||vc?`<div class="box">${pe?`<h4>People named</h4><div class="chips">${pe}</div>`:''}${vc?`<h4 style="margin-top:8px">Vachanamrut this day</h4><div class="chips">${vc}</div>`:''}</div>`:''}
  <div class="box"><h4>This month in the book</h4><div class="strip" style="grid-template-columns:repeat(${bp.r.length},1fr)">${strip}</div><p>${bp.r.filter(q=>q[4]).length} of ${bp.r.length} days have a charitra.</p><h4 style="margin-top:8px">Where in the life</h4><div class="life">${life}</div><p>Chapter ${c+1}: ${esc(CH[c]?.en||'')}</p></div>
- <div class="box src"><h4>Sources</h4><p>Line: <span class="gu">શ્રી સ્વામિનારાયણમ્</span>, register page ${bp.p-34} (scan p. ${bp.p}).</p>${x.pi?.length?`<p>Painting: the same page of the book.</p>`:''}${x.bc?`<p>Also told in <a href="${B.bcurl}#page=${x.bc[1]}">Bhaktachintamani p. ${x.bc[1]}</a>: <span class="gu">${esc(x.bc[0])}</span></p>`:''}${pl.length?`<p>Place position: <a href="https://claude.ai/artifact/LZocjUdGTUGcoW9K638qa1">Shri Hari Vicharan map</a>.</p>`:''}${x.v?`<p><a href="${B.conc}">Vachanamrut concordance</a></p>`:''}</div>`}
+ <div class="box src"><h4>Sources</h4><p>Line: <span class="gu">શ્રી સ્વામિનારાયણમ્</span>, register page ${bp.p-34} (scan p. ${bp.p}).</p>${x.pi?.length?`<p>Painting: the same page of the book.</p>`:''}${x.bc?`<p>Also told in <a href="${B.bcurl}#page=${x.bc[1]}">Bhaktachintamani p. ${x.bc[1]}</a>: <span class="gu">${esc(x.bc[0])}</span></p>`:''}${pl.length?`<p>Place position: <a href="https://claude.ai/artifact/LZocjUdGTUGcoW9K638qa1">Shri Hari Vicharan map</a>.</p>`:''}${x.v?`<p><a href="${B.conc}">Vachanamrut concordance</a></p>`:''}</div>${window.SPP?SPP.html(d.toISOString().slice(0,10)):''}`}
 // ---- events
 function bind(){
  $('#next').onclick=()=>go(at+(wide()?2:1));$('#prev').onclick=()=>go(at-(wide()?2:1));
