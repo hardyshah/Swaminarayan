@@ -43,6 +43,7 @@ P = {
     "log": ("Logbook of the 273 Vachanamruts", "નોંધપોથી", "timeline.html"),
     "lib": ("Satsang Library", "ગ્રંથાલય", "library.html"),
     "live": ("Live darshan", "લાઇવ", "live.html"),
+    "shikms": ("Handwritten Shikshapatri", "હસ્તલિખિત શિક્ષાપત્રી", "../shikshapatri-manuscript.html"),
     "audio": ("Bhajan and Kirtan", "ભજન કીર્તન", "../audio.html"),
     "charan": ("Charanarvind: the sixteen marks", "ચરણારવિંદ", "../charanarvind.html"),
     "panchang": ("Panchang", "પંચાંગ", "../panchang.html"),
@@ -219,6 +220,14 @@ BOOKS += [
          d="A book on the Swaminarayan mahamantra. The file is very large (393 MB), so open it on Wi-Fi."),
 ]
 
+BOOKS += [
+    dict(id="shikshapatri-manuscript", g="Shikshapatri: the 1830 manuscript", t="Shikshapatri: the 1830 manuscript", gu="હસ્તલિખિત શિક્ષાપત્રી", l="Sanskrit", c="Shikshapatri", hw=True,
+         s="handwritten hastlikhit manuscript Bodleian Oxford Malcolm", u="../shikshapatri-manuscript.html", m="scroll", by="Shriji Maharaj; Gujarati commentary by Sadguru Nityanand Swami",
+         pub="Bodleian Libraries, University of Oxford (CC BY-NC 4.0)", yr="1830",
+         d="The handwritten copy kept in Oxford. The library says Shriji Maharaj gave it to Sir John Malcolm on 26 February 1830. Turn all its pages on this site.",
+         rd=[["Turn the pages", "../shikshapatri-manuscript.html"], ["Digital Bodleian", "https://digital.bodleian.ox.ac.uk/objects/1dfe50c9-dc45-4391-a011-b979dc251c6b/"]]),
+]
+
 for b in BOOKS:
     b.setdefault("hw", False)
     b.setdefault("v", None)
@@ -344,6 +353,7 @@ SITE = [
     ("lib", "vachanamrut-concordance/library.html", bk("vachanamrut-nondh", "shrimad-bhagwat-mahapuran", "ashtako-ane-kirtano", "nimit-matra-1", "amrutvarsha-1",
                                                        "satsang-prabha-1", "smruti-ank-satsang-pradeep")),
     ("live", "vachanamrut-concordance/live.html", []),
+    ("shikms", "shikshapatri-manuscript.html", bk("Shikshapatri")),
     ("audio", "audio.html", []),
     ("charan", "charanarvind.html", bk("Vachanamrut")),
     ("panchang", "panchang.html", bk("surya-siddhanta", "aryabhatiya")),
