@@ -353,8 +353,8 @@ function blocks(){const m=document.querySelector("main")||document.body;
 function sayBox(){if(SAY.box)return;const b=document.createElement("div");b.className="rd-say rd-glass";b.setAttribute("role","region");b.setAttribute("aria-label",t1("sayTitle"));
   b.innerHTML=`<div class="hd"><b>${svg("listen")} ${esc(t1("sayTitle"))}</b><button type="button" class="x" data-s="close" aria-label="Close" style="border:0;background:none;color:inherit;cursor:pointer;width:44px;height:44px">${svg("close")}</button></div>
    <div class="ctl"><button type="button" data-s="prev" aria-label="Previous paragraph">${svg("left")}</button><button type="button" class="main" data-s="play" aria-label="Pause">${svg("pause")}</button>
-   <button type="button" data-s="next" aria-label="Next paragraph">${svg("right")}</button><button type="button" data-s="stop" aria-label="Stop">${svg("stop")}</button>
-   ${voicePick()}<select aria-label="Speed">${[.75,.9,1,1.2,1.3,1.5].map(r=>`<option value="${r}"${r===SAY.rate?" selected":""}>${r}×</option>`).join("")}</select></div><div class="now" aria-live="off"></div>`;
+   <button type="button" data-s="next" aria-label="Next paragraph">${svg("right")}</button><button type="button" data-s="stop" aria-label="Stop">${svg("stop")}</button></div>
+   <div class="opt">${voicePick()}<select aria-label="Speed">${[.75,.9,1,1.2,1.3,1.5].map(r=>`<option value="${r}"${r===SAY.rate?" selected":""}>${r}×</option>`).join("")}</select></div><div class="now" aria-live="off"></div>`;
   document.body.appendChild(b);SAY.box=b;
   b.addEventListener("click",e=>{const x=e.target.closest("[data-s]");if(!x)return;const a=x.dataset.s;
     if(a==="play"){if(SAY.paused){speechSynthesis.resume();SAY.paused=false}else{speechSynthesis.pause();SAY.paused=true}paintSay()}
@@ -365,7 +365,7 @@ function sayBox(){if(SAY.box)return;const b=document.createElement("div");b.clas
 // voice choice (Sonic 3.6 is the default; more voices will join SPVoice.engines)
 function voicePick(){if(!window.SPVoice)return"";const cur=SPVoice.engine();
   const home=(document.querySelector('script[src*="site/voice.js"]')||{}).src;const vp=home?new URL("../voices.html",home).href:"voices.html";
-  return `<select aria-label="Voice">${SPVoice.engines.map(e=>`<option value="${e.id}"${e.id===cur?" selected":""} title="${esc(e.note)}">${esc(e.label)}</option>`).join("")}</select><a href="${vp}" style="color:inherit;align-self:center;padding:0 6px">Voices</a>`}
+  return `<select aria-label="Voice">${SPVoice.engines.map(e=>`<option value="${e.id}"${e.id===cur?" selected":""} title="${esc(e.note)}">${esc(e.label)}</option>`).join("")}</select><a class="vl" href="${vp}">Voices</a>`}
 function paintSay(){if(!SAY.box)return;const p=SAY.box.querySelector('[data-s="play"]');p.innerHTML=svg(SAY.paused?"play":"pause");p.setAttribute("aria-label",SAY.paused?"Play":"Pause")}
 function speakAt(){speechSynthesis.cancel();if(SAY.el)SAY.el.classList.remove("rd-saying");
   const item=SAY.q[SAY.i];if(!item){stopSay();return}
