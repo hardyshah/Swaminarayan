@@ -7,6 +7,7 @@ on:
     paths:
       - tools/audio_build.py
       - tools/audio_vadtal.py
+      - tools/audio_thumbs.py
       - .github/workflows/audio.yml
 permissions:
   contents: write
@@ -18,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/audio_build.py
+      - name: Small album covers
+        run: pip install --quiet pillow && python3 tools/audio_thumbs.py
+        continue-on-error: true  # the page falls back to the original covers
       - name: Vadtal Gadi audio gallery
         run: python3 tools/audio_vadtal.py
         continue-on-error: true  # svg.org being down must not stop the Bhuj list

@@ -318,12 +318,12 @@ function vtLive(){if($("#vt-live iframe"))return;
 function vtPics(){const d=VT.d,a=(d&&d[VT.k])||[];
   document.querySelectorAll("#s-vadtal .tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===VT.k));
   $("#vt-date").textContent=d&&d.date?`${VT.k==="shangar"?"Shangar":"Shayan"} darshan · ${nice(d.date)}${a.length?` · ${a.length} photos`:""}`:"";
-  $("#vt-thumbs").innerHTML=a.length?a.map((p,i)=>`<a href="${esc(p.img)}" target="_blank" rel="noopener" aria-label="Vadtal ${VT.k} darshan photo ${i+1}"><img src="${esc(p.thumb)}" alt="" loading="lazy"></a>`).join(""):`<span class="muted">Photos appear here once vadtalmandir.org uploads them.</span>`}
+  $("#vt-thumbs").innerHTML=a.length?a.map((p,i)=>`<a href="${esc(p.img)}" target="_blank" rel="noopener" aria-label="Vadtal ${VT.k} darshan photo ${i+1}"><img src="${esc(p.small?"../"+p.small:p.thumb)}" alt="" loading="lazy"></a>`).join(""):`<span class="muted">Photos appear here once vadtalmandir.org uploads them.</span>`}
 $("#s-vadtal .tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b){VT.k=b.dataset.k;vtPics()}});
 $("#vt-live").addEventListener("click",e=>{const b=e.target.closest("button[data-vt]");if(!b)return;S.play=false;autoplay();
   b.parentNode.insertAdjacentHTML("afterbegin",`<iframe src="https://www.youtube-nocookie.com/embed/${esc(b.dataset.vt)}?autoplay=1" title="Vadtal live darshan" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>`);b.remove()});
 const vtHost=u=>/^https:\/\/vadtalmandir\.s3\.ap-south-1\.amazonaws\.com\/upload\//.test(u||"");
-const vtOk=a=>(Array.isArray(a)?a:[]).filter(p=>p&&vtHost(p.img)&&vtHost(p.thumb));
+const vtOk=a=>(Array.isArray(a)?a:[]).filter(p=>p&&vtHost(p.img)&&vtHost(p.thumb)).map(p=>({img:p.img,thumb:p.thumb,small:/^vachanamrut-concordance\/data\/vt\/\d+\.jpg$/.test(p.small||"")?p.small:""}));
 function drawVadtal(v){if(v&&Array.isArray(v.live)&&/^[\w-]{11}$/.test(v.live[0]||"")&&v.live[0]!==VT.id&&!$("#vt-live iframe")){VT.id=v.live[0];$("#vt-live").innerHTML=""}
   if(v&&typeof v==="object")VT.d={date:v.date,shangar:vtOk(v.shangar),shayan:vtOk(v.shayan)};
   vtLive();vtPics()}

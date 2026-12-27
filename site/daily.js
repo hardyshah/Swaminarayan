@@ -129,7 +129,8 @@ function paint(){
 pan.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;put("sp-daily-tab",tab);paint();return}
   const n=e.target.closest("[data-k]");if(n){k+=+n.dataset.k;paint();return}
   if(e.target.closest(".spd-x"))toggle(false)});
-function toggle(o){pan.hidden=!o;btn.setAttribute("aria-expanded",o);if(o){put("sp-daily-open",TODAY);paint();paintBtn();peekOff();const b=pan.querySelector(".spd-x");b&&b.focus({preventScroll:true})}}
+let loadAll=()=>{};
+function toggle(o){pan.hidden=!o;btn.setAttribute("aria-expanded",o);if(o){loadAll();put("sp-daily-open",TODAY);paint();paintBtn();peekOff();const b=pan.querySelector(".spd-x");b&&b.focus({preventScroll:true})}}
 btn.addEventListener("click",()=>toggle(pan.hidden));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pan.hidden){toggle(false);btn.focus()}});
 document.addEventListener("click",e=>{if(!pan.hidden&&!e.composedPath().includes(pan)&&!e.composedPath().includes(btn))toggle(false)});
@@ -142,7 +143,14 @@ function maybePeek(){if(get("sp-daily-seen","")===TODAY||get("sp-daily-open","")
 paintBtn();
 let lastLang=lang();new MutationObserver(()=>{const l=lang();if(l===lastLang)return;lastLang=l;paintBtn();if(!pan.hidden)paint()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-sp-lang"]});
 const j=u=>fetch(ROOT+u).then(r=>r.ok?r.json():null).catch(()=>null);
-j("data/play/facts.json").then(d=>{F=d;if(!F)return;if(!pan.hidden)paint();setTimeout(maybePeek,2500)});
-j("data/play/utsav.json").then(d=>{U=d;if(!pan.hidden)paint()});
-j("vachanamrut-concordance/data/live.json").then(d=>{N=d;if(!pan.hidden)paint()});
+/* data is fetched only when it is needed: the facts once a day for the short peek, everything when the panel opens.
+   Other page views keep these files (about 250 KB) off the network. */
+let factsP=null,restP=null;
+const loadFacts=()=>factsP||(factsP=j("data/play/facts.json").then(d=>{F=d;if(F&&!pan.hidden)paint();return d}));
+const loadRest=()=>restP||(restP=Promise.all([j("data/play/utsav.json").then(d=>{U=d;if(!pan.hidden)paint()}),
+  j("vachanamrut-concordance/data/live.json").then(d=>{N=d;if(!pan.hidden)paint()})]));
+loadAll=()=>{loadFacts();loadRest()};
+if(get("sp-daily-seen","")!==TODAY&&get("sp-daily-open","")!==TODAY){
+  const go=()=>loadFacts().then(d=>{if(d)setTimeout(maybePeek,2500)});
+  if(document.readyState==="complete")go();else addEventListener("load",go,{once:true})}
 })();

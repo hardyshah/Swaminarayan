@@ -47,7 +47,7 @@
     const a = CAT.albums.find(x => String(x.id) === String(aid)); if (!a || !a.t[i]) return;
     PICK = { a, i }; const t = a.t[i]; $("hits").innerHTML = ""; $("q").value = "";
     $("pick").classList.remove("hidden"); $("pT").textContent = t[0]; $("pA").textContent = a.n + (a.ar.length ? " · " + a.ar.map(x => CAT.artists[x]).filter(Boolean).join(", ") : "");
-    $("pCv").style.backgroundImage = a.img ? `url('${a.img}')` : ""; au.src = CAT.base + t[2]; au.load();
+    $("pCv").style.backgroundImage = (a.th || a.img) ? `url('${/^data\/audio\/covers\/\d+\.jpg$/.test(a.th || "") ? a.th : a.img}')` : ""; au.src = CAT.base + t[2]; au.load();
     $("toDet").href = `audio.html#a${a.id}/${i}`;
     history.replaceState(null, "", `#a${a.id}/${i}`);
     REC = await M.rec(a.id, t[2]);

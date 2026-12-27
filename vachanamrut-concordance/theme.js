@@ -6,7 +6,7 @@ window.SP_THEME_MAP={bg:"--paper",card:"--surface",ink:"--ink",muted:"--ink-2",l
   const l=document.createElement("link");l.rel="stylesheet";l.href=base+"sp.css?v=2";document.head.appendChild(l);
   const lm=document.createElement("link");lm.rel="stylesheet";lm.href=base+"motion.css?v=2";document.head.appendChild(lm);
   // motion.js runs before sp.js (async=false keeps the order) so sp.js leaves scroll reveals to it
-  const m=document.createElement("script");m.src=base+"motion.js?v=2";m.async=false;document.head.appendChild(m);
+  const m=document.createElement("script");m.src=base+"motion.js?v=3";m.async=false;document.head.appendChild(m);
   const s=document.createElement("script");s.src=base+"sp.js?v=3";s.async=false;document.head.appendChild(s);})();
 /* Theme menu for Kaal Patrak and Satsang Parichay: pastel colour themes, light/dark, and a custom accent colour.
    Default: light + Lavender. Choices are saved per viewer in localStorage (sp-mode, sp-palette, sp-accent). */

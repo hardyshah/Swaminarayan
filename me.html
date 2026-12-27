@@ -126,13 +126,14 @@ body.editing .custom{display:block}
 <dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="x" data-close aria-label="Close">×</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
 
 <script src="site/collab/config.js?v=2"></script>
-<script src="site/collab/store.js?v=4"></script>
+<script src="site/collab/store.js?v=5"></script>
 <script>
 (async function(){
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S=await SPC.whenReady();let GUEST=false;
+/* if the sign-in service cannot be reached, fall back to the tracker on this device instead of a blank page */
+let S=null;try{S=await SPC.whenReady()}catch(e){S=null}let GUEST=false;
 const K=SPC.KINDS,KM=Object.fromEntries(K.map(k=>[k.k,k]));
 const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addDays=(ds,n)=>{const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return fmt(d)};
@@ -140,8 +141,8 @@ const STATUS={open:"Open · team answers within 24 h",acknowledged:"Seen · acti
 const KIND={comment:"Comment",edit:"Edit suggestion",upload:"Upload",event:"Event"};
 const PAGES=[["./","🕉️","Today"],["vachanamrut-concordance/","📖","Vachanamrut"],["kaal-patrak/","🗓️","Kaal Patrak"],["vicharan/","🗺️","Vicharan"],["panchang.html","🌗","Panchang"],["vedic-time.html","⏳","Vedic time"],["solar-system.html","🪐","Solar system"],["vedas.html","📜","Vedas"],["murti-3d/","🛕","Murti 3D"],["shangaar.html","🌺","Shangaar"],["vachanamrut-concordance/library.html","📚","Library"],["vachanamrut-concordance/timeline.html","🧭","Logbook"]];
 
-if(S.mode==="demo")$("#demo").innerHTML='<div class="demo"><b>Demo mode.</b> Your entries stay in this browser until the site is connected to its database.</div>';
-let SES=await S.session();
+if(S&&S.mode==="demo")$("#demo").innerHTML='<div class="demo"><b>Demo mode.</b> Your entries stay in this browser until the site is connected to its database.</div>';
+let SES=null;try{SES=S?await S.session():null}catch(e){SES=null}
 if(SES&&!SPC.approved(SES)){location.replace("login.html?next="+encodeURIComponent(location.href));return}
 if(!SES){/* no account needed: the tracker keeps everything on this device */
   S=SPC.guest();SES=await S.session();GUEST=true;

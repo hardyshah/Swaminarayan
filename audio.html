@@ -122,7 +122,7 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./"><span class="gu">શ્રી સ્વામિનારાયણ</span><span class="en">Home</span></a>
+  <a class="brand" href="./"><span class="gu">શ્રી સ્વામિનારાયણ</span><span class="en">Bhajan and Kirtan</span></a>
   <nav class="nav" aria-label="Pages">
     <a href="./">Today</a>
     <a href="vedas.html">Vedas</a>
@@ -188,7 +188,8 @@ const BASE=a=>a.v?D.vbase:D.base,MAND=a=>a.v?"Vadtal Gadi":"BhaktiSound";
 let D=null,LIST=[],SHOWN=60,CUR=null; // CUR={a,i}
 const au=$("au");
 function artistNames(a){return a.ar.map(id=>D.artists[id]).filter(Boolean).join(", ")}
-function cover(a,cls){return `<div class="${cls}" ${a.img?`style="background-image:url('${esc(a.img)}')"`:""}>${a.img?"":"ॐ"}</div>`}
+/* a.th = 240 px copy made by tools/audio_thumbs.py (the original covers are 1-2 MB each) */
+function cover(a,cls){const im=(/^data\/audio\/covers\/\d+\.jpg$/.test(a.th||"")?a.th:"")||a.img;return `<div class="${cls}" ${im?`style="background-image:url('${esc(im)}')"`:""}>${im?"":"ॐ"}</div>`}
 function filter(){
   const q=fold($("q").value.trim()),ar=$("ar").value,sr=$("src").value;
   LIST=D.albums.filter(a=>(!sr||(a.v?"vadtal":"bhuj")===sr)&&(!ar||a.ar.includes(+ar)||a.ar.includes(ar))&&(!q||fold(a.n).includes(q)||fold(artistNames(a)).includes(q)||(a.v&&fold(a.k+" vadtal").includes(q))||a.t.some(t=>fold(t[0]).includes(q))));
