@@ -58,8 +58,9 @@
       $("useIt").disabled = false;
     } else { box.innerHTML = `<p class="hint">This bhajan has not been analysed yet (a few hundred are added every day). You can still sing along with it, and set the music by ear below; use the tuner to find its Sa.</p>`; $("useIt").disabled = true }
     $("detBox").innerHTML = M.details(REC, { title: t[0] + " · " + a.n }); M.bindScript($("detBox"), () => pick(aid, i));
+    document.dispatchEvent(new CustomEvent("studio:pick"));
   }
-  function useBhajan() {
+  function useBhajan(quiet) {
     if (!REC || REC.err) return;
     $("sa").value = REC.sa.pc; const hz = REC.sa.hz || 0;
     $("oct").value = hz ? (hz < 120 ? -1 : hz < 240 ? 0 : 1) : 0;
@@ -69,7 +70,7 @@
     if (REC.mel && REC.mel.length) $("mel").value = M.tokenText(M.melTokens(REC.mel, REC.bpm));
     const has = new Set(REC.inst.map(x => x[0]));
     INST.forEach(([k]) => { E.parts[k].on = k === "tanpura" || has.has(k) || (k === "harmonium" && !has.has("keyboard")) || (k === "tabla" && !has.has("dholak")) });
-    drawInsts(); apply(); $("s2").scrollIntoView({ behavior: "smooth" });
+    drawInsts(); apply(); if (!quiet) $("s2").scrollIntoView({ behavior: "smooth" });
   }
 
   /* ---------- 2. instruments ---------- */
@@ -225,8 +226,8 @@
   document.querySelectorAll("[data-fill]").forEach(b => b.onclick = () => fill(b.dataset.fill));
   $("q").addEventListener("input", search);
   $("hits").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (b) pick(b.dataset.a, +b.dataset.i) });
-  $("noB").onclick = () => { PICK = null; REC = null; $("pick").classList.add("hidden"); au.pause(); $("detBox").innerHTML = ""; history.replaceState(null, "", location.pathname); $("s2").scrollIntoView({ behavior: "smooth" }) };
-  $("useIt").onclick = useBhajan;
+  $("noB").onclick = () => { PICK = null; REC = null; $("pick").classList.add("hidden"); au.pause(); $("detBox").innerHTML = ""; history.replaceState(null, "", location.pathname); document.dispatchEvent(new CustomEvent("studio:pick")); $("s2").scrollIntoView({ behavior: "smooth" }) };
+  $("useIt").onclick = () => useBhajan();
   $("oPP").onclick = () => au.paused ? au.play() : au.pause();
   au.onplay = () => $("oPP").textContent = "⏸"; au.onpause = () => $("oPP").textContent = "▶";
   au.ontimeupdate = () => { $("oCur").textContent = mmss(au.currentTime); if (au.duration) { $("oDur").textContent = mmss(au.duration); $("oSeek").value = au.currentTime / au.duration * 1000 } };
@@ -239,5 +240,13 @@
   $("exp").onclick = () => exportMix(false); $("expM").onclick = () => exportMix(true);
   $("print").onclick = () => { document.body.classList.add("print-sheet"); window.print(); setTimeout(() => document.body.classList.remove("print-sheet"), 500) };
   $("toDet").addEventListener("click", e => { if (REC) { e.preventDefault(); $("det").scrollIntoView({ behavior: "smooth" }) } });
-  window.SPStudio = { E, get takes() { return TAKES }, apply, pick, exportMix, playAll, stopAll };
+  /* a take made elsewhere (the karaoke section) joins "Your takes", so it gets the same voice changes and goes in the mix */
+  async function addTake(t) {
+    const take = Object.assign({ id: ++nTake, name: "Take " + nTake, mode: "solo", offset: 0, fix: 0, vol: 1, preset: "natural", shift: 0, tune: 0, reverb: 0.15, echo: 0 }, t, { id: nTake });
+    TAKES.push(take); await render(take); drawTakes(); return take;
+  }
+  window.SPStudio = {
+    E, get takes() { return TAKES }, apply, pick, exportMix, playAll, stopAll, stopMusic, addTake, actx, au, download, slug,
+    useBhajan: () => useBhajan(true), get T() { return T }, get picked() { return PICK }, get rec() { return REC }
+  };
 })();
