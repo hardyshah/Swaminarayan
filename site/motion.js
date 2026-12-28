@@ -103,11 +103,15 @@ function scan(g){
 }
 
 /* ---------- three.js lotus of light ---------- */
+// start heavy work only once the page itself has finished loading
+function whenLoaded(f){if(document.readyState==="complete")f();else addEventListener("load",()=>f(),{once:true})}
 function cssColor(name,fallback){const v=getComputedStyle(root).getPropertyValue(name).trim();return v||fallback}
 function isDark(){const c=cssColor("--paper","#fff").replace("#","");if(c.length<6)return matchMedia("(prefers-color-scheme:dark)").matches;
   const n=parseInt(c.slice(0,6),16);return ((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)<128}
 function want3d(){
   if(document.querySelector("[data-spm-no3d]")||/solar-system|murti-3d/.test(location.pathname))return false; // pages with their own WebGL
+  // the lotus (three.js, about 650 KB) is drawn on the home page only; other pages keep the light 2D motion. A page can ask for it with data-spm-3d.
+  const home=new URL("../",BASE).pathname;if(!document.querySelector("[data-spm-3d]")&&location.pathname!==home&&location.pathname!==home+"index.html")return false;
   if(navigator.connection&&navigator.connection.saveData)return false;
   // only on devices that can carry it: 4 GB+ memory and 4+ cores where the browser reports them (Rangdock3 efficiency rule)
   if((navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4))return false;
@@ -187,7 +191,7 @@ function start(){
       mo.observe(document.querySelector("main"),{childList:true,subtree:true});
       addEventListener("load",()=>ScrollTrigger.refresh(),{once:true});
       let undo3d=null,dead=false;
-      if(want3d())(window.requestIdleCallback||setTimeout)(()=>lotus(g).then(u=>{if(dead)u();else undo3d=u}).catch(e=>console.warn("motion: 3D skipped",e)),{timeout:1500});
+      if(want3d())whenLoaded(()=>(window.requestIdleCallback||setTimeout)(()=>lotus(g).then(u=>{if(dead)u();else undo3d=u}).catch(e=>console.warn("motion: 3D skipped",e)),{timeout:1500}));
       return ()=>{dead=true;mo.disconnect();clearTimeout(t);bar.remove();undo3d&&undo3d();
         document.querySelectorAll("[data-spm],[data-spm-px],[data-spm-s],[data-spm-b]").forEach(el=>{delete el.dataset.spm;delete el.dataset.spmPx;delete el.dataset.spmS;delete el.dataset.spmB});
         root.dataset.motion="off"}});

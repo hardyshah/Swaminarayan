@@ -201,7 +201,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPBooks)return;var s=document.createElement("script");s.src=new URL("books.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* floating "Fact of the day" (site/daily.js) on every page that loads this file */
 (function(){try{const me=document.currentScript&&document.currentScript.src;if(!me||window.SP_NO_DAILY)return;
-  const s=document.createElement("script");s.src=new URL("daily.js?v=2",me).href;s.defer=true;
+  const s=document.createElement("script");s.src=new URL("daily.js?v=3",me).href;s.defer=true;
   (document.body?Promise.resolve():new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}))).then(()=>document.head.appendChild(s))}catch(e){}})();
 /* Copyright notice at the foot of every page (site/copyright.js). */
 (function(){try{var me=document.currentScript&&document.currentScript.src;if(!me||window.SPCopyright)return;var s=document.createElement("script");s.src=new URL("copyright.js?v=1",me).href;s.defer=true;document.head.appendChild(s)}catch(e){}})();

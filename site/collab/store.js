@@ -274,7 +274,10 @@ function Demo(){
    ===================================================================== */
 function Live(){
   let sb=null,cachedProfile=null,settingsCache=null;
-  const loadLib=()=>window.supabase?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";s.onload=res;s.onerror=()=>rej(new Error("Could not load the sign-in library."));document.head.appendChild(s)});
+  /* sign-in library: the site's own copy first (site/vendor), the CDN only as a backup, so a blocked CDN never stops the page */
+  const addLib=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window.supabase?res():rej(new Error("no lib"));s.onerror=()=>{s.remove();rej(new Error("no lib"))};document.head.appendChild(s)});
+  const loadLib=()=>window.supabase?Promise.resolve():addLib(BASE+"site/vendor/supabase-2.45.4.min.js")
+    .catch(()=>addLib("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js")).catch(()=>{throw new Error("Could not load the sign-in library.")});
   const ok=r=>{if(r.error){const m=r.error.message||String(r.error);throw new Error(nice(m))}return r.data};
   function nice(m){if(/Database error saving new user|invite/i.test(m))return"This invite code is not valid, has been used, or is for a different email.";
     if(/Invalid login credentials/i.test(m))return"Email or password is not right.";if(/Signups not allowed for otp|User not found/i.test(m))return"No member has this mobile number or email yet. Check it, or request to join.";

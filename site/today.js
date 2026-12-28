@@ -80,12 +80,12 @@ let NEW=false;try{NEW=!localStorage.getItem("sp-start-seen")}catch(e){}
 root.innerHTML=`<div class="aaj" aria-labelledby="aaj-h">
  ${NEW?`<p class="aaj-new" id="aaj-new"><span aria-hidden="true">👋</span><a href="start.html">New here? Take the 10-minute tour · નવા છો? અહીંથી શરૂ કરો →</a><button type="button" aria-label="Hide this note">×</button></p>`:""}
  <div class="aaj-hd"><h2 id="aaj-h"><span class="gu">આજનો સત્સંગ</span>Today's satsang</h2>
-  <p class="sub">Five minutes: darshan, one Vachanamrut, today in Shriji Maharaj's life, and your niyam.</p>
+  <p class="sub">Five minutes: one Vachanamrut, darshan, today in Shriji Maharaj's life, and your niyam.</p>
   <span class="aaj-streak" id="aaj-streak" hidden></span></div>
  <div class="aaj-grid">
-  <div class="aaj-vod" id="aaj-vod"><p class="aaj-step"><i>૨</i>Vachanamrut of the day · આજનું વચનામૃત</p><p class="aaj-q" style="color:var(--ink-3)">…</p></div>
+  <div class="aaj-vod" id="aaj-vod"><p class="aaj-step"><i>૧</i>Vachanamrut of the day · આજનું વચનામૃત</p><p class="aaj-q" style="color:var(--ink-3)">…</p></div>
   <div class="aaj-side">
-   <div id="aaj-dar"><p class="aaj-step"><i>૧</i>Darshan · દર્શન</p><div class="aaj-dar"><p><a href="vachanamrut-concordance/live.html">Today's darshan and live video →</a></p></div></div>
+   <div id="aaj-dar"><p class="aaj-step"><i>૨</i>Darshan · દર્શન</p><div class="aaj-dar"><p><a href="vachanamrut-concordance/live.html">Today's darshan and live video →</a></p></div></div>
    <div id="aaj-life"><p class="aaj-step"><i>૩</i>Today in Shriji's life · આજના દિવસે</p><p class="aaj-life" style="color:var(--ink-3)">…</p></div>
    <div><p class="aaj-step" id="aaj-nh"><i>૪</i>My niyam today · મારા નિયમ</p><div class="aaj-niyam" id="aaj-niyam"></div></div>
    <div id="aaj-upw" hidden><p class="aaj-step"><i>૫</i>Coming up · આવનારા દિવસો</p><div class="aaj-up" id="aaj-up"></div></div>
@@ -137,7 +137,7 @@ fetch(BASE+"data/home/daily.json").then(r=>r.json()).then(D=>{
   const v=D.v[dayNo%D.v.length],r=REFLECT[dayNo%REFLECT.length];
   const href=`vachanamrut-concordance/index.html#v-${encodeURIComponent(v[0])}`;
   const el=document.getElementById("aaj-vod");
-  el.innerHTML=`<p class="aaj-step"><i>૨</i>Vachanamrut of the day · આજનું વચનામૃત</p>
+  el.innerHTML=`<p class="aaj-step"><i>૧</i>Vachanamrut of the day · આજનું વચનામૃત</p>
    <h3><a href="${href}">${esc(v[0])}${v[1]?" · "+esc(v[1]):""}</a></h3>
    <p class="aaj-q" lang="gu">${esc(v[2])}</p>
    <p class="aaj-ref"><b>વિચાર · Think about it:</b> <span lang="gu">${esc(r[0])}</span> ${esc(r[1])}</p>
@@ -176,10 +176,10 @@ async function cardImage(v){
 fetch(BASE+"vachanamrut-concordance/data/live.json").then(r=>r.json()).then(L=>{
   const el=document.getElementById("aaj-dar");let img="",title="",href="vachanamrut-concordance/live.html",note="";
   const vd=L.vadtal;const fresh=d=>d&&(Date.now()-Date.parse(d+"T00:00:00"))<3*864e5;
-  if(vd&&vd.shangar&&vd.shangar.length&&fresh(vd.date)){img=vd.shangar[0].thumb||vd.shangar[0].img;title="Vadtal shangar darshan";note=`${vd.date.split("-").reverse().join("/")} · vadtalmandir.org`}
+  if(vd&&vd.shangar&&vd.shangar.length&&fresh(vd.date)){{const p0=vd.shangar[0];img=(/^vachanamrut-concordance\/data\/vt\/\d+\.jpg$/.test(p0.small||"")?p0.small:"")||p0.thumb||p0.img}title="Vadtal shangar darshan";note=`${vd.date.split("-").reverse().join("/")} · vadtalmandir.org`}
   else if(L.galleries&&L.galleries.length){const gl=L.galleries[0];img=gl.img;title=gl.t;note=`${(gl.date||"").split("-").reverse().join("/")} · swaminarayan.in`}
   const live=(L.streams&&L.streams[0])||null;
-  el.innerHTML=`<p class="aaj-step"><i>૧</i>Darshan · દર્શન</p><div class="aaj-dar">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
+  el.innerHTML=`<p class="aaj-step"><i>૨</i>Darshan · દર્શન</p><div class="aaj-dar">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
     <p><b>${esc(title||"Today's darshan")}</b>${note?esc(note)+"<br>":""}<a href="${href}">${live?"🔴 Live darshan, Kalupur →":"All darshan and videos →"}</a></p></div>`;
 }).catch(()=>{});
 

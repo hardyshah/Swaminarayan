@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Pillow for the small darshan photos
+        run: pip install --quiet pillow || true
       - run: python3 tools/live_build.py
       - name: Commit if anything changed
         run: |

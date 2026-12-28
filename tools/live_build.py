@@ -83,6 +83,31 @@ def vadtal():
        'shangar':pics(tabs.get('sampletab1','')),'shayan':pics(tabs.get('sampletab2',''))}
     if not live and not v['shangar'] and not v['shayan']:return None
     return v
+VT_DIR=os.path.join(os.path.dirname(OUT),'vt')     # small copies of the Vadtal darshan photos (vadtalmandir.org's own "thumbnails" are 2-3 MB each)
+def small_vadtal(v):
+    """Save a 360 px copy of each Vadtal photo and add its path as 'small' (relative to the site root); drop copies no longer listed.
+    Needs Pillow; without it, or if a download fails, the page keeps using vadtalmandir.org's own picture."""
+    if not isinstance(v,dict):return
+    try:
+        from PIL import Image
+        import io
+    except Exception as e:
+        print('small copies skipped (no Pillow)',file=sys.stderr);return
+    os.makedirs(VT_DIR,exist_ok=True);keep=set()
+    for key in ('shangar','shayan'):
+        for p in v.get(key) or []:
+            n=os.path.basename(urllib.parse.urlparse(p['thumb']).path)
+            if not re.fullmatch(r'\d+\.jpg',n):continue
+            f=os.path.join(VT_DIR,n)
+            try:
+                if not os.path.exists(f):
+                    with urllib.request.urlopen(urllib.request.Request(p['thumb'],headers=UA),timeout=60) as r:raw=r.read()
+                    im=Image.open(io.BytesIO(raw));im.draft('RGB',(720,720));im=im.convert('RGB');im.thumbnail((360,360))
+                    im.save(f,'JPEG',quality=78,progressive=True)
+                p['small']='vachanamrut-concordance/data/vt/'+n;keep.add(n)
+            except Exception as e:print('small copy failed',n,repr(e)[:120],file=sys.stderr)
+    for n in os.listdir(VT_DIR):
+        if n.endswith('.jpg') and n not in keep:os.remove(os.path.join(VT_DIR,n))
 def main():
     try:old=json.load(open(OUT,encoding='utf-8'))
     except Exception:old={}
@@ -98,6 +123,7 @@ def main():
     def page():
         home['s']=home.get('s') or get(SITE+'/');return home['s']
     take('events',lambda:events(page()));take('galleries',lambda:galleries(page()));take('videos',videos);take('streams',streams);take('vadtal',vadtal)
+    small_vadtal(new.get('vadtal'))
     print({k:len(v) for k,v in new.items()},'failed:',failed)
     if len(failed)==len(new):sys.exit('every source failed')
     if all(new[k]==old.get(k) for k in new):print('no change');return
