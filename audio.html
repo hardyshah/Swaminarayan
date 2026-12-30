@@ -252,7 +252,8 @@ function deck(){
     <label>Repeat <select id="dkRep" aria-label="Repeat"><option value="off"${REP==="off"?" selected":""}>Off</option><option value="all"${REP==="all"?" selected":""}>Album</option><option value="one"${REP==="one"?" selected":""}>This track</option></select></label>
     <label>Sleep <select id="dkSleep" aria-label="Sleep timer"><option value="0">Off</option>${[10,20,30,45,60].map(m=>`<option value="${m}"${SLEEP===m?" selected":""}>${m} min</option>`).join("")}</select></label>
     ${viewA.v?"":`<button class="rb" id="dkMx" title="Sur, raag, taal, instruments and notation">♪ Music details</button>
-    <a class="rb" id="dkSt" href="studio.html#a${viewA.id}/${mine?CUR.i:0}" style="display:inline-flex;align-items:center;text-decoration:none" title="Sing along, change the music, change the voice">🎛 Studio</a>`}
+    <a class="rb" id="dkSt" href="studio.html#a${viewA.id}/${mine?CUR.i:0}" style="display:inline-flex;align-items:center;text-decoration:none" title="Sing along, change the music, change the voice">🎛 Studio</a>
+    <a class="rb" href="studio.html#a${viewA.id}/${mine?CUR.i:0}/kk" style="display:inline-flex;align-items:center;text-decoration:none" title="Sing this bhajan with the words on screen and record your voice">🎤 Karaoke</a>`}
   </div>`;
   const go=f=>()=>{if(!mine){play(viewA,0);return}f()};
   $("dkPP").onclick=()=>{if(!mine)play(viewA,0);else au.paused?au.play():au.pause()};

@@ -155,6 +155,36 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
 .st .needle i{position:absolute;top:2px;bottom:12px;left:50%;width:3px;border-radius:2px;background:var(--bad);transition:left .08s}.st .needle i.ok{background:var(--good)}
 .st .take{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
 .st .mxsum{margin:10px 0}
+/* karaoke (site/studio/karaoke.js) */
+.st [hidden]{display:none!important}
+.st #kk{--kk-ink:#fff7ea;--kk-hi:#ffb347;--kk-lo:rgba(255,247,234,.55)}
+.st .kk-src label{border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;display:flex;gap:8px;align-items:flex-start;flex:1 1 220px;background:var(--surface)}
+.st .kk-src label:has(input:checked){border-color:var(--saffron);background:linear-gradient(160deg,var(--saffron-soft),var(--surface) 80%)}
+.st .kk-src small{display:block;color:var(--ink-3);font-size:12.5px}
+.kk-stage{position:relative;margin:14px 0;border-radius:18px;padding:18px 18px 12px;color:var(--kk-ink);background:radial-gradient(120% 90% at 50% 0%,#7a2a12 0%,#3d1408 55%,#1d0904 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden;text-align:center}
+.kk-stage.rec{box-shadow:inset 0 0 0 3px #e2453c}
+.kk-stage:fullscreen{display:flex;flex-direction:column;justify-content:center;padding:6vh 5vw;border-radius:0}
+.kk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--kk-lo);font-variant-numeric:tabular-nums}
+.kk-top b{color:var(--kk-ink);font-size:15px}.kk-top .ok{color:#8fe388}
+.kk-top button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--kk-ink);border-radius:999px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12.5px}
+.kk-recdot{display:none;color:#ff6b61;font-weight:700}.kk-stage.rec .kk-recdot{display:inline}
+.kk-lines{min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:6px;margin:10px 0 6px;font-family:var(--f-read)}
+.kk-lines .p{font-size:clamp(15px,2.4vw,19px);color:var(--kk-lo);opacity:.6;min-height:1.4em}
+.kk-lines .c{font-size:clamp(24px,4.6vw,40px);font-weight:600;line-height:1.3;min-height:1.3em;color:var(--kk-ink)}
+.kk-lines .c.go{background:linear-gradient(90deg,var(--kk-hi) var(--p,0%),var(--kk-ink) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kk-lines .n{font-size:clamp(17px,2.9vw,23px);color:var(--kk-lo);min-height:1.4em}.kk-lines .n2{opacity:.6;font-size:clamp(15px,2.4vw,19px)}
+.kk-empty{color:var(--kk-lo);font-size:.7em;font-weight:400}
+.kk-count{position:absolute;top:44px;left:0;right:0;font-size:14px;color:var(--kk-hi);font-weight:600;letter-spacing:.04em}
+.kk-sar{min-height:30px;font-size:18px}.kk-sar .tk{opacity:.65;padding:0 3px}.kk-sar .tk.on{opacity:1;color:var(--kk-hi);outline:2px solid var(--kk-hi);border-radius:6px}
+.kk-lane{display:block;width:100%;height:120px;margin-top:6px;border-radius:10px;background:rgba(0,0,0,.25)}
+.kk-stage:fullscreen .kk-lane{height:22vh}.kk-stage:fullscreen .kk-lines .c{font-size:clamp(32px,6vw,64px)}
+.st .kk-list{list-style:none;margin:6px 0;padding:0;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;font-size:14.5px}
+.st .kk-list li{display:grid;grid-template-columns:58px 1fr;gap:6px;padding:4px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.st .kk-list li.on{background:var(--saffron-soft);font-weight:600}.st .kk-list .t{color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:12.5px;padding-top:2px}
+.st #kkWords{font-family:var(--f-read);font-size:16px}
+.st .kk-ctl{position:sticky;top:64px;z-index:5}
+.st .kk-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.st .kk-cols{grid-template-columns:1fr}.kk-lines{min-height:170px}}
 @media print{body.print-sheet *{visibility:hidden}body.print-sheet #s5,body.print-sheet #s5 *{visibility:visible}body.print-sheet #s5{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0}body.print-sheet #s5 .row{display:none}}
 </style>
 </head>
@@ -182,8 +212,8 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
     <div class="om" aria-hidden="true">ॐ</div>
     <div class="eyebrow">સંગીત સ્ટુડિયો · Music studio</div>
     <h1 class="ttl"><span class="gu">સંગીત સ્ટુડિયો</span>Music studio</h1>
-    <p class="sub">Pick a bhajan to see its sur, raag and taal. Sing along with the original recording, or make new music for it with tanpura, harmonium, bansuri, tabla, dholak, manjira and kartal in any Sa, raag, taal and tempo. Record your own voice, change how it sounds, and save the mix. Everything happens in this browser: nothing is uploaded.</p>
-    <div class="stats"><a class="pill" href="#s1">1 · Bhajan</a><a class="pill" href="#s2">2 · Music</a><a class="pill" href="#s3">3 · Voice</a><a class="pill" href="#s4">4 · Mix and save</a><a class="pill" href="#s5">Notation sheet</a></div>
+    <p class="sub">Pick a bhajan to see its sur, raag and taal. Sing along with the original recording, or make new music for it with tanpura, harmonium, bansuri, tabla, dholak, manjira and kartal in any Sa, raag, taal and tempo. Sing karaoke with the words on screen, record your own voice, change how it sounds, and save the mix. Everything happens in this browser: nothing is uploaded.</p>
+    <div class="stats"><a class="pill" href="#s1">1 · Bhajan</a><a class="pill" href="#kk">🎤 Karaoke</a><a class="pill" href="#s2">2 · Music</a><a class="pill" href="#s3">3 · Voice</a><a class="pill" href="#s4">4 · Mix and save</a><a class="pill" href="#s5">Notation sheet</a></div>
   </section>
 
   <!-- 1. the bhajan -->
@@ -202,6 +232,52 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
     <audio id="orig" preload="none"></audio>
   </section>
 
+  <!-- karaoke -->
+  <section class="card sec" id="kk" data-src="music">
+    <h2><span class="num">🎤</span> Karaoke <small>કરાઓકે · sing with the words on screen and record your voice</small></h2>
+    <p class="hint">For <b id="kkFor">no bhajan picked</b>. Choose the music to sing over, put in the words, then press ▶ Sing along to practise or ● Record. Wear headphones when you record, so only your voice goes into the microphone.</p>
+    <div class="row kk-src" role="radiogroup" aria-label="Music to sing over">
+      <label><input type="radio" name="kksrc" value="music" checked><span><b>New music, no singer</b><small>Tanpura, harmonium, tabla and more from step 2, in the bhajan's Sa, taal and tempo. Saved with your voice.</small></span></label>
+      <label><input type="radio" name="kksrc" value="file"><span><b>My music file</b><small>An MP3 or WAV from this device. The singer in the middle can be turned down. Saved with your voice.</small></span></label>
+      <label><input type="radio" name="kksrc" value="orig"><span><b>Original recording</b><small>The BhaktiSound recording with its singer. Only your voice is saved.</small></span></label>
+    </div>
+    <div class="row" id="kkGuideRow"><label><input type="checkbox" id="kkGuide" checked> Guide melody (harmonium and bansuri play the tune)</label><button class="btn" id="kkUse">Match the music to this bhajan</button><a class="btn" href="#s2">Change the music ↓</a></div>
+    <div class="row" id="kkFileRow" hidden><label class="btn">📂 Choose a music file<input type="file" id="kkFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden></label><span class="hint" id="kkFileInfo">Your file is opened in this browser only. Nothing is uploaded.</span>
+      <label class="fld" style="min-width:220px">Turn the singer down <span id="kkRedV">80%</span><input type="range" id="kkRed" min="0" max="1" step="0.05" value="0.8"></label></div>
+    <p class="hint" id="kkOrigNote" hidden>BhaktiSound's server does not let other sites change its sound, so the singer stays in and the recording can't go in your saved file. Sing quietly along with it, or pick “New music” for a backing without the singer.</p>
+
+    <div class="kk-stage" id="kkStage">
+      <div class="kk-top"><span><span class="kk-recdot">● REC </span><span id="kkTime">0:00.0</span></span><span>Sung: <b id="kkSung">–</b> · In sur <b id="kkScore">–</b></span><button id="kkFull" title="Full screen">⛶ Full screen</button></div>
+      <div class="kk-count" id="kkCount1" aria-live="polite"></div>
+      <div class="kk-lines" aria-live="polite"><div class="p" id="kkPrev"></div><div class="c" id="kkCur"></div><div class="n" id="kkNext"></div><div class="n n2" id="kkNext2"></div></div>
+      <div class="kk-sar mx" id="kkSar"></div>
+      <canvas class="kk-lane" id="kkLane" aria-label="Your sur against the swars: the bright bars are the tune, the white line is your voice"></canvas>
+    </div>
+    <div class="row transport kk-ctl"><button class="btn pri" id="kkSing">▶ Sing along</button><button class="btn rec" id="kkRec">● Record</button><button class="btn" id="kkStop" disabled>■ Stop</button><label>Music 🔊 <input type="range" id="kkBvol" min="0" max="1.4" step="0.05" value="0.9" style="width:90px" aria-label="Music volume"></label></div>
+    <div class="row"><label><input type="checkbox" id="kkCount" checked> Count in one taal cycle</label><label><input type="checkbox" id="kkHear"> Hear my voice (headphones only)</label><label><input type="checkbox" id="kkAuto" checked> Stop after the last line</label><span class="hint" id="kkMsg" aria-live="polite"></span></div>
+
+    <div class="kk-cols">
+      <div>
+        <h3>Words · શબ્દો</h3>
+        <p class="hint">One line per row. Leave an empty row for a music gap. Lines that start with a time like <code>[0:12.5]</code> keep that time.</p>
+        <textarea id="kkWords" rows="8" spellcheck="false" aria-label="Words of the bhajan" placeholder="Type or paste the words here"></textarea>
+        <div class="row"><input type="search" id="kkFind" placeholder="Find words in Ashtako ane Kirtano (Gujarati)" aria-label="Find words in Ashtako ane Kirtano" style="flex:1 1 240px"></div>
+        <ul class="hits" id="kkHits"></ul>
+        <p class="hint" id="kkSrc"></p>
+        <div class="row"><label class="btn">📄 Open words (.lrc or .txt)<input type="file" id="kkLrcIn" accept=".lrc,.txt,text/plain" hidden></label><button class="btn" id="kkLrcOut">⬇ Save words with times (.lrc)</button><span class="hint" id="kkSaved"></span></div>
+      </div>
+      <div>
+        <h3>When each line comes</h3>
+        <div class="row"><select id="kkTiming" aria-label="When each line comes"><option value="cycles">Every few taal cycles</option><option value="taps">At the times I tapped</option><option value="even">Spread evenly over the song</option></select>
+          <span id="kkPerRow"><select id="kkPer" aria-label="Taal cycles per line"><option value="1">1 cycle a line</option><option value="2" selected>2 cycles a line</option><option value="4">4 cycles a line</option></select></span></div>
+        <div class="row"><button class="btn" id="kkTap">⏱ Time the words</button><button class="btn" id="kkClear">Clear the times</button></div>
+        <p class="hint">To time the words to a recording: press ⏱, listen, and tap ⏎ Next line (or press Space) as each line begins. Tap a line below while singing to jump there.</p>
+        <ul class="kk-list" id="kkList"></ul>
+      </div>
+    </div>
+    <h3>My karaoke recordings</h3>
+    <div id="kkTakes"></div>
+  </section>
   <!-- 2. music -->
   <section class="card sec" id="s2">
     <h2><span class="num">2</span> Music <small>સંગીત · change the music</small></h2>
@@ -263,5 +339,6 @@ body.playing :is(.rd-dock,.porto-bar,.porto-pan,.spd-peek,.spd-btn,.spd-pan,.rd-
 <script src="site/studio/synth.js"></script>
 <script src="site/studio/voice.js"></script>
 <script src="site/studio/studio.js"></script>
+<script src="site/studio/karaoke.js"></script>
 </body>
 </html>
