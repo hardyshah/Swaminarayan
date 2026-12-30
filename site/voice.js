@@ -17,7 +17,7 @@ const ENGINES=[
   // Krea Seed TTS 3.0 (online): a female and a male voice for Gujarati, Indian, UK and US English. Each also reads the other languages.
   {id:"krea-gu-f",label:"Gujarati · female",gu:"ગુજરાતી · સ્ત્રી",note:"Gujarati woman (Krea Seed TTS, online)",cloud:true,voice:"krea:gu-f",grp:"gu"},
   {id:"krea-gu-m",label:"Gujarati · male",gu:"ગુજરાતી · પુરુષ",note:"Gujarati man (Krea Seed TTS, online)",cloud:true,voice:"krea:gu-m",grp:"gu"},
-  {id:"krea-in-f",label:"Indian English · female",gu:"ભારતીય અંગ્રેજી · સ્ત્રી",note:"Indian English, woman (Krea Seed TTS, online)",cloud:true,voice:"krea:in-f",grp:"in"},
+  {id:"krea-in-f",label:"Vani · Indian English female",gu:"વાણી · ભારતીય અંગ્રેજી સ્ત્રી",note:"Vani, the site voice: a warm Indian woman who reads English and Gujarati (Krea Seed TTS, online)",cloud:true,voice:"krea:in-f",grp:"in"},
   {id:"krea-in-m",label:"Indian English · male",gu:"ભારતીય અંગ્રેજી · પુરુષ",note:"Indian English, man (Krea Seed TTS, online)",cloud:true,voice:"krea:in-m",grp:"in"},
   {id:"krea-uk-f",label:"UK English · female",gu:"બ્રિટિશ અંગ્રેજી · સ્ત્રી",note:"British English, woman (Krea Seed TTS, online)",cloud:true,voice:"krea:uk-f",grp:"uk"},
   {id:"krea-uk-m",label:"UK English · male",gu:"બ્રિટિશ અંગ્રેજી · પુરુષ",note:"British English, man (Krea Seed TTS, online)",cloud:true,voice:"krea:uk-m",grp:"uk"},

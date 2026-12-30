@@ -26,6 +26,7 @@ const KREA_VOICES: Record<string, { id: string; en: string; say?: string; style?
   "uk-m": { id: "alistair_en", en: "en-GB" },
   "uk-f": { id: "imogen_en", en: "en-GB" },
   "in-m": { id: "dean_en", en: "en", say: "Speak English with a natural, warm Indian accent, like an educated Gujarati man." },
+  // "Vani": the named site voice (skill vani-voice). Keep id, accent and instruction unchanged so Vani sounds the same everywhere.
   "in-f": { id: "meera_gu", en: "en", say: "Speak English with a natural, warm Indian accent." },
   "gu-m": { id: "dean_en", en: "en", say: "Read as a native Gujarati man would, with natural Gujarati pronunciation." },
   // meera_gu with the expressive "katha" style: about twice the pitch movement of hetal_gu (11 vs 6 semitones), which sounded flat
